@@ -66,10 +66,13 @@ if (location.hash === '#projects' && (window.top !== window || !/^https?:$/.test
 </script>
 <style>
 /* BeeSide Studio's, the front page. The chrome stays quiet on a warm dark, a
-   hive at night, and the colour lives in the games: Bounce Brawl 2's arena in
-   the spotlight, and a small live screen in each card that plays while you
-   point at it. Every place has a number key. Things move by transform,
-   opacity or a canvas only, so it runs the same on a school laptop. */
+   hive at night: behind it all is the honeycomb wall of the first BeeSide
+   front page, built on the way in by a wave from the B, lit where you point,
+   with pollen drifting up it. The colour lives in the games: Bounce Brawl 2's
+   arena in the spotlight, and a small live screen in each card that plays
+   while you point at it. Every place has a number key. Things move by
+   transform, opacity or a canvas only, so it runs the same on a school
+   laptop. */
 :root {
   color-scheme: dark;
   --bg: #12110f;
@@ -104,7 +107,14 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 :focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-.page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.page { position: relative; z-index: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* ── the hive: the honeycomb wall behind the page (drawn by the script) ── */
+#hive { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.bs-app #hive, .bs-deep #hive { visibility: hidden; }
+/* a drop of honey off the B's drip */
+.drop { position: absolute; z-index: 6; pointer-events: none; transform-origin: 50% 20%; }
+.drop svg { display: block; width: 100%; height: 100%; }
 
 /* ── the top bar ── */
 .top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
@@ -177,7 +187,6 @@ kbd.down { transform: translateY(1px); border-bottom-width: 1px; background: rgb
 .games { margin-top: 96px; scroll-margin-top: 24px; }
 .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
 .sec-head h2 { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.02em; }
-.motto { margin: 0; font-size: 15px; color: var(--text-2); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
 .card { position: relative; display: flex; flex-direction: column; padding: 8px; border-radius: 16px;
@@ -247,8 +256,15 @@ kbd.down { transform: translateY(1px); border-bottom-width: 1px; background: rgb
   .vault-art .t3 { opacity: 1; transform: translate(184px, 184px) rotate(9deg); }
 }
 
+/* ── the sign-off: the B at rest in the hive, with the studio's motto ── */
+.sign { display: flex; flex-direction: column; align-items: center; margin-top: 128px; text-align: center; }
+.sign-mark { display: block; width: 72px; height: 72px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .5)); }
+.sign-name { margin: 24px 0 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -.01em; }
+.sign-name span { color: var(--honey); }
+.sign-motto { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--text-2); }
+
 /* ── the foot ── */
-.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 96px; padding: 24px 0 40px;
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 80px; padding: 24px 0 40px;
   border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .foot .status { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
 .foot .status[hidden] { display: none; }
@@ -295,7 +311,9 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes spot { from { opacity: 0; transform: translateY(24px) scale(.985); } }
 @keyframes word { from { transform: translateY(105%); } }
+@keyframes flip { from { opacity: 0; transform: perspective(120px) rotateY(-110deg) scale(.6); } }
 .intro-full .top { animation: drop .7s var(--ease) both; }
+.intro-full .brand .mark { animation: flip 1s var(--ease) .1s both; }
 .intro-full .hero { animation: spot 1s var(--ease) .08s both; }
 .intro-full .eyebrow { animation: rise .7s var(--ease) .32s both; }
 .intro-full .hero h1 .w > span { animation: word .9s var(--ease) calc(.38s + var(--i) * 80ms) both; }
@@ -303,6 +321,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
 .intro-full .actions { animation: rise .8s var(--ease) .66s both; }
 .intro-full .foot { animation: fade .8s var(--ease) 1.1s both; }
 .intro-quick .top { animation: fade .4s var(--ease) both; }
+.intro-quick .brand .mark { animation: flip .6s var(--ease) both; }
 .intro-quick .hero { animation: spot .6s var(--ease) both; }
 .intro-quick .eyebrow { animation: rise .5s var(--ease) .1s both; }
 .intro-quick .hero h1 .w > span { animation: word .6s var(--ease) calc(.12s + var(--i) * 50ms) both; }
@@ -368,6 +387,8 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
   .card.wide .media { order: -1; }
   .card .body, .card:not(.wide) .body, .card.wide .body { padding: 16px 12px 12px; }
   .card.wide .card-title { font-size: 20px; line-height: 28px; }
+  .sign { margin-top: 96px; }
+  .sign-mark { width: 64px; height: 64px; }
   .foot { margin-top: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -378,6 +399,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false"><defs><linearGradient id="bmz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e616d"/><stop offset=".5" stop-color="#3b3d45"/><stop offset="1" stop-color="#24262c"/></linearGradient><radialGradient id="bmw" gradientUnits="userSpaceOnUse" cx="50" cy="30" r="72"><stop offset="0" stop-color="#83591a"/><stop offset=".5" stop-color="#4c310a"/><stop offset="1" stop-color="#1f1302"/></radialGradient><radialGradient id="bmg" gradientUnits="userSpaceOnUse" cx="50" cy="8" r="55"><stop offset="0" stop-color="#ffd633" stop-opacity=".22"/><stop offset="1" stop-color="#ffd633" stop-opacity="0"/></radialGradient><pattern id="bmt" width="56" height="100" patternUnits="userSpaceOnUse" patternTransform="scale(.14)"><path d="M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34" fill="none" stroke="#000" stroke-opacity=".36" stroke-width="3.6"/></pattern><linearGradient id="bmh" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="90"><stop offset="0" stop-color="#fff6c4"/><stop offset=".28" stop-color="#ffd83a"/><stop offset=".7" stop-color="#fbab22"/><stop offset="1" stop-color="#dc7c0b"/></linearGradient><mask id="bmm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M53 23.3 58.37 26.4V32.6L53 35.7 47.63 32.6V26.4Z"/><path d="M55 53.8 61.24 57.4V64.6L55 68.2 48.76 64.6V57.4Z"/></mask><g id="bmb"><rect x="27" y="14" width="28" height="64" rx="2.2"/><circle cx="54" cy="29.5" r="15.5"/><circle cx="56" cy="61" r="17"/><path d="M32.2 76.5C34.7 77 34.4 80.4 34.5 83A3.6 3.6 0 1 0 41.3 83C41.4 80.4 41.1 77 43.6 76.5Z"/></g><symbol id="bm" viewBox="0 0 100 100"><rect x="1.5" y="1.5" width="97" height="97" rx="24" fill="url(#bmz)"/><rect x="5.5" y="5.5" width="89" height="89" rx="20" fill="url(#bmw)"/><rect x="5.5" y="5.5" width="89" height="89" rx="20" fill="url(#bmt)"/><rect x="5.5" y="5.5" width="89" height="89" rx="20" fill="url(#bmg)"/><rect x="6.1" y="6.1" width="87.8" height="87.8" rx="19.4" fill="none" stroke="#ffd633" stroke-opacity=".3"/><ellipse cx="73.5" cy="15.5" rx="8.2" ry="4.6" transform="rotate(-32 73.5 15.5)" fill="#fff8e0" fill-opacity=".22" stroke="#fff3cf" stroke-opacity=".9" stroke-width="1.15"/><ellipse cx="80" cy="24.5" rx="6.4" ry="3.6" transform="rotate(-8 80 24.5)" fill="#fff8e0" fill-opacity=".16" stroke="#fff3cf" stroke-opacity=".75" stroke-width="1.05"/><g mask="url(#bmm)"><use href="#bmb" transform="translate(0 2)" fill="#0f0801" fill-opacity=".55"/><use href="#bmb" fill="#1a0f02" stroke="#1a0f02" stroke-width="3.4" stroke-linejoin="round"/><use href="#bmb" fill="url(#bmh)"/></g><g><circle cx="37.9" cy="86.8" r="2.2" fill="#1a0f02"/><circle cx="37.9" cy="86.8" r="1.5" fill="url(#bmh)"/></g><path d="M53 23.3 58.37 26.4V32.6L53 35.7 47.63 32.6V26.4Z" fill="none" stroke="#1a0f02" stroke-width="1.5" stroke-linejoin="round"/><path d="M55 53.8 61.24 57.4V64.6L55 68.2 48.76 64.6V57.4Z" fill="none" stroke="#1a0f02" stroke-width="1.5" stroke-linejoin="round"/><rect x="30.2" y="18" width="2.8" height="42" rx="1.4" fill="#fff" fill-opacity=".42"/><path d="M56.5 16.7A13.4 13.4 0 0 1 66.4 23.4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="36.3" cy="84.4" rx=".8" ry="1.5" fill="#fff" fill-opacity=".6"/></symbol></defs></svg>
+<canvas id="hive" aria-hidden="true"></canvas>
 <div class="page">
   <header class="top">
     <a class="brand" href="/" aria-label="BeeSide Studio's">
@@ -413,13 +435,12 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     <section class="games" id="games" aria-labelledby="games-h">
       <div class="sec-head reveal">
         <h2 id="games-h">More from the hive</h2>
-        <p class="motto">Sometimes Plan B is the better plan</p>
       </div>
       <div class="grid">
         <article class="card wide door vault reveal">
           <div class="body">
             <div class="card-head"><a class="card-link vault" href="/vault" data-place data-key="2" data-color="#ffd633"><span class="card-title">Bee's Vault</span></a><kbd aria-hidden="true">2</kbd></div>
-            <p class="card-text">500+ browser games, plus apps, music, links and a live chat</p>
+            <p class="card-text">1,500+ browser games, plus apps, music, links and a live chat</p>
             <div class="card-foot">
               <span class="live" hidden><i aria-hidden="true"></i><b></b></span>
               <span class="go">Enter<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span>
@@ -504,8 +525,13 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     </section>
   </main>
 
+  <div class="sign reveal">
+    <svg class="sign-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#bm"/></svg>
+    <p class="sign-name"><span>BeeSide</span> Studio's</p>
+    <p class="sign-motto">Sometimes Plan B is the better plan</p>
+  </div>
+
   <footer class="foot">
-    <span>BeeSide Studio's</span>
     <span class="status" hidden><i aria-hidden="true"></i><span class="st"></span></span>
     <button class="snd" id="snd" type="button" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.2L8 3.2v9.6L4.7 10H2.5Z"/><path class="w" d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.8a6 6 0 0 1 0 8.4"/><path class="x" d="m10.5 6.2 3.6 3.6m0-3.6-3.6 3.6"/></svg><span>Sound on</span></button>
     <span class="keys" aria-hidden="true">Press <kbd>1</kbd>–<kbd>5</kbd> to jump in</span>
@@ -536,7 +562,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
   // The switch in the footer turns it all off and remembers it.
   var Sound = (function () {
     var SN = window.BSND, noop = function () {};
-    var api = { hover: noop, leave: noop, go: noop, badge: noop, reveal: noop, tick: noop, td: noop, tdPop: noop, bbHit: noop, bbKo: noop, bbPop: noop, ysShot: noop, rfShot: noop, rfPop: noop, intro: noop, back: noop };
+    var api = { hover: noop, leave: noop, go: noop, badge: noop, reveal: noop, tick: noop, td: noop, tdPop: noop, bbHit: noop, bbKo: noop, bbPop: noop, ysShot: noop, rfShot: noop, rfPop: noop, intro: noop, back: noop, ripple: noop, drip: noop };
     var sw = document.getElementById('snd');
     function show() { if (!sw) return; var on = !!(SN && SN.on); sw.setAttribute('aria-pressed', on ? 'true' : 'false'); sw.lastChild.textContent = on ? 'Sound on' : 'Sound off'; }
     show();
@@ -662,6 +688,20 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
       SN.tone({ at: 0.32, f: 92, f2: 46, dur: 0.5, vol: 0.08 });
       SN.chord([392, 493.88, 587.33, 783.99], { bell: true, at: 0.3, dur: 1.8, vol: 0.014, spread: 0.05, ratio: 3.01, index: 1 });
     };
+    // a tap on the hive: a drop of water, and the ring running out from it
+    api.ripple = function (x) {
+      if (quietNow() || !gap('rip', 0.12)) return;
+      var p = SN.pan(x);
+      SN.tone({ f: 1500, f2: 600, dur: 0.06, vol: 0.016, pan: p, wet: 0.3 });
+      SN.bell({ at: 0.03, f: PENTA[(Math.random() * PENTA.length) | 0], ratio: 2, index: 0.7, dur: 1.4, vol: 0.012, pan: p });
+    };
+    // honey dripping off the B: a slow, round plip
+    api.drip = function (x) {
+      if (quietNow() || !gap('drip', 0.5)) return;
+      var p = SN.pan(x);
+      SN.tone({ f: 900, f2: 1700, dur: 0.07, vol: 0.014, pan: p, wet: 0.35 });
+      SN.bell({ at: 0.04, f: 1318.51, ratio: 2, index: 0.5, dur: 0.9, vol: 0.006, pan: p });
+    };
     if (sw) sw.addEventListener('pointerenter', function () { if (SN.live() && gap('swh', 0.1)) SN.tone({ f: 1400, dur: 0.04, vol: 0.01, wet: 0.2 }); });
     return api;
   })();
@@ -673,6 +713,266 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     if (!root.classList.contains('bs-app')) for (var i = 0; i < loops.length; i++) loops[i](dt, now);
     requestAnimationFrame(loop);
   }
+
+  // ── the hive ───────────────────────────────────────────────────
+  // The honeycomb wall behind the page, as on the first BeeSide front page.
+  // The grid is drawn once per size to a canvas of its own; each frame copies
+  // it and draws what is lit: cells round the pointer, a ripple from a tap or
+  // a drop of honey, a cell glinting now and then, the light round the B at
+  // the foot of the page, and pollen drifting up. On the way in, a wave
+  // running out from the B in the top bar builds it.
+  var Hive = (function () {
+    var cv = document.getElementById('hive');
+    if (!cv || !cv.getContext) return { build: function () {}, assemble: function () {}, ripple: function () {} };
+    var ctx = cv.getContext('2d'), base = document.createElement('canvas'), SQ3 = Math.sqrt(3);
+    var W = 0, H = 0, dpr = 1, R = 25, cw = 0, rh = 0, cols = 0, rows = 0;
+    var lit = new Float32Array(0), hue = new Uint8Array(0);
+    var ptr = { x: 0, y: 0, on: false }, ripples = [], motes = [], twinkle = 0;
+    var built = false, asm = null, sign = document.querySelector('.sign-mark'), signBox = sign && sign.parentNode;
+    var COL = ['255, 214, 51', '255, 170, 40', '255, 240, 200'];
+
+    function cx(c, r) { return c * cw + (r & 1 ? cw / 2 : 0) - cw / 2; }
+    function cy(r) { return r * rh - R / 2; }
+    function hex(g, x, y, s) {
+      var h = s * SQ3 / 2;
+      g.moveTo(x, y - s); g.lineTo(x + h, y - s / 2); g.lineTo(x + h, y + s / 2);
+      g.lineTo(x, y + s); g.lineTo(x - h, y + s / 2); g.lineTo(x - h, y - s / 2); g.closePath();
+    }
+    // the wall is brightest up by the top bar and a little dimmer lower down
+    function fade(y) { return 1 - 0.45 * clamp(y / (H || 1), 0, 1); }
+    function mote(anywhere) {
+      return { x: Math.random() * W, y: anywhere ? Math.random() * H : H + 8, z: 0.3 + Math.random() * 0.7,
+               s: Math.random() * 6.28, v: 7 + Math.random() * 14, c: Math.random() < 0.8 ? 0 : Math.random() < 0.5 ? 1 : 2 };
+    }
+
+    function resize() {
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = w; H = h;
+      cv.width = base.width = Math.round(W * dpr);
+      cv.height = base.height = Math.round(H * dpr);
+      R = W < 640 ? 19 : 25;
+      cw = SQ3 * R; rh = 1.5 * R;
+      cols = Math.ceil(W / cw) + 2; rows = Math.ceil(H / rh) + 2;
+      lit = new Float32Array(cols * rows); hue = new Uint8Array(cols * rows);
+      var b = base.getContext('2d');
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      b.clearRect(0, 0, W, H);
+      b.beginPath();
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) hex(b, cx(c, r), cy(r), R - 1.5);
+      b.strokeStyle = 'rgba(255, 214, 51, .085)';
+      b.lineWidth = 1;
+      b.stroke();
+      b.globalCompositeOperation = 'destination-in';
+      var g = b.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(0, 0, 0, 1)');
+      g.addColorStop(1, 'rgba(0, 0, 0, .55)');
+      b.fillStyle = g;
+      b.fillRect(0, 0, W, H);
+      b.globalCompositeOperation = 'source-over';
+      var n = W < 640 ? 16 : 30;
+      while (motes.length < n) motes.push(mote(true));
+      motes.length = n;
+      if (calm) draw(0, performance.now());
+    }
+
+    // light the cells round a point
+    function light(x, y, rad, amt, h) {
+      var r0 = Math.max(0, Math.floor((y - rad) / rh)), r1 = Math.min(rows - 1, Math.ceil((y + rad) / rh) + 1);
+      var c0 = Math.max(0, Math.floor((x - rad) / cw)), c1 = Math.min(cols - 1, Math.ceil((x + rad) / cw) + 1);
+      for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+        var dx = cx(c, r) - x, dy = cy(r) - y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= rad) continue;
+        var k = 1 - d / rad, v = amt * k * k, i = r * cols + c;
+        if (v > lit[i]) { lit[i] = v; hue[i] = h; }
+      }
+    }
+    function ripple(x, y, s) {
+      if (calm || !built) return;
+      ripples.push({ x: x, y: y, r: 0, v: 480 + 160 * s, a: 0.7 * s });
+    }
+    // a wave runs out from (x, y), each cell flipping up into place as it passes
+    function assemble(x, y, quick) {
+      if (calm || !W) { build(); return; }
+      var far = 0;
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (q) { far = Math.max(far, Math.sqrt((q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y))); });
+      asm = { x: x, y: y, r: 0, t0: performance.now(), v: quick ? 1700 : 1150, band: R * 4, far: far + R * 4 };
+    }
+    function build() { built = true; asm = null; if (calm) draw(0, performance.now()); }
+
+    // the cells at the wave's front, mid-flip
+    function front() {
+      var r = asm.r, band = asm.band, inner = r - band;
+      var r0 = Math.max(0, Math.floor((asm.y - r) / rh) - 1), r1 = Math.min(rows - 1, Math.ceil((asm.y + r) / rh) + 1);
+      ctx.lineWidth = 1;
+      for (var q = r0; q <= r1; q++) {
+        var y = cy(q), dy = y - asm.y;
+        if (dy > r || dy < -r) continue;
+        for (var c = 0; c < cols; c++) {
+          var x = cx(c, q), dx = x - asm.x, d = Math.sqrt(dx * dx + dy * dy);
+          if (d > r || d < inner) continue;
+          var k = (r - d) / band, hot = 1 - k, f = fade(y);
+          var flip = Math.max(0.05, Math.sin(k * Math.PI / 2)), pop = 1 + 0.25 * Math.sin(k * Math.PI), a = Math.atan2(dy, dx);
+          ctx.save();
+          ctx.translate(x, y); ctx.rotate(a); ctx.scale(flip * pop, pop); ctx.rotate(-a);
+          ctx.beginPath(); hex(ctx, 0, 0, R - 1.5);
+          ctx.fillStyle = 'rgba(255, 196, 60,' + (0.12 * hot * hot * f).toFixed(3) + ')'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 214, 51,' + ((0.075 + 0.5 * hot) * f).toFixed(3) + ')'; ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function draw(dt, now) {
+      if (!W || (!built && !asm)) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // by the clock, so a slow machine sees the same wave in fewer frames
+      if (asm) {
+        asm.r = asm.v * Math.max(0, (now - asm.t0) / 1000);
+        if (asm.r > asm.far) { asm = null; built = true; }
+      }
+      if (!asm) ctx.drawImage(base, 0, 0);
+      else if (asm.r > asm.band) {
+        // behind the wave the wall is whole
+        ctx.save(); ctx.beginPath(); ctx.arc(asm.x * dpr, asm.y * dpr, (asm.r - asm.band) * dpr, 0, 6.2832); ctx.clip();
+        ctx.drawImage(base, 0, 0); ctx.restore();
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (asm) front();
+      if (!dt) return;
+
+      if (ptr.on) light(ptr.x, ptr.y, R * 3.4, 0.8, 0);
+      // the B at the foot of the page sits in a little honey light
+      if (sign && built && (!root.classList.contains('rv') || signBox.classList.contains('in'))) {
+        var sr = sign.getBoundingClientRect();
+        if (sr.bottom > -60 && sr.top < H + 60) light(sr.left + sr.width / 2, sr.top + sr.height / 2, R * 4.6, 0.65, 1);
+      }
+      // ripples: a ring of lit cells running outwards
+      for (var q = ripples.length - 1; q >= 0; q--) {
+        var rp = ripples[q], band = R * 1.2;
+        rp.r += rp.v * dt;
+        rp.a *= Math.pow(0.35, dt);
+        if (rp.r > Math.max(W, H) * 1.3 || rp.a < 0.03) { ripples.splice(q, 1); continue; }
+        var y0 = Math.max(0, Math.floor((rp.y - rp.r - band) / rh)), y1 = Math.min(rows - 1, Math.ceil((rp.y + rp.r + band) / rh) + 1);
+        for (var r = y0; r <= y1; r++) {
+          var dy = cy(r) - rp.y;
+          for (var c = 0; c < cols; c++) {
+            var dx = cx(c, r) - rp.x, off = Math.abs(Math.sqrt(dx * dx + dy * dy) - rp.r);
+            if (off < band) { var v = rp.a * (1 - off / band), i = r * cols + c; if (v > lit[i]) { lit[i] = v; hue[i] = 1; } }
+          }
+        }
+      }
+      // now and then a cell glints
+      twinkle -= dt;
+      if (twinkle <= 0 && !asm) {
+        twinkle = 0.25 + Math.random() * 0.35;
+        var ti = (Math.random() * lit.length) | 0;
+        if (lit[ti] < 0.2) { lit[ti] = 0.25 + Math.random() * 0.2; hue[ti] = Math.random() < 0.7 ? 0 : 2; }
+      }
+      var decay = Math.pow(0.045, dt);
+      ctx.lineWidth = 1;
+      for (var j = 0; j < lit.length; j++) {
+        var a = lit[j];
+        if (a < 0.02) { lit[j] = 0; continue; }
+        var rr = (j / cols) | 0, cc = j - rr * cols, x = cx(cc, rr), y = cy(rr), col = COL[hue[j]], f = fade(y);
+        ctx.beginPath(); hex(ctx, x, y, R - 1.5);
+        ctx.fillStyle = 'rgba(' + col + ',' + (0.08 * a * f).toFixed(3) + ')'; ctx.fill();
+        ctx.strokeStyle = 'rgba(' + col + ',' + (0.5 * a * f).toFixed(3) + ')'; ctx.stroke();
+        lit[j] = a * decay;
+      }
+      // pollen, drifting up
+      for (var m = 0; m < motes.length; m++) {
+        var p = motes[m];
+        p.y -= p.v * p.z * dt;
+        p.s += dt * (0.5 + p.z);
+        if (p.y < -10) motes[m] = p = mote(false);
+        ctx.beginPath();
+        ctx.arc(p.x + Math.sin(p.s) * 9 * p.z, p.y, 0.6 + 1.3 * p.z, 0, 6.2832);
+        ctx.fillStyle = 'rgba(' + COL[p.c] + ',' + (0.1 + 0.3 * p.z).toFixed(3) + ')';
+        ctx.fill();
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (!calm) {
+      window.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
+      }, { passive: true });
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) ptr.on = false; });
+      window.addEventListener('blur', function () { ptr.on = false; });
+      // a tap on the wall itself (not on a game or a button) rings out from it
+      document.addEventListener('pointerdown', function (e) {
+        var t = e.target;
+        if (!built || root.classList.contains('bs-app') || (t.closest && t.closest('a, button, input, textarea, .hero, .card, #gate, .sign-mark'))) return;
+        ripple(e.clientX, e.clientY, 0.9);
+        Sound.ripple(e.clientX);
+      });
+      loops.push(draw);
+    }
+    return { build: build, assemble: assemble, ripple: ripple };
+  })();
+
+  // ── the B's honey ──────────────────────────────────────────────
+  // Point at the B (in the top bar or at the foot of the page) and a drop of
+  // honey swells on its drip and falls; where it lands it rings out into the
+  // hive. The B at the foot lets one go now and then on its own while it is
+  // on screen.
+  var Drip = (function () {
+    var page = document.querySelector('.page'), topMark = document.querySelector('.top .brand .mark'), foot = document.querySelector('.sign-mark');
+    var DROP = '<svg viewBox="0 0 20 28" aria-hidden="true" focusable="false"><path d="M10 1C12 8 18 13 18 19a8 8 0 0 1-16 0C2 13 8 8 10 1Z" fill="#f7b52a" stroke="#8a4f04" stroke-width="1.2"/><ellipse cx="7" cy="18" rx="1.6" ry="3.4" fill="#fff6c4" fill-opacity=".6"/></svg>';
+    function fall(mark, heard) {
+      if (calm || !page || !mark || !mark.animate || root.classList.contains('bs-app')) return;
+      var t = performance.now();
+      if (t - (mark._drip || -9e9) < 1600) return;
+      var m = mark.getBoundingClientRect(), pr = page.getBoundingClientRect(), s = m.width / 100;
+      if (!m.width) return;
+      mark._drip = t;
+      // the B's drip sits at (37.9, 86.8) of its 100 x 100
+      var w = Math.max(4, Math.round(10 * s)), h = Math.round(w * 1.4), drop = 14;
+      var x = m.left - pr.left + 37.9 * s, y = m.top - pr.top + 86.8 * s;
+      var d = document.createElement('div');
+      d.className = 'drop';
+      d.innerHTML = DROP;
+      d.style.cssText = 'left:' + (x - w / 2).toFixed(1) + 'px;top:' + (y - h * 0.3).toFixed(1) + 'px;width:' + w + 'px;height:' + h + 'px';
+      page.appendChild(d);
+      var DUR = 1000, LAND = 0.93;
+      d.animate([
+        { transform: 'translateY(0) scale(.2)', opacity: 0, easing: 'cubic-bezier(.3, 0, .3, 1)' },
+        { transform: 'translateY(0) scale(.2)', opacity: 1, offset: 0.06, easing: 'cubic-bezier(.3, 0, .3, 1)' },
+        { transform: 'translateY(' + (h * 0.2).toFixed(1) + 'px) scale(.95, 1.08)', opacity: 1, offset: 0.55, easing: 'cubic-bezier(.55, 0, 1, .6)' },
+        { transform: 'translateY(' + drop + 'px) scale(.85, 1.2)', opacity: 1, offset: LAND },
+        { transform: 'translateY(' + (drop + h * 0.25).toFixed(1) + 'px) scale(1.5, .3)', opacity: 0 }
+      ], { duration: DUR, fill: 'forwards' });
+      setTimeout(function () {
+        var r = d.getBoundingClientRect();
+        Hive.ripple(r.left + r.width / 2, r.bottom, 0.5);
+        if (heard) Sound.drip(r.left + r.width / 2);
+      }, DUR * LAND);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, DUR + 80);
+    }
+    if (topMark) topMark.closest('.brand').addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') fall(topMark, true); });
+    if (foot) {
+      foot.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') fall(foot, true); });
+      foot.addEventListener('pointerdown', function () { fall(foot, true); });
+      // on its own: soon after it comes into view, then every so often
+      var wait = 9, seen = false, box = foot.parentNode;
+      if (!calm) loops.push(function (dt) {
+        var r = foot.getBoundingClientRect();
+        var on = r.bottom > 0 && r.top < window.innerHeight && (!root.classList.contains('rv') || box.classList.contains('in'));
+        if (!on) { seen = false; return; }
+        if (!seen) { seen = true; wait = Math.min(wait, 1.1); }
+        wait -= dt;
+        if (wait > 0) return;
+        wait = 8 + Math.random() * 5;
+        fall(foot, false);
+      });
+    }
+    return { fall: fall };
+  })();
 
   // ── Bounce Brawl 2, live in the spotlight ───────────────────────
   // A sword ball and a dice ball in a box, the game's own floor and pink
@@ -2391,6 +2691,9 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     wipe.classList.add('closing');
     wipe.classList.remove('on');
     setTimeout(function () { wipe.classList.remove('closing'); }, 600);
+    // and the hive rings out from where the place closed
+    var wx = parseFloat(wipe.style.getPropertyValue('--x')), wy = parseFloat(wipe.style.getPropertyValue('--y'));
+    setTimeout(function () { Hive.ripple(isNaN(wx) ? window.innerWidth / 2 : wx, isNaN(wy) ? window.innerHeight / 2 : wy, 0.8); }, 420);
     Sound.back();
     Arena.start(true);
     Reveal.start();
@@ -2457,11 +2760,17 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
   var deep = Shell.route(location.hash);
   if (!deep) root.classList.remove('bs-deep');
   function soundUp() { return !!(SNg && SNg.live()); }
+  var brandMark = document.querySelector('.top .brand .mark');
   function play() {
     root.classList.remove('intro-hold');
-    if (deep) { Shell.open(deep, true); deep = ''; Arena.start(true); Reveal.start(); return; }
-    if (calm) { Arena.start(true); Reveal.start(); return; }
+    if (deep) { Shell.open(deep, true); deep = ''; Hive.build(); Arena.start(true); Reveal.start(); return; }
+    if (calm) { Hive.build(); Arena.start(true); Reveal.start(); return; }
     Sound.intro(full);
+    // the hive is built by a wave running out from the B as it lands
+    setTimeout(function () {
+      var m = brandMark ? brandMark.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+      Hive.assemble(m.left + m.width / 2, m.top + m.height / 2, !full);
+    }, full ? 560 : 140);
     setTimeout(function () { Arena.start(!full); }, full ? 420 : 160);
     setTimeout(Reveal.start, full ? 760 : 320);
   }
