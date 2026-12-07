@@ -92,26 +92,23 @@
   //  other way), its gold dial turns to each of six locks while the lamps in
   //  its pill light up, it greets you by name, the vault spills out what is
   //  inside as it does when you point at the card, and the card swings past
-  //  you into the vault. Gold on ink, like the card: no glare.
+  //  you into the vault. The front page card's warm dark and honey, in its
+  //  type: no glare.
   // ════════════════════════════════════════════════════════════════════
   var VAULT_CSS = [
     '#bsoVault{position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
-    '  color:#eef0ff;font-family:Rajdhani,Montserrat,system-ui,sans-serif;animation:bsoFailsafe .4s linear 30s forwards}',
+    '  color:#efe9de;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;animation:bsoFailsafe .4s linear 30s forwards}',
     '@keyframes bsoFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}',
-    '#bsoVault .bv-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 46%,#0b0d18,#05060c 70%);opacity:0;transition:opacity .35s ease}',
+    '#bsoVault .bv-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 46%,#17150f,#0d0c0b 70%);opacity:0;transition:opacity .35s ease}',
     '#bsoVault .bv-bg::after{content:"";position:absolute;inset:-60px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'56\' height=\'100\'%3E%3Cpath d=\'M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34\' fill=\'none\' stroke=\'%23ffd633\' stroke-opacity=\'.07\' stroke-width=\'1\'/%3E%3C/svg%3E");',
     '  background-size:56px 100px;-webkit-mask-image:radial-gradient(ellipse 55% 50% at 50% 46%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 55% 50% at 50% 46%,#000 20%,transparent 75%)}',
     '#bsoVault.bv-on .bv-bg{opacity:1}',
     '#bsoVault.out{opacity:0;pointer-events:none;transition:opacity .8s cubic-bezier(.4,0,.2,1)}',
-    // the card: the front page's Bee's Vault door, larger
+    // the card: the front page's Bee's Vault card, larger
     '#bsoVault .bv-card{position:absolute;left:50%;top:46%;width:clamp(300px,40vw,540px);min-height:clamp(290px,44vh,400px);box-sizing:border-box;margin:0;',
-    '  translate:-50% -50%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:30px 30px 28px;border-radius:24px;overflow:hidden;isolation:isolate;',
-    '  background:linear-gradient(160deg,#0a0c16,#070810 70%);border:1px solid #1b1f33;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 70px rgba(0,0,0,.6);',
+    '  translate:-50% -50%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:32px 32px 28px;border-radius:16px;overflow:hidden;isolation:isolate;',
+    '  background:#1a1816;border:1px solid rgba(239,233,222,.1);box-shadow:0 30px 70px rgba(0,0,0,.55);',
     '  opacity:0;transform-origin:50% 50%}',
-    '#bsoVault .bv-card::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(120% 90% at 100% 0%,rgba(255,214,51,.16),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(255,159,28,.10),transparent 65%)}',
-    '#bsoVault .bv-card::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,#ffd633,transparent 40%,transparent 60%,#ff9f1c);',
-    '  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.55}',
-    '#bsoVault .bv-idx{position:absolute;top:24px;left:30px;font-family:Orbitron,"Arial Black",sans-serif;font-weight:900;font-size:14px;letter-spacing:.22em;color:rgba(255,214,51,.55)}',
     '#bsoVault .bv-art{position:absolute;width:76%;aspect-ratio:1;right:-17%;top:-17%;z-index:-2;opacity:.6;transition:opacity .5s ease}',
     '#bsoVault .bv-art svg{width:100%;height:100%;display:block;overflow:visible}',
     '#bsoVault .bv-ring{transform-origin:100px 100px;animation:bvSpin 40s linear infinite}',
@@ -121,32 +118,31 @@
     '#bsoVault .bv-dial-in{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}',
     '#bsoVault.bv-named .bv-art{opacity:.9}',
     '#bsoVault.bv-granted .bv-dial{transform:rotate(90deg)}',
-    '#bsoVault .bv-icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;margin-bottom:12px;background:#1a1810;border:1px solid rgba(255,214,51,.4);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}',
-    '#bsoVault .bv-icon svg{width:28px;height:28px}',
-    '#bsoVault .bv-name{font-family:Orbitron,"Arial Black",sans-serif;font-weight:900;font-size:clamp(24px,3vw,34px);letter-spacing:.03em;line-height:1.1;color:#ffd633}',
-    '#bsoVault .bv-sub{font-size:clamp(16px,1.5vw,19px);font-weight:600;color:#8a90b8;letter-spacing:.02em}',
-    // the pill where the card has its Enter button: what the vault is doing, and six lamps
-    '#bsoVault .bv-pill{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:12px;padding:10px 16px 10px 20px;border-radius:999px;',
-    '  font-family:Orbitron,"Arial Black",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#05060c;white-space:nowrap;',
-    '  background:linear-gradient(135deg,#ffe680,#ffd633);box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.14)}',
+    '#bsoVault .bv-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;background:#24211e;border:1px solid rgba(239,233,222,.12)}',
+    '#bsoVault .bv-icon svg{width:24px;height:24px}',
+    '#bsoVault .bv-name{font-weight:500;font-size:clamp(28px,3vw,36px);letter-spacing:-.02em;line-height:1.1;color:#efe9de}',
+    '#bsoVault .bv-sub{font-size:clamp(16px,1.4vw,18px);font-weight:400;line-height:1.5;color:#aaa398}',
+    // where the card has its button: what the vault is doing, and six lamps
+    '#bsoVault .bv-pill{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 16px;border-radius:8px;',
+    '  font-weight:500;font-size:14px;color:#12110f;white-space:nowrap;background:#ffd633}',
     '#bsoVault .bv-msg{min-width:0;overflow:hidden;text-overflow:ellipsis}',
-    '#bsoVault .bv-leds{display:flex;gap:5px}',
-    '#bsoVault .bv-leds i{width:7px;height:7px;border-radius:50%;background:rgba(5,6,12,.22);box-shadow:inset 0 1px 1px rgba(0,0,0,.25);transition:background .15s}',
-    '#bsoVault .bv-leds i.ok{background:#05060c}',
+    '#bsoVault .bv-leds{display:flex;gap:4px}',
+    '#bsoVault .bv-leds i{width:6px;height:6px;border-radius:50%;background:rgba(18,17,15,.25);transition:background .15s}',
+    '#bsoVault .bv-leds i.ok{background:#12110f}',
     '#bsoVault.bv-sync .bv-msg{animation:bvPulse 1.4s ease-in-out infinite}',
     '@keyframes bvPulse{0%,100%{opacity:.5}50%{opacity:1}}',
     // what spills out of the vault: a game, music and chat, as on the front page
     '#bsoVault .bv-fan{position:absolute;right:21%;top:21%;width:0;height:0;z-index:0}',
     '#bsoVault .bv-fc{position:absolute;width:52px;height:64px;left:-26px;top:-32px;border-radius:12px;display:grid;place-items:center;',
-    '  background:linear-gradient(160deg,#11131f,#0a0b14);border:1px solid var(--c);box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);',
+    '  background:#24211e;border:1px solid rgba(239,233,222,.12);box-shadow:0 8px 18px rgba(0,0,0,.45);',
     '  opacity:0;transform:scale(.5);transition:transform .7s cubic-bezier(.34,1.56,.64,1) var(--dl),opacity .35s ease var(--dl)}',
-    '#bsoVault .bv-fc svg{width:26px;height:26px}',
+    '#bsoVault .bv-fc svg{width:24px;height:24px}',
     '#bsoVault.bv-granted .bv-fc{opacity:1;transform:translate(var(--tx),var(--ty)) rotate(var(--r)) scale(1)}',
-    '#bsoVault .bso-skip{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;font-family:"Share Tech Mono",ui-monospace,monospace;',
-    '  font-size:11px;letter-spacing:.3em;color:#3d4256;opacity:0;animation:bvFade .6s ease-out 1.2s forwards}',
+    '#bsoVault .bso-skip{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;',
+    '  font-size:12px;line-height:16px;color:#8a847a;opacity:0;animation:bvFade .6s ease-out 1.2s forwards}',
     '#bsoVault.bv-quick .bso-skip,#bsoVault.bv-through .bso-skip{display:none}',
     '@keyframes bvFade{to{opacity:1}}',
-    '@media (max-width:560px){#bsoVault .bv-card{width:88vw;padding:24px 22px 22px}#bsoVault .bv-idx{left:22px;top:18px}}'
+    '@media (max-width:560px){#bsoVault .bv-card{width:88vw;padding:24px 24px 24px}}'
   ].join('\n');
 
   O.vault = function (o) {
@@ -165,22 +161,23 @@
             '<circle cx="100" cy="100" r="14" stroke-opacity=".6" stroke-width="4"/>' +
           '</g></g></svg></div>' +
         '<div class="bv-fan">' +
-          '<span class="bv-fc" style="--c:rgba(255,214,51,.55);--tx:-170px;--ty:30px;--r:-16deg;--dl:.04s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd633" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-1 4.4a2.2 2.2 0 0 1-3.8 1l-2.1-2.3H9.5l-2.1 2.3a2.2 2.2 0 0 1-3.8-1l-1-4.4A4 4 0 0 1 6.5 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".6" fill="#ffd633"/><circle cx="17.2" cy="13.4" r=".6" fill="#ffd633"/></svg></span>' +
-          '<span class="bv-fc" style="--c:rgba(255,45,120,.55);--tx:-122px;--ty:88px;--r:-5deg;--dl:.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2d78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span>' +
-          '<span class="bv-fc" style="--c:rgba(34,230,255,.55);--tx:-62px;--ty:128px;--r:9deg;--dl:.16s"><svg viewBox="0 0 24 24" fill="none" stroke="#22e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></span>' +
+          '<span class="bv-fc" style="--c:rgba(255,214,51,.55);--tx:-170px;--ty:30px;--r:-16deg;--dl:.04s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-1 4.4a2.2 2.2 0 0 1-3.8 1l-2.1-2.3H9.5l-2.1 2.3a2.2 2.2 0 0 1-3.8-1l-1-4.4A4 4 0 0 1 6.5 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".6" fill="#c9c1b4"/><circle cx="17.2" cy="13.4" r=".6" fill="#c9c1b4"/></svg></span>' +
+          '<span class="bv-fc" style="--c:rgba(255,45,120,.55);--tx:-122px;--ty:88px;--r:-5deg;--dl:.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span>' +
+          '<span class="bv-fc" style="--c:rgba(34,230,255,.55);--tx:-62px;--ty:128px;--r:9deg;--dl:.16s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></span>' +
         '</div>' +
-        '<div class="bv-idx">01</div>' +
-        '<div class="bv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="' + G + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 7.8v1.4M12 14.8v1.4M7.8 12h1.4M14.8 12h1.4"/><path d="M6.5 20v1.5M17.5 20v1.5"/></svg></div>' +
+        '<div class="bv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="' + G + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 7.8v1.4M12 14.8v1.4M7.8 12h1.4M14.8 12h1.4"/><path d="M6.5 20v1.5M17.5 20v1.5"/></svg></div>' +
         '<div class="bv-name">Bee\'s Vault</div>' +
         '<div class="bv-sub">Games, apps, links &amp; chat</div>' +
         '<div class="bv-pill"><span class="bv-msg">Bee\'s Vault</span><span class="bv-leds"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>' +
       '</div>' +
       '<div class="bso-skip"></div>');
     var el = R.el, win = R.win, doc = R.doc, SN = R.SN;
+    var skipNote = el.querySelector('.bso-skip');
+    if (skipNote) skipNote.textContent = skipNote.textContent.charAt(0) + skipNote.textContent.slice(1).toLowerCase();
     var card = el.querySelector('.bv-card'), dialIn = el.querySelector('.bv-dial-in'), msg = el.querySelector('.bv-msg'), leds = el.querySelectorAll('.bv-leds i');
     if (R.quick) el.classList.add('bv-quick');
     var who = '';
-    try { who = (win.localStorage.getItem('player-name') || '').replace(/\s+/g, ' ').trim().slice(0, 16).toUpperCase(); } catch (e) {}
+    try { who = (win.localStorage.getItem('player-name') || '').replace(/\s+/g, ' ').trim().slice(0, 16); } catch (e) {}
     function setMsg(m) { msg.textContent = m; }
     function cardX() { var r = card.getBoundingClientRect(); return (r.left + r.width * 0.79) / (win.innerWidth || 1) * 1.6 - 0.8; }
 
