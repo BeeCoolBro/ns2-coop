@@ -35,39 +35,45 @@ try {
   }
 } catch (e) {}
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root { --a: #ffd633; --bg: #05060c; --panel: #0f1020; --border: #1f2140; --text: #dcdcf2; --muted: #6b6f98; }
+/* The quiet warm dark of the front page; the place's own colour is the dot by its name. */
+:root { --a: #ffd633; --bg: #12110f; --card: #1a1816; --line: rgba(239, 233, 222, .08); --text: #efe9de; --text-2: #aaa398;
+  --ease: cubic-bezier(.22, 1, .36, 1); --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: var(--bg); color: var(--text); }
 html { overflow: hidden; }
-body { overflow: auto; display: flex; align-items: center; justify-content: center; padding: 24px 16px; font-family: 'Share Tech Mono', monospace;
-  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--a) 8%, transparent), transparent 60%), var(--bg); }
-.card { width: min(460px, 100%); text-align: center; padding: 36px 28px 30px; border: 1px solid var(--border); border-radius: 14px;
-  background: linear-gradient(180deg, #121324, var(--panel)); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); position: relative; overflow: hidden; }
-.card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--a); }
-.name { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 24px; letter-spacing: .1em; color: var(--a); }
-.lock { width: 64px; height: 64px; margin: 24px auto 18px; display: grid; place-items: center; border-radius: 16px; color: var(--a);
-  border: 1px solid color-mix(in srgb, var(--a) 40%, transparent); background: color-mix(in srgb, var(--a) 6%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
-.lock svg { width: 30px; height: 30px; }
-h1 { font-family: 'Orbitron', sans-serif; font-size: 17px; letter-spacing: .14em; color: #fff; text-transform: uppercase; }
-p { margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--muted); }
-a.home { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; padding: 10px 18px; border-radius: 8px; text-decoration: none;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .16em; color: var(--a);
-  border: 1px solid color-mix(in srgb, var(--a) 45%, transparent); background: color-mix(in srgb, var(--a) 7%, transparent); transition: background .2s, border-color .2s; }
-a.home:hover, a.home:focus-visible { background: color-mix(in srgb, var(--a) 14%, transparent); border-color: var(--a); outline: none; }
-a.home svg { width: 14px; height: 14px; }
+body { overflow: auto; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.card { width: min(440px, 100%); padding: 28px 28px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+  animation: rise .5s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+.place { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+.place i { width: 8px; height: 8px; border-radius: 50%; background: var(--a); flex: none; }
+.lock { width: 40px; height: 40px; margin: 24px 0 16px; display: grid; place-items: center; border-radius: 10px;
+  color: var(--text-2); background: rgba(239, 233, 222, .04); border: 1px solid var(--line); }
+.lock svg { width: 20px; height: 20px; }
+h1 { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -.01em; }
+p { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+a.home { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 24px; padding: 0 16px 0 14px; border-radius: 10px;
+  text-decoration: none; font-size: 15px; font-weight: 500; color: #1a1512; background: #f4efe6;
+  transition: background-color .16s var(--ease); -webkit-tap-highlight-color: transparent; }
+a.home:hover { background: #ffffff; }
+a.home:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+a.home svg { width: 16px; height: 16px; flex: none; }
 a.home[hidden] { display: none; }
 </style>
 </head>
 <body>
 <main class="card">
-  <div class="name" id="name"></div>
-  <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg></div>
+  <div class="place"><i aria-hidden="true"></i><span id="name"></span></div>
+  <div class="lock" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></div>
   <h1>Closed for a moment</h1>
-  <p><span id="who"></span> is taking a short break.<br>Check back soon.</p>
-  <a class="home" href="/"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H4M7.5 4 3.5 8l4 4"/></svg>BEESIDE</a>
+  <p><span id="who"></span> is taking a short break. Check back soon.</p>
+  <a class="home" href="/"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4l-4 4 4 4"/></svg>Back to BeeSide</a>
 </main>
 <script>
 document.getElementById('name').textContent = PLACE.name;

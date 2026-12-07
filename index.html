@@ -1226,9 +1226,10 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     return { ok: function () { return W > 0; }, size: size, warm: warm, step: step, draw: draw };
   }
 
-  // ROTFALL 2: dark orbs with red eyes close in on the orange orb, which picks
-  // them off on its own and soaks up what they drop
-  function RotfallScene(cv, host) {
+  // ROTFALL: dark orbs with red eyes close in on the orange orb, which picks
+  // them off on its own and soaks up what they drop. heavy: ROTFALL 2's swarm,
+  // with more brutes and titans in it
+  function RotfallScene(cv, host, opt) {
     var ctx = cv.getContext('2d');
     // K: the swarm is drawn a little larger on a bigger screen
     var W = 0, H = 0, K = 1, dpr = 1, t = 0, spawn = .2, fire = 0, hot = false;
@@ -1241,6 +1242,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
       { col: '#3a1010', glow: '#f87171', r: 10, spd: 13, hp: 5, w: .1 },    // brute
       { col: '#200030', glow: '#c084fc', r: 15, spd: 9, hp: 12, w: .03 }    // titan
     ];
+    if (opt && opt.heavy) [.4, .24, .12, .16, .08].forEach(function (w, i) { TYPES[i].w = w; });
     function size() {
       var w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return false;
@@ -1406,7 +1408,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
   }
   drive(document.querySelector('.card.ns2'), MiniTD);
   drive(document.querySelector('.card.yard'), YardScene);
-  drive(document.querySelector('.card.rotfall'), RotfallScene);
+  drive(document.querySelector('.card.rotfall'), function (cv, host) { return RotfallScene(cv, host, { heavy: true }); });
 
   // ── further down: each card rises into place as it comes into view ──
   // and its screen switches on and plays for a moment (see .rv in the CSS)
