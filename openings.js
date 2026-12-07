@@ -4,7 +4,7 @@
    the front page, while the place loads in the front page's frame underneath.
    For the opening's last second the place shows through, and the opening
    lands on it: NEON SIEGE 2's logo on its title screen, ROTFALL's name on its
-   menu's name, the vault's card swinging past you into it. Opened any other way
+   menu's name, the vault's door swinging open and you going through it. Opened any other way
    (BeeSide's single-file copy, a file on disk, the game inside Bee's Vault) a
    page plays its own opening over itself, from this same file.
 
@@ -87,99 +87,178 @@
   }
 
   // ════════════════════════════════════════════════════════════════════
-  //  BEE'S VAULT: the front page's Bee's Vault card comes forward. It lifts
-  //  out of its place on the front page (or rises in the middle, opened any
-  //  other way), its gold dial turns to each of six locks while the lamps in
-  //  its pill light up, it greets you by name, the vault spills out what is
-  //  inside as it does when you point at the card, and the card swings past
-  //  you into the vault. The front page card's warm dark and honey, in its
-  //  type: no glare.
+  //  BEE'S VAULT: the vault door from the front page's card comes off the
+  //  card and up close (it rises in the middle, opened any other way). Its
+  //  six bolts slide back one by one, each lighting a sixth of the honey
+  //  ring and turning the wheel and the dial; it greets you by name, the
+  //  door swings open on its hinges, and you go through the doorway into
+  //  the vault, which is only ever seen through it. The front page's warm
+  //  dark and honey, in its type: no glare.
   // ════════════════════════════════════════════════════════════════════
   var VAULT_CSS = [
     '#bsoVault{position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
     '  color:#efe9de;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;animation:bsoFailsafe .4s linear 30s forwards}',
     '@keyframes bsoFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}',
-    '#bsoVault .bv-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 46%,#17150f,#0d0c0b 70%);opacity:0;transition:opacity .35s ease}',
-    '#bsoVault .bv-bg::after{content:"";position:absolute;inset:-60px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'56\' height=\'100\'%3E%3Cpath d=\'M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34\' fill=\'none\' stroke=\'%23ffd633\' stroke-opacity=\'.07\' stroke-width=\'1\'/%3E%3C/svg%3E");',
-    '  background-size:56px 100px;-webkit-mask-image:radial-gradient(ellipse 55% 50% at 50% 46%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 55% 50% at 50% 46%,#000 20%,transparent 75%)}',
-    '#bsoVault.bv-on .bv-bg{opacity:1}',
     '#bsoVault.out{opacity:0;pointer-events:none;transition:opacity .8s cubic-bezier(.4,0,.2,1)}',
-    // the card: the front page's Bee's Vault card, larger
-    '#bsoVault .bv-card{position:absolute;left:50%;top:46%;width:clamp(300px,40vw,540px);min-height:clamp(290px,44vh,400px);box-sizing:border-box;margin:0;',
-    '  translate:-50% -50%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:32px 32px 28px;border-radius:16px;overflow:hidden;isolation:isolate;',
-    '  background:#1a1816;border:1px solid rgba(239,233,222,.1);box-shadow:0 30px 70px rgba(0,0,0,.55);',
-    '  opacity:0;transform-origin:50% 50%}',
-    '#bsoVault .bv-art{position:absolute;width:76%;aspect-ratio:1;right:-17%;top:-17%;z-index:-2;opacity:.6;transition:opacity .5s ease}',
-    '#bsoVault .bv-art svg{width:100%;height:100%;display:block;overflow:visible}',
-    '#bsoVault .bv-ring{transform-origin:100px 100px;animation:bvSpin 40s linear infinite}',
-    '@keyframes bvSpin{to{transform:rotate(360deg)}}',
-    '#bsoVault .bv-dial,#bsoVault .bv-dial-in{transform-origin:100px 100px;transform-box:view-box}',
-    '#bsoVault .bv-dial{transition:transform .9s cubic-bezier(.16,1,.3,1)}',
-    '#bsoVault .bv-dial-in{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}',
-    '#bsoVault.bv-named .bv-art{opacity:.9}',
-    '#bsoVault.bv-granted .bv-dial{transform:rotate(90deg)}',
-    '#bsoVault .bv-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;background:#24211e;border:1px solid rgba(239,233,222,.12)}',
-    '#bsoVault .bv-icon svg{width:24px;height:24px}',
-    '#bsoVault .bv-name{font-weight:500;font-size:clamp(28px,3vw,36px);letter-spacing:-.02em;line-height:1.1;color:#efe9de}',
-    '#bsoVault .bv-sub{font-size:clamp(16px,1.4vw,18px);font-weight:400;line-height:1.5;color:#aaa398}',
-    // where the card has its button: what the vault is doing, and six lamps
-    '#bsoVault .bv-pill{margin-top:16px;align-self:flex-start;display:inline-flex;align-items:center;gap:12px;height:40px;padding:0 16px;border-radius:8px;',
-    '  font-weight:500;font-size:14px;color:#12110f;white-space:nowrap;background:#ffd633}',
-    '#bsoVault .bv-msg{min-width:0;overflow:hidden;text-overflow:ellipsis}',
+    // everything that is part of the room scales together when you go through the door
+    '#bsoVault .bv-stage{position:absolute;inset:0}',
+    '#bsoVault.bv-thru .bv-stage{transform:scale(var(--fly,6));transition:transform var(--thru,1s) cubic-bezier(.6,0,.9,.45)}',
+    // the wall round the door: warm dark, a faint honeycomb near the door
+    // (three backgrounds on the one wall, top first: the dark closing in from
+    // the edges, the honeycomb, the warm middle; a mask here left a strip)
+    '#bsoVault .bv-wall{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;',
+    '  background:radial-gradient(ellipse 50% 46% at var(--cx,50%) var(--cy,44%),rgba(13,12,11,0) 22%,#0d0c0b 75%),',
+    '  url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'56\' height=\'100\'%3E%3Cpath d=\'M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34\' fill=\'none\' stroke=\'%23ffd633\' stroke-opacity=\'.07\' stroke-width=\'1\'/%3E%3C/svg%3E") 0 0/56px 100px,',
+    '  radial-gradient(ellipse 80% 70% at var(--cx,50%) var(--cy,44%),#17150f,#0d0c0b 70%)}',
+    '#bsoVault.bv-on .bv-wall{opacity:1}',
+    // the door and its frame
+    '#bsoVault .bv-asm{position:absolute;opacity:0;transform-origin:50% 50%;will-change:transform}',
+    '#bsoVault .bv-asm svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}',
+    '#bsoVault .bv-doorwrap{position:absolute;inset:0;perspective:1600px}',
+    // the door is a stack of flat leaves turning together on the hinge: its
+    // face, and behind it discs for its thickness (no preserve-3d: with it
+    // Chrome left a strip of the wall unpainted)
+    '#bsoVault .bv-asm .bv-leaf{position:absolute;inset:auto;left:12.5%;top:12.5%;width:75%;height:75%;transform-origin:-1.4% 50%;transform:translateZ(var(--z,0px))}',
+    '#bsoVault .bv-thick{border-radius:50%;background:radial-gradient(circle closest-side,#15130f 87.4%,rgba(239,233,222,.07) 87.8%,transparent 88.4%)}',
+    '#bsoVault .bv-face{-webkit-backface-visibility:hidden;backface-visibility:hidden}',
+    '#bsoVault .bv-bolt{fill:#4a443b;stroke:rgba(239,233,222,.16);stroke-width:1;transition:transform .3s cubic-bezier(.5,0,.2,1)}',
+    '#bsoVault .bv-bolt.off{transform:translateX(-16px)}',
+    '#bsoVault .bv-seg{fill:none;stroke:#ffd633;stroke-width:3;stroke-linecap:round;opacity:.35;transition:opacity .25s ease}',
+    '#bsoVault .bv-seg.on{opacity:1}',
+    '#bsoVault .bv-dial,#bsoVault .bv-wheel{transform-box:view-box;transform-origin:0 0}',
+    '#bsoVault .bv-dial{transition:transform .24s cubic-bezier(.34,1.56,.64,1)}',
+    '#bsoVault .bv-wheel{transition:transform .5s cubic-bezier(.34,1.3,.64,1)}',
+    '#bsoVault.bv-sync .bv-dial{transition-duration:.12s}',
+    // it swings open towards you: a small give as the latch lets go, then the swing
+    '@keyframes bvSwing{0%{transform:translateZ(var(--z,0px))}16%{transform:translateZ(6px) rotateY(-2.5deg) translateZ(var(--z,0px))}100%{transform:translateZ(6px) rotateY(-100deg) translateZ(var(--z,0px))}}',
+    '#bsoVault.bv-open .bv-leaf{animation:bvSwing var(--swing,1.15s) cubic-bezier(.55,.05,.3,1) forwards}',
+    '#bsoVault.bv-thru .bv-doorwrap{opacity:0;transition:opacity calc(var(--thru,1s) * .45) ease calc(var(--thru,1s) * .25)}',
+    // under the door: its name, what it is doing, six lamps
+    '#bsoVault .bv-info{position:absolute;left:0;right:0;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s cubic-bezier(.16,1,.3,1)}',
+    '#bsoVault.bv-named .bv-info{opacity:1;transform:none}',
+    '#bsoVault.bv-open .bv-info{opacity:0;transition:opacity .25s ease}',
+    '#bsoVault .bv-title{font-weight:500;font-size:20px;line-height:28px;letter-spacing:-.01em;color:#efe9de}',
+    '#bsoVault .bv-status{margin-top:4px;display:inline-flex;align-items:center;gap:10px;font-size:14px;line-height:20px;color:#aaa398;white-space:nowrap}',
     '#bsoVault .bv-leds{display:flex;gap:4px}',
-    '#bsoVault .bv-leds i{width:6px;height:6px;border-radius:50%;background:rgba(18,17,15,.25);transition:background .15s}',
-    '#bsoVault .bv-leds i.ok{background:#12110f}',
+    '#bsoVault .bv-leds i{width:6px;height:6px;border-radius:50%;background:rgba(239,233,222,.16);transition:background .15s}',
+    '#bsoVault .bv-leds i.ok{background:#ffd633}',
     '#bsoVault.bv-sync .bv-msg{animation:bvPulse 1.4s ease-in-out infinite}',
     '@keyframes bvPulse{0%,100%{opacity:.5}50%{opacity:1}}',
-    // what spills out of the vault: a game, music and chat, as on the front page
-    '#bsoVault .bv-fan{position:absolute;right:21%;top:21%;width:0;height:0;z-index:0}',
-    '#bsoVault .bv-fc{position:absolute;width:52px;height:64px;left:-26px;top:-32px;border-radius:12px;display:grid;place-items:center;',
-    '  background:#24211e;border:1px solid rgba(239,233,222,.12);box-shadow:0 8px 18px rgba(0,0,0,.45);',
-    '  opacity:0;transform:scale(.5);transition:transform .7s cubic-bezier(.34,1.56,.64,1) var(--dl),opacity .35s ease var(--dl)}',
-    '#bsoVault .bv-fc svg{width:24px;height:24px}',
-    '#bsoVault.bv-granted .bv-fc{opacity:1;transform:translate(var(--tx),var(--ty)) rotate(var(--r)) scale(1)}',
     '#bsoVault .bso-skip{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;',
     '  font-size:12px;line-height:16px;color:#8a847a;opacity:0;animation:bvFade .6s ease-out 1.2s forwards}',
-    '#bsoVault.bv-quick .bso-skip,#bsoVault.bv-through .bso-skip{display:none}',
+    '#bsoVault.bv-quick .bso-skip,#bsoVault.bv-open .bso-skip{display:none}',
     '@keyframes bvFade{to{opacity:1}}',
-    '@media (max-width:560px){#bsoVault .bv-card{width:88vw;padding:24px 24px 24px}}'
+    '#bsoVault.bv-calm *{transition:none!important;animation:none!important}'
   ].join('\n');
+
+  // the door, drawn as on the front page's card (centre 400,120 there, 0,0 here)
+  function vaultDoor() {
+    function each(n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i, 360 / n * i); return s; }
+    var BOLT = [-75, -45, -15, 15, 45, 75];
+    var frame = '<svg class="bv-frame" viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="bvo-pit" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="178">' +
+        '<stop offset=".74" stop-color="#080706" stop-opacity="0"/><stop offset=".75" stop-color="#080706"/><stop offset=".84" stop-color="#080706"/><stop offset="1" stop-color="#080706" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="bvo-well" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="133"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>' +
+      '<circle r="178" fill="url(#bvo-pit)"/>' +
+      '<g class="bv-doorway"><circle r="133" fill="#0a0908"/><circle r="133" fill="url(#bvo-well)"/></g>' +
+      '<circle r="141" fill="none" stroke="#1b1916" stroke-width="18"/>' +
+      '<circle r="150" fill="none" stroke="rgba(239,233,222,.07)"/><circle r="146" fill="none" stroke="rgba(239,233,222,.035)"/><circle r="132.5" fill="none" stroke="rgba(0,0,0,.55)"/>' +
+      // where the bolts go into the frame
+      BOLT.map(function (a) { return '<rect x="132" y="-8" width="16" height="16" rx="3" fill="#0c0b0a" transform="rotate(' + a + ')"/>'; }).join('') +
+      // the hinges, on the left as on the card
+      '<g fill="#2a2621" stroke="rgba(239,233,222,.08)"><rect x="-167" y="-62" width="22" height="34" rx="4"/><rect x="-167" y="28" width="22" height="34" rx="4"/></g>' +
+      '<g fill="#3b362f"><circle cx="-156" cy="-56" r="2.5"/><circle cx="-156" cy="-34" r="2.5"/><circle cx="-156" cy="34" r="2.5"/><circle cx="-156" cy="56" r="2.5"/></g>' +
+      '</svg>';
+    var face = '<svg class="bv-leaf bv-face" viewBox="-150 -150 300 300" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="bvo-face" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#322d27"/><stop offset="1" stop-color="#171512"/></radialGradient>' +
+        '<radialGradient id="bvo-plate" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#2c2823"/><stop offset="1" stop-color="#161411"/></radialGradient></defs>' +
+      // the bolts sit under the face and reach out into the frame
+      BOLT.map(function (a) { return '<g transform="rotate(' + a + ')"><rect class="bv-bolt" x="118" y="-7" width="28" height="14" rx="3"/></g>'; }).join('') +
+      '<circle r="132" fill="url(#bvo-face)" stroke="rgba(239,233,222,.1)"/>' +
+      '<circle r="125" fill="none" stroke="rgba(239,233,222,.05)"/><circle r="107" fill="none" stroke="rgba(0,0,0,.3)"/>' +
+      '<g fill="#3b362f" stroke="rgba(239,233,222,.1)">' + each(16, function (i, a) { return '<circle cx="116" cy="0" r="5" transform="rotate(' + a + ')"/>'; }) + '</g>' +
+      // the straps from the hinges
+      '<g fill="#2f2a24" stroke="rgba(239,233,222,.08)"><rect x="-153" y="-56" width="40" height="22" rx="4"/><rect x="-153" y="34" width="40" height="22" rx="4"/></g>' +
+      '<g fill="#423c34"><circle cx="-123" cy="-45" r="3"/><circle cx="-123" cy="45" r="3"/></g>' +
+      // the honey ring, a sixth for each bolt
+      '<circle r="98" fill="none" stroke="rgba(255,214,51,.14)" stroke-width="2"/>' +
+      each(6, function (i) {
+        var a0 = (-90 + i * 60 + 5) * Math.PI / 180, a1 = a0 + 50 * Math.PI / 180;
+        return '<path class="bv-seg" d="M' + (98 * Math.cos(a0)).toFixed(2) + ' ' + (98 * Math.sin(a0)).toFixed(2) + 'A98 98 0 0 1 ' + (98 * Math.cos(a1)).toFixed(2) + ' ' + (98 * Math.sin(a1)).toFixed(2) + '"/>';
+      }) +
+      '<circle r="76" fill="url(#bvo-plate)" stroke="rgba(239,233,222,.08)"/>' +
+      '<path d="M0 -79l-4 -7h8z" fill="#ffd633"/>' +
+      // the dial: forty marks, every fifth one numbered
+      '<g class="bv-dial"><g stroke="rgba(239,233,222,.26)" stroke-width="1.5" stroke-linecap="round">' +
+        each(40, function (i, a) { return '<path d="M0 ' + (i % 5 ? -72 : -74) + 'V-67" transform="rotate(' + a + ')"/>'; }) + '</g>' +
+        '<g fill="rgba(239,233,222,.4)" font-family="\'JetBrains Mono\',ui-monospace,monospace" font-size="6.5" text-anchor="middle" dominant-baseline="central">' +
+        each(8, function (i, a) { return '<text x="0" y="-62" transform="rotate(' + a + ')">' + i * 5 + '</text>'; }) + '</g></g>' +
+      // the wheel, with its shadow on the plate
+      '<g class="bv-wheel" fill="none" stroke-linecap="round">' +
+        '<g stroke="#000" stroke-opacity=".35" transform="translate(2 3)"><circle r="44" stroke-width="4"/><path d="M0 0 36.8 -36.8M0 0 36.8 36.8M0 0 -36.8 36.8M0 0 -36.8 -36.8" stroke-width="5"/></g>' +
+        '<circle r="44" stroke="#ffd633" stroke-width="4"/>' +
+        '<path d="M0 0 36.8 -36.8M0 0 36.8 36.8M0 0 -36.8 36.8M0 0 -36.8 -36.8" stroke="#ffd633" stroke-width="5"/>' +
+        '<g fill="#ffd633"><circle cx="36.8" cy="-36.8" r="6"/><circle cx="36.8" cy="36.8" r="6"/><circle cx="-36.8" cy="36.8" r="6"/><circle cx="-36.8" cy="-36.8" r="6"/></g>' +
+      '</g>' +
+      '<circle r="13" fill="#ffd633"/><circle r="5" fill="#2a2105"/>' +
+      '</svg>';
+    var thick = '';
+    for (var z = 5; z >= 1; z--) thick += '<i class="bv-leaf bv-thick" style="--z:' + (-z * 3) + 'px"></i>';
+    return '<div class="bv-asm">' + frame + '<div class="bv-doorwrap">' + thick + face + '</div></div>';
+  }
 
   O.vault = function (o) {
     var host = o.host || document;
     css(host, 'bso-vault-css', VAULT_CSS);
-    var G = '#ffd633';
     var R = Run(o, 'bsoVault',
-      '<div class="bv-bg"></div>' +
-      '<div class="bv-card">' +
-        '<div class="bv-art"><svg viewBox="0 0 200 200" fill="none" stroke="' + G + '">' +
-          '<circle cx="100" cy="100" r="92" stroke-opacity=".22" stroke-width="2"/>' +
-          '<circle class="bv-ring" cx="100" cy="100" r="74" stroke-opacity=".3" stroke-width="6" stroke-dasharray="4 10"/>' +
-          '<g class="bv-dial"><g class="bv-dial-in">' +
-            '<circle cx="100" cy="100" r="46" stroke-opacity=".45" stroke-width="3"/>' +
-            '<path d="M100 54v92M54 100h92M67.5 67.5l65 65M132.5 67.5l-65 65" stroke-opacity=".36" stroke-width="3" stroke-linecap="round"/>' +
-            '<circle cx="100" cy="100" r="14" stroke-opacity=".6" stroke-width="4"/>' +
-          '</g></g></svg></div>' +
-        '<div class="bv-fan">' +
-          '<span class="bv-fc" style="--c:rgba(255,214,51,.55);--tx:-170px;--ty:30px;--r:-16deg;--dl:.04s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-1 4.4a2.2 2.2 0 0 1-3.8 1l-2.1-2.3H9.5l-2.1 2.3a2.2 2.2 0 0 1-3.8-1l-1-4.4A4 4 0 0 1 6.5 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".6" fill="#c9c1b4"/><circle cx="17.2" cy="13.4" r=".6" fill="#c9c1b4"/></svg></span>' +
-          '<span class="bv-fc" style="--c:rgba(255,45,120,.55);--tx:-122px;--ty:88px;--r:-5deg;--dl:.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></span>' +
-          '<span class="bv-fc" style="--c:rgba(34,230,255,.55);--tx:-62px;--ty:128px;--r:9deg;--dl:.16s"><svg viewBox="0 0 24 24" fill="none" stroke="#c9c1b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></span>' +
-        '</div>' +
-        '<div class="bv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="' + G + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 7.8v1.4M12 14.8v1.4M7.8 12h1.4M14.8 12h1.4"/><path d="M6.5 20v1.5M17.5 20v1.5"/></svg></div>' +
-        '<div class="bv-name">Bee\'s Vault</div>' +
-        '<div class="bv-sub">Games, apps, links &amp; chat</div>' +
-        '<div class="bv-pill"><span class="bv-msg">Bee\'s Vault</span><span class="bv-leds"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>' +
-      '</div>' +
+      '<div class="bv-stage"><div class="bv-wall"></div>' + vaultDoor() + '</div>' +
+      '<div class="bv-info"><div class="bv-title">Bee\'s Vault</div>' +
+        '<div class="bv-status"><span class="bv-leds"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bv-msg">Unlocking</span></div></div>' +
       '<div class="bso-skip"></div>');
     var el = R.el, win = R.win, doc = R.doc, SN = R.SN;
     var skipNote = el.querySelector('.bso-skip');
     if (skipNote) skipNote.textContent = skipNote.textContent.charAt(0) + skipNote.textContent.slice(1).toLowerCase();
-    var card = el.querySelector('.bv-card'), dialIn = el.querySelector('.bv-dial-in'), msg = el.querySelector('.bv-msg'), leds = el.querySelectorAll('.bv-leds i');
+    var stage = el.querySelector('.bv-stage'), wall = el.querySelector('.bv-wall'), asm = el.querySelector('.bv-asm'), info = el.querySelector('.bv-info');
+    var doorway = el.querySelector('.bv-doorway'), dial = el.querySelector('.bv-dial'), wheel = el.querySelector('.bv-wheel');
+    var msg = el.querySelector('.bv-msg'), leds = el.querySelectorAll('.bv-leds i'), segs = el.querySelectorAll('.bv-seg'), bolts = el.querySelectorAll('.bv-bolt');
     if (R.quick) el.classList.add('bv-quick');
+    if (R.calm) el.classList.add('bv-calm');
     var who = '';
     try { who = (win.localStorage.getItem('player-name') || '').replace(/\s+/g, ' ').trim().slice(0, 16); } catch (e) {}
     function setMsg(m) { msg.textContent = m; }
-    function cardX() { var r = card.getBoundingClientRect(); return (r.left + r.width * 0.79) / (win.innerWidth || 1) * 1.6 - 0.8; }
+
+    // put back what was hidden or hooked for the opening, however it ends
+    var undo = [];
+    function tidy() { while (undo.length) { try { undo.pop()(); } catch (e) {} } }
+    var end0 = R.end, cancel0 = R.cancel;
+    R.end = function () { tidy(); end0(); };
+    R.cancel = R.api.cancel = function () { tidy(); cancel0(); };
+    // and if it never gets to its end, when its failsafe hides it
+    R.later(tidy, 30500);
+
+    // ── where the door stands: a little above the middle, as large as fits
+    var L = { k: 1, cx: 0, cy: 0, hole: 0 }, holed = false;
+    function setHole() {
+      var m = 'radial-gradient(circle at ' + L.cx + 'px ' + L.cy + 'px, transparent ' + L.hole.toFixed(1) + 'px, #000 ' + (L.hole + 1).toFixed(1) + 'px)';
+      wall.style.webkitMaskImage = m; wall.style.maskImage = m;
+    }
+    function layout() {
+      var w = win.innerWidth || 1, h = win.innerHeight || 1;
+      var size = Math.round(Math.min(w * .8, h * .56, 520));
+      L.k = size / 400; L.cx = Math.round(w / 2); L.cy = Math.round(h * .44);
+      asm.style.width = asm.style.height = size + 'px';
+      asm.style.left = (L.cx - size / 2) + 'px'; asm.style.top = (L.cy - size / 2) + 'px';
+      info.style.top = Math.round(L.cy + 172 * L.k + 16) + 'px';
+      el.style.setProperty('--cx', L.cx + 'px'); el.style.setProperty('--cy', L.cy + 'px');
+      stage.style.transformOrigin = L.cx + 'px ' + L.cy + 'px';
+      L.hole = 132.5 * L.k;
+      var far = Math.max(Math.hypot(L.cx, L.cy), Math.hypot(w - L.cx, L.cy), Math.hypot(L.cx, h - L.cy), Math.hypot(w - L.cx, h - L.cy));
+      el.style.setProperty('--fly', ((far + 60) / L.hole).toFixed(3));
+      if (holed) setHole();
+    }
+    layout();
+    win.addEventListener('resize', layout);
+    undo.push(function () { win.removeEventListener('resize', layout); });
 
     // ── its sound
     var hum = null;
@@ -226,35 +305,61 @@
       SN.noise({ f: 400, f2: 3000, dur: 0.8, vol: 0.055, q: 0.9, atk: 0.3, wet: 0.5 });
       SN.chord([523.25, 783.99, 1046.5, 1567.98], { bell: true, at: 0.2, dur: 1.6, vol: 0.012, spread: 0.05, ratio: 2, index: 0.6 });
     }
+    // the bolts are on the door's right: their clicks lean that way
+    function boltPan(k) { return 0.12 + 0.08 * Math.cos([-75, -45, -15, 15, 45, 75][k] * Math.PI / 180); }
 
-    // ── the card comes forward: out of its place on the front page if it is there
+    // ── the door comes off the front page's card if it is there
+    var wheelAng = 0, dialAng = 0;
+    function turnOf(node) {
+      try {
+        var t = win.getComputedStyle(node).transform, m = t && t.match(/matrix\(([^)]+)\)/);
+        if (!m) return 0;
+        var v = m[1].split(',').map(parseFloat);
+        return Math.atan2(v[1], v[0]) * 180 / Math.PI;
+      } catch (e) { return 0; }
+    }
+    function setTurn(node, a, now) {
+      if (now) node.style.transition = 'none';
+      node.style.transform = 'rotate(' + a.toFixed(2) + 'deg)';
+      if (now) { void node.getBoundingClientRect(); node.style.transition = ''; }
+    }
     function enter(ms) {
       var from = null;
       try {
-        var door = doc.querySelector('.door.vault'), r = door && door.getBoundingClientRect();
-        if (r && r.width > 60 && r.height > 60 && r.bottom > 0 && r.top < win.innerHeight) from = r;
+        var art = doc.querySelector('.door.vault .vault-art svg'), r = art && art.getBoundingClientRect();
+        if (r && r.width > 60 && r.height > 60 && r.bottom > 0 && r.top < win.innerHeight && art.getScreenCTM && win.getComputedStyle(art).visibility !== 'hidden') {
+          var m = art.getScreenCTM();
+          from = { x: m.a * 400 + m.c * 120 + m.e, y: m.b * 400 + m.d * 120 + m.f, s: Math.max(.05, m.a / L.k) };
+          // the wheel and the dial carry on from where the card left them
+          var cw = art.querySelector('.wheel'), cd = art.querySelector('.dial');
+          if (cw) wheelAng = turnOf(cw);
+          if (cd) dialAng = turnOf(cd);
+          art.style.visibility = 'hidden';
+          undo.push(function () { art.style.visibility = ''; });
+        }
       } catch (e) {}
-      var to = card.getBoundingClientRect();
-      card.style.transition = 'none';
-      if (from && to.width) {
-        var dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
-        card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')';
-        card.style.opacity = '1';
+      setTurn(wheel, wheelAng, true); setTurn(dial, dialAng, true);
+      asm.style.transition = 'none';
+      if (from) {
+        asm.style.transform = 'translate(' + (from.x - L.cx).toFixed(1) + 'px,' + (from.y - L.cy).toFixed(1) + 'px) scale(' + from.s.toFixed(4) + ')';
+        asm.style.opacity = '1';
       } else {
-        card.style.transform = 'translateY(24px) scale(.92)';
-        card.style.opacity = '0';
+        asm.style.transform = 'translateY(24px) scale(.92)';
+        asm.style.opacity = '0';
       }
-      void card.offsetWidth;
-      card.style.transition = 'transform ' + ms + 'ms cubic-bezier(.16,1,.3,1), opacity ' + Math.round(ms * 0.6) + 'ms ease';
-      card.style.transform = 'none';
-      card.style.opacity = '1';
+      void asm.offsetWidth;
+      asm.style.transition = 'transform ' + ms + 'ms cubic-bezier(.16,1,.3,1), opacity ' + Math.round(ms * .6) + 'ms ease';
+      asm.style.transform = 'none';
+      asm.style.opacity = '1';
       el.classList.add('bv-on');
     }
 
     // ── the steps
-    var P = R.quick ? { enter: 380, arrive: 200, lock0: 320, lockStep: 75, open: 220, through: 380 }
-                    : { enter: 750, arrive: 720, lock0: 1000, lockStep: 210, open: 520, through: 560 };
-    var ANG = [52, -31, 96, -64, 138, 0];
+    var P = R.quick ? { enter: 380, arrive: 200, lock0: 320, lockStep: 75, open: 220, swing: 700, thru: 260, fly: 700 }
+                    : { enter: 750, arrive: 720, lock0: 1000, lockStep: 210, open: 520, swing: 1150, thru: 520, fly: 1000 };
+    el.style.setProperty('--swing', P.swing + 'ms');
+    el.style.setProperty('--thru', P.fly + 'ms');
+    var DIAL = [52, -31, 96, -64, 138, 0];
     var lockT = [], done = 0, opened = false, sync = null;
     function arrive() {
       el.classList.add('bv-named');
@@ -263,9 +368,12 @@
     }
     function lock(k) {
       if (R.over || leds[k].className === 'ok') return;
-      dialIn.style.transform = 'rotate(' + ANG[k] + 'deg)';
       leds[k].className = 'ok';
-      sLock(k, cardX());
+      segs[k].classList.add('on');
+      bolts[k].classList.add('off');
+      wheelAng += 45; setTurn(wheel, wheelAng);
+      setTurn(dial, DIAL[k]);
+      sLock(k, boltPan(k));
       done++;
       if (done === 6) R.later(waitReady, 150);
     }
@@ -276,35 +384,34 @@
     function waitReady() {
       if (!R.ready()) {
         el.classList.add('bv-sync'); setMsg('Syncing the vault');
-        var a = 0; sync = win.setInterval(function () { a += 30; dialIn.style.transform = 'rotate(' + a + 'deg)'; sTick(cardX()); }, 260);
+        var a = 0; sync = win.setInterval(function () { a += 30; setTurn(dial, a); sTick(0); }, 260);
+        undo.push(function () { if (sync) { win.clearInterval(sync); sync = null; } });
       }
       R.whenReady(granted, 15000);
     }
     function granted() {
       if (sync) { win.clearInterval(sync); sync = null; }
       el.classList.remove('bv-sync'); el.classList.add('bv-granted');
-      for (var k = 0; k < 6; k++) leds[k].className = 'ok';
-      dialIn.style.transform = 'rotate(0deg)';
+      for (var k = 0; k < 6; k++) { leds[k].className = 'ok'; segs[k].classList.add('on'); bolts[k].classList.add('off'); }
+      wheelAng += 90; setTurn(wheel, wheelAng); setTurn(dial, 0);
       setMsg(who ? 'Welcome back, ' + who : 'Access granted');
       sGranted();
+      // the place is there behind the door from now on, seen only through it
+      R.reveal();
       if (!R.calm) R.later(openUp, P.open + 260);
     }
-    // the card swings past you, into the vault, as the vault shows through
+    // the door swings open, and you go through the doorway into the vault
     function openUp() {
       if (opened) return; opened = true;
       sOpen();
-      card.style.transition = 'transform .32s cubic-bezier(.16,1,.3,1)';
-      card.style.transform = 'scale(1.035)';
+      doorway.style.visibility = 'hidden';
+      holed = true; setHole();
+      el.classList.add('bv-open');
       R.later(function () {
-        el.classList.add('bv-through');
+        el.classList.add('bv-thru');
         sThrough();
-        R.reveal();
-        card.style.transition = 'transform .85s cubic-bezier(.55,0,.8,.2), opacity .6s ease .2s';
-        card.style.transform = 'perspective(900px) rotateX(10deg) scale(4.2)';
-        card.style.opacity = '0';
-        el.classList.add('out');
-        R.later(R.end, 1000);
-      }, P.through);
+        R.later(R.end, P.fly + 80);
+      }, P.thru);
     }
     R.onSkip(function () {
       if (R.calm || opened || el.classList.contains('bv-granted')) return;
@@ -315,9 +422,9 @@
     });
 
     if (R.calm) {
-      card.style.opacity = '1'; el.classList.add('bv-on', 'bv-named');
+      asm.style.opacity = '1'; el.classList.add('bv-on', 'bv-named');
       setMsg('Unlocking');
-      R.whenReady(function () { granted(); R.later(function () { R.reveal(); el.classList.add('out'); R.later(R.end, 900); }, 700); }, 15000);
+      R.whenReady(function () { granted(); R.later(function () { el.classList.add('out'); R.later(R.end, 900); }, 700); }, 15000);
       return R.api;
     }
     win.requestAnimationFrame(function () {
