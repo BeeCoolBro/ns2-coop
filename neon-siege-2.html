@@ -272,9 +272,11 @@ svg.pi .f{fill:currentColor;stroke:currentColor;stroke-width:1.2}
 #toBeeside:focus-visible{outline:2px solid var(--y);outline-offset:3px}
 @media (max-width:640px){#ovTitle.hasHome #titleBox{padding-top:52px}}
 /* the account at a glance -- the title screen used to show flux and nothing else */
-#titleStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
+#titleStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
+/* one row of five; once STAGES shows, two rows of three, so no tile sits alone */
+#titleStats:has(#titleStageStat:not([style*="none"])){grid-template-columns:repeat(3,minmax(0,1fr))}
 .tStat{padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.026)}
-.tStat .k{font-family:var(--f1);font-size:8.5px;letter-spacing:.17em;color:var(--txd);font-weight:700}
+.tStat .k{font-family:var(--f1);font-size:8.5px;letter-spacing:.17em;color:#5a7799;font-weight:700}
 .tStat .v{font-family:var(--f1);font-size:19px;font-weight:900;margin-top:5px;line-height:1}
 /* modes are cards, not another button in the row: each one says what it is */
 #modeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr));gap:10px;margin-top:13px}
@@ -300,9 +302,10 @@ svg.pi .f{fill:currentColor;stroke:currentColor;stroke-width:1.2}
 #titleUtil{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:13px;align-items:center}
 .btn.sm{font-size:9.5px;padding:7px 11px;letter-spacing:.12em;opacity:.7}
 .btn.sm:hover:not(:disabled){opacity:1}
-#titleKeys{margin-top:22px;font-size:11px;color:var(--txd);letter-spacing:.11em;font-weight:600;line-height:2}
+#titleKeys{margin-top:22px;font-size:11px;color:#5a7799;letter-spacing:.11em;font-weight:600;line-height:2}
 #titleKeys b{color:var(--txm)}
-@media (max-width:560px){#titleStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){#titleStats,#titleStats:has(#titleStageStat:not([style*="none"])){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #titleStats:has(#titleStageStat[style*="none"]) .tStat:last-child{grid-column:1/-1}}
 @media (max-width:430px){.ovBox{padding:20px 14px}.modeCard{padding:12px 13px}}
 
 /* map select */
