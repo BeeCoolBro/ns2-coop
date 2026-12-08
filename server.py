@@ -1712,6 +1712,11 @@ BB_SAVE_EVERY = 300
 BB_KEEP = 500                   # players kept on the board
 BB_WIN, BB_LOSS = 30, 20
 BB_LOCK = threading.Lock()
+# the owner panel in the game: wrong keys an address may try before it has to wait
+BB_ADMIN_TRIES = 6
+BB_ADMIN_WINDOW = 600           # seconds
+BB_ADMIN_FAILS = {}             # ip -> [wrong tries, when the first was]
+BB_ADMIN_COINS = 10 ** 7        # the most coins one order gives or takes
 BB = {'peers': set(), 'fights': {}, 'board': {}, 'sha': None, 'loaded': False, 'dirty': False}
 BB_PEER_RE = re.compile(r'[0-9a-f]{6,16}')
 BB_MID_RE = re.compile(r'[0-9a-z~]{6,100}')
@@ -2034,6 +2039,63 @@ def brawl_clean(raw):
             else:
                 out[k] = None
     return out
+
+
+def brawl_admin(peer, msg):
+    """An order from the owner panel: the dev key, checked here every time, then one
+    order for one player's game (kick, coins, ball), passed straight to that game.
+    Nothing else can send a game {t: 'owner'}, so the game can trust it."""
+    op = msg.get('op') if msg.get('op') in ('auth', 'kick', 'coins', 'ball') else None
+    rid = brawl_int(msg.get('rid'), 0, 2 ** 31)
+
+    def reply(ok, why=None):
+        out = {'t': 'admin', 'op': op, 'rid': rid, 'ok': ok}
+        if why:
+            out['why'] = why
+        peer.send(out)
+
+    now = time.time()
+    with BB_LOCK:
+        if len(BB_ADMIN_FAILS) > 2000:
+            for ip in [k for k, v in BB_ADMIN_FAILS.items() if now - v[1] > BB_ADMIN_WINDOW]:
+                BB_ADMIN_FAILS.pop(ip, None)
+        f = BB_ADMIN_FAILS.get(peer.ip)
+        if f and now - f[1] > BB_ADMIN_WINDOW:
+            BB_ADMIN_FAILS.pop(peer.ip, None)
+            f = None
+        locked = bool(f and f[0] >= BB_ADMIN_TRIES)
+    if locked:
+        return reply(False, 'locked')
+    if not owner_ok(msg.get('key')):
+        with BB_LOCK:
+            BB_ADMIN_FAILS.setdefault(peer.ip, [0, now])[0] += 1
+        return reply(False, 'key')
+    if op is None:
+        return reply(False, 'op')
+    if op == 'auth':
+        return reply(True)
+    to = msg.get('to')
+    target = None
+    if isinstance(to, str) and BB_PEER_RE.fullmatch(to):
+        with BB_LOCK:
+            target = next((p for p in BB['peers'] if p.id == to and p.alive), None)
+    if target is None:
+        return reply(False, 'gone')
+    if op == 'kick':
+        order = {'t': 'owner', 'op': 'kick'}
+    elif op == 'coins':
+        n = brawl_int(msg.get('n'), -BB_ADMIN_COINS, BB_ADMIN_COINS)
+        if not n:
+            return reply(False, 'n')
+        order = {'t': 'owner', 'op': 'coins', 'n': n}
+    else:
+        ball, lvl = msg.get('ball'), brawl_int(msg.get('lvl'), 1, 7)
+        if not (isinstance(ball, str) and re.fullmatch(r'[a-z]{1,16}', ball)) or lvl is None:
+            return reply(False, 'ball')
+        order = {'t': 'owner', 'op': 'ball', 'ball': ball, 'lvl': lvl}
+    target.send(order)
+    log('[brawl] owner order', op, 'to', target.id)
+    reply(True)
 
 
 def brawl_broadcast(obj, skip=None):
@@ -2604,6 +2666,8 @@ class Handler(SimpleHTTPRequestHandler):
                     peer.held = False
                 else:
                     peer.held = True
+            elif t == 'admin':
+                brawl_admin(peer, msg)
             elif t == 'ping':
                 peer.send({'t': 'pong'})
                 if peer.held and peer.allow():
