@@ -45,7 +45,7 @@
     'font:400 14px/1.45 var(--bc-sans);color:var(--bc-text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}' +
     '.bc[hidden],.bc [hidden]{display:none!important}' +
     '.bc *,.bc *::before,.bc *::after{box-sizing:border-box}' +
-    '.bc button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}' +
+    '.bc :where(button){font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}' +
     '.bc :focus-visible{outline:2px solid var(--bc-honey);outline-offset:2px}' +
     '.bc svg{display:block;flex:none}' +
     // the button in the corner
