@@ -7,7 +7,7 @@ gives it the few things it needs from there (how to send, the chat filter, the
 owner's mutes). Nothing is kept once a game is over: no ratings, no board.
 
 Messages are small JSON objects with a "t". From a page:
-  hi {n, g, k, key}         who I am (g, k: a game to rejoin; key: the owner's, for the owner's name)
+  hi {n, g, k, key, v}      who I am (g, k: a game to rejoin; key: the owner's, for the owner's name; v: my id in the vault's chat)
   seek {tc} / unseek        wait for anyone            take {id}  play that waiting person
   room {code, tc}           a private duel, two people with the same code
   ask {to, tc} / ans {rid, ok}                         challenge someone on the chess page
@@ -23,6 +23,7 @@ import time
 import chess_rules
 
 TIMES = {'1': (60, 0), '3': (180, 2), '5': (300, 0), '10': (600, 0), '0': (0, 0)}   # minutes: (seconds, added per move)
+VAULT_ID = re.compile(r'[0-9a-f]{10}')
 CODE = re.compile(r'[0-9a-z]{6,24}')
 MOVE = re.compile(r'[a-h][1-8][a-h][1-8][qrbn]?')
 FIRST_MOVE = 40             # seconds for each side's first move, or the game is called off
@@ -46,6 +47,7 @@ class Peer(object):
         self.write, self.ip, self.hangup = write, ip, hangup
         self.id = os.urandom(5).hex()
         self.name = 'Player'
+        self.vault = None           # their id in the vault's chat, when chess is open inside it
         self.game = self.side = None
         self.watching = None
         self.seek = None            # the time control waited for
@@ -157,7 +159,7 @@ class Arena(object):
                 'seeks': [{'id': p.id, 'n': p.name, 'tc': p.seek} for p in seeks[:20]],
                 'games': [{'g': g.id, 'w': g.name['w'], 'b': g.name['b'],
                            'tc': g.tc, 'i': len(g.moves)} for g in live[:30]],
-                'people': [{'id': p.id, 'n': p.name, 'on': bool(p.game and p.game.end is None)}
+                'people': [{'id': p.id, 'n': p.name, 'v': p.vault, 'on': bool(p.game and p.game.end is None)}
                            for p in sorted(self.peers, key=lambda p: p.name.lower())[:80]]}
 
     def brief(self):
@@ -370,6 +372,7 @@ class Arena(object):
 
     def hello(self, p, msg):
         p.name = self.clean_name(msg.get('n'), msg.get('key')) or 'Player'
+        p.vault = msg['v'] if VAULT_ID.fullmatch(str(msg.get('v') or '')) else None
         self.put(p, {'t': 'you', 'id': p.id, 'n': p.name})
         self.put(p, self.lobby())
         self.lobby_due = True

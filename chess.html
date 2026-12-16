@@ -638,6 +638,7 @@ function ChessCore() {
 
 // ===== THE PAGE =====
 const C = ChessCore();
+const framed = window.self !== window.top;      // open inside the vault's game window
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const keep = { get(k, d) { try { const v = localStorage.getItem('chess-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('chess-' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -849,18 +850,16 @@ function go(where) {
 }
 
 // ── picking up and putting down ──
-// the squares a piece may go to; while it's the other side's turn, the ones it
-// could reach then (a premove)
+// The squares a piece may go to: only moves the rules allow as the board stands.
+// While it's the other side's turn these can be lined up in advance (a premove),
+// and the same goes for them.
 function targets(s) {
   if (!G || G.you === null || G.end || !atEnd()) return [];
   const p = G.pos.b[s];
   if (!p || p >> 3 !== G.you) return [];
-  if (myTurn()) return [...new Set(G.pos.legal().filter(m => C.from(m) === s).map(C.to))];
-  const q = new C.Pos(); q.b.set(G.pos.b); q.k = G.pos.k.slice(); q.castle = G.pos.castle; q.side = G.you; q.ep = -1;
-  const out = new Set(q.gen(false).filter(m => C.from(m) === s).map(C.to));
-  if ((p & 7) === 1) { const d = G.you ? 8 : -8; for (const x of [-1, 1]) if ((s & 7) + x >= 0 && (s & 7) + x < 8) out.add(s + d + x); }
-  else for (let t = 0; t < 64; t++) if (t !== s && q.b[t] && q.b[t] >> 3 === G.you) { const was = q.b[t]; q.b[t] = was ^ 8; if (q.gen(true).some(m => C.from(m) === s && C.to(m) === t)) out.add(t); q.b[t] = was; }
-  return [...out];
+  let q = G.pos;
+  if (!myTurn()) { q = new C.Pos(); q.b.set(G.pos.b); q.k = G.pos.k.slice(); q.castle = G.pos.castle; q.side = G.you; q.ep = -1; }
+  return [...new Set(q.legal().filter(m => C.from(m) === s).map(C.to))];
 }
 function tryMove(f, t, dropped) {
   if (!targets(f).includes(t)) return false;
@@ -1310,8 +1309,8 @@ function drawNew() {
   }
   const seeks = UI.lobby.seeks.filter(s => s.id !== UI.me.id);
   fill(p, (seeks.length ? '<h3>Waiting for an opponent</h3>' + seeks.map(s => '<div class="row">' + face(s.n) + '<div class="mid"><b>' + esc(s.n) + '</b><span>' + timeName(s.tc) + '</span></div><button class="btn go" data-take="' + esc(s.id) + '">Play</button></div>').join('') : '') +
-    '<h3>Time for each player</h3><div class="times">' + ['1', '3', '5', '10', '0'].map(t => '<button data-tc="' + t + '" class="' + (t === UI.tc ? 'on' : '') + '" aria-pressed="' + (t === UI.tc) + '">' + TC[t][0] + '</button>').join('') + '</div>' +
-    '<div class="stack"><button class="btn go big" data-n="seek">Play online</button><button class="btn" data-n="link">Play a friend with a link</button></div>' +
+    timesRow() +
+    '<div class="stack"><button class="btn go big" data-n="seek">Play online</button><button class="btn" data-n="people">Challenge a player</button><button class="btn" data-n="link">Play a friend with a link</button></div>' +
     '<h3>Practice</h3><div class="two"><button class="btn" data-bot="1">Easy</button><button class="btn" data-bot="2">Medium</button><button class="btn" data-bot="3">Hard</button></div>' +
     '<p class="note">Play the computer while nobody\u2019s around. No clock.</p>');
 }
@@ -1324,6 +1323,7 @@ $('p-new').onclick = e => {
   wakeSound();
   if (b.dataset.tc) { UI.tc = b.dataset.tc; keep.set('tc', UI.tc); drawNew(); return; }
   if (b.dataset.n === 'cancel') { net({ t: 'unseek' }); UI.seeking = UI.room = null; drawNew(); return; }
+  if (b.dataset.n === 'people') { tab('people'); return; }
   if (b.dataset.n === 'copy') { copy(UI.room.link, 'Link copied. Send it to your opponent'); return; }
   if (busy()) { toast('Finish this game first'); return; }
   if (b.dataset.bot) { if (UI.seeking || UI.room) net({ t: 'unseek' }); UI.seeking = UI.room = null; startBot(+b.dataset.bot); return; }
@@ -1359,12 +1359,42 @@ $('p-games').onclick = e => {
 };
 
 // ===== PLAYERS =====
+// Inside the vault, the vault tells this page who has it open, and carries the
+// challenge to them; opened on its own, it only knows who else has chess open.
+const VAULT = { on: false, me: '', people: [] };
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!framed || e.source !== window.parent || !d || d.bs !== 'chess-people' || !Array.isArray(d.people)) return;
+  const was = VAULT.me;
+  VAULT.on = !!d.on; VAULT.me = String(d.me || ''); VAULT.people = d.people;
+  if (VAULT.me !== was && NET.up && !busy()) hello();
+  if (UI.tab === 'people') drawPeople();
+});
+const tellVault = o => { if (framed) window.parent.postMessage(Object.assign({ bs: 'chess' }, o), '*'); };
+const timesRow = () => '<h3>Time for each player</h3><div class="times">' + ['1', '3', '5', '10', '0'].map(t => '<button data-tc="' + t + '" class="' + (t === UI.tc ? 'on' : '') + '" aria-pressed="' + (t === UI.tc) + '">' + TC[t][0] + '</button>').join('') + '</div>';
 function drawPeople() {
-  const others = UI.lobby.people.filter(x => x.id !== UI.me.id);
-  fill($('p-people'), '<h3>On the chess page now</h3>' + (others.length ? others.map(x => '<div class="row">' + face(x.n) + '<div class="mid"><b>' + esc(x.n) + '</b><span>' + (x.on ? 'In a game' : 'Free to play') + '</span></div><button class="btn' + (x.on ? '' : ' go') + '" data-ask="' + esc(x.id) + '"' + (x.on ? ' disabled' : '') + '>Challenge</button></div>').join('') : '<p class="none">Nobody else has chess open right now.</p>') +
-    '<p class="note">A challenge uses the time picked under New Game: ' + timeName(UI.tc) + '. To duel someone who\u2019s in the vault but not here, press Duel by their name in the vault\u2019s Chat tab.</p>');
+  const here = UI.lobby.people.filter(x => x.id !== UI.me.id), inVault = new Set(VAULT.people.map(p => p.id));
+  const row = (n, what, btn) => '<div class="row">' + face(n) + '<div class="mid"><b>' + esc(n) + '</b><span>' + esc(what) + '</span></div>' + btn + '</div>';
+  const ask = (attr, id, off, t) => '<button class="btn' + (off ? '' : ' go') + '" ' + attr + '="' + esc(id) + '"' + (off ? ' disabled' : '') + '>' + t + '</button>';
+  let h = timesRow();
+  if (framed) {
+    h += '<h3>In the vault now</h3>' + (VAULT.people.length ? VAULT.people.map(p => {
+      const on = here.some(x => x.v === p.id && x.on);
+      return row(String(p.n), on ? 'In a duel' : p.game ? 'Playing ' + p.game : 'Free to play', ask('data-vault', p.id, on || p.asked, p.asked ? 'Asked\u2026' : 'Challenge'));
+    }).join('') : '<p class="none">' + (VAULT.on ? 'Nobody else has the vault open right now.' : 'Connecting to the vault\u2026') + '</p>');
+  }
+  const rest = here.filter(x => !x.v || (x.v !== VAULT.me && !inVault.has(x.v)));
+  if (rest.length || !framed) h += '<h3>' + (framed ? 'On the chess page' : 'On the chess page now') + '</h3>' + (rest.length ? rest.map(x => row(x.n, x.on ? 'In a duel' : 'Free to play', ask('data-ask', x.id, x.on, 'Challenge'))).join('') : '<p class="none">Nobody else has chess open right now.</p>');
+  fill($('p-people'), h + '<p class="note">' + (framed ? 'They get a request, and the duel starts when they say yes.' : 'To challenge anyone in Bee\u2019s Vault, open Chess from its Chat tab.') + '</p>');
 }
-$('p-people').onclick = e => { const b = e.target.closest('[data-ask]'); if (!b) return; wakeSound(); if (busy()) { toast('Finish this game first'); return; } net({ t: 'ask', to: b.dataset.ask, tc: UI.tc }); };
+$('p-people').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  wakeSound();
+  if (b.dataset.tc) { UI.tc = b.dataset.tc; keep.set('tc', UI.tc); drawPeople(); return; }
+  if (busy()) { toast('Finish this game first'); return; }
+  if (b.dataset.vault) tellVault({ t: 'ask', id: b.dataset.vault, tc: UI.tc });
+  if (b.dataset.ask) net({ t: 'ask', to: b.dataset.ask, tc: UI.tc });
+};
 
 // ===== INFO =====
 function pgn() {
@@ -1588,7 +1618,7 @@ function myName() { try { guest = guest || sessionStorage.getItem('chess-guest')
 function ownerKey() { try { return localStorage.getItem('devmode-unlocked') === '1' ? localStorage.getItem('linksOwnerKey') || '' : ''; } catch (e) { return ''; } }
 function seat(v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem('chess-seat') || 'null'); if (v) sessionStorage.setItem('chess-seat', JSON.stringify(v)); else sessionStorage.removeItem('chess-seat'); } catch (e) {} return null; }
 function net(o) { if (NET.ws && NET.ws.readyState === 1) { NET.ws.send(JSON.stringify(o)); return true; } if (o.t !== 'leave' && o.t !== 'unwatch' && o.t !== 'ping' && o.t !== 'unseek') toast('Not connected. Trying again'); return false; }
-function hello() { const m = { t: 'hi', n: myName() }, s = seat(), k = ownerKey(); if (k) m.key = k; if (s) { m.g = s.g; m.k = s.k; } net(m); }
+function hello() { const m = { t: 'hi', n: myName() }, s = seat(), k = ownerKey(); if (k) m.key = k; if (s) { m.g = s.g; m.k = s.k; } if (VAULT.me) m.v = VAULT.me; net(m); }
 function offline(t) { $('off').hidden = !t; $('off').textContent = t || ''; }
 function connect() {
   let ws, opened = false;
@@ -1704,13 +1734,13 @@ function fit() {
   document.documentElement.style.setProperty('--panel-w', panel + 'px');
 }
 window.addEventListener('resize', fit);
-const framed = window.self !== window.top;
 document.body.classList.toggle('framed', framed);
 
 fit();
 blank();
 tab('new');
 connect();
+tellVault({ t: 'people' });
 </script>
 </body>
 </html>

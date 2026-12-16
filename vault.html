@@ -12217,6 +12217,25 @@ function chessPick(p) {
   });
   pop.body.appendChild(box);
 }
+// The chess page's Players tab lists everyone here: it is told who that is, and a
+// Challenge pressed there goes out as a request like any other.
+const CHESS_FRAME = document.getElementById('game-overlay-frame');
+const CHESS_OPEN = () => !!(PL.game && /\/chess(#|$)/.test(PL.game.url));
+function chessTell() {
+  if (!CHESS_OPEN() || !CHESS_FRAME.contentWindow) return;
+  const asked = p => PL.asking.has(p.id) || Object.values(PL.sent).some(r => r.to.id === p.id);
+  CHESS_FRAME.contentWindow.postMessage({ bs: 'chess-people', on: CH.connected, me: PL.me,
+    people: CH.connected ? plOthers().map(p => ({ id: p.id, n: p.name, game: p.game || '', asked: asked(p) })) : [] }, bvSite());
+}
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.bs !== 'chess' || e.source !== CHESS_FRAME.contentWindow || e.origin !== bvSite()) return;
+  if (d.t === 'people') chessTell();
+  if (d.t === 'ask' && CHESS_TIMES[d.tc]) {
+    const p = plOthers().find(x => x.id === d.id);
+    if (p) plAsk('play', p, chessDuel(d.tc)); else showToast('They aren\u2019t here any more');
+  }
+});
 // the Chess button says when someone is waiting for an opponent
 function chessDraw() {
   const b = document.querySelector('#chat-view .cx-chess b');
@@ -12320,6 +12339,7 @@ function plRow(p, mode) {
 }
 
 function plDraw() {
+  chessTell();
   const v = document.getElementById('chat-view');
   if (v && v.dataset.built) {
     const list = v.querySelector('.pl-list');
@@ -12498,7 +12518,8 @@ function plOnMessage(m) {
         }
       } else {
         playSound('rq-no');
-        showToast((PL_NO[m.why] || (n => n + ' said no thanks'))(name));
+        // someone on the front page or in another game of the site is in the chat, but can't open a duel
+        showToast(m.why === 'missing' && chessLink(m.game && m.game.url) ? name + ' isn\u2019t in the vault right now' : (PL_NO[m.why] || (n => n + ' said no thanks'))(name));
       }
       plDraw();
       return true;
