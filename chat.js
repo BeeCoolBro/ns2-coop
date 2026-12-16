@@ -9,10 +9,11 @@
    here text only ever reaches the page through textContent.
    The front page's Shell tells it where you are (BSChat.setPlace). Loaded on a
    page of its own (a game visited directly) it works the place out from the
-   address. It does nothing inside a frame. */
+   address. It does nothing inside a frame, except on the front page inside
+   BeeSide Onlined (index.html's head says which that is). */
 (function () {
   'use strict';
-  if (window.top !== window || window.BSChat) return;
+  if ((window.top !== window && !window.BS_ONLINED) || window.BSChat) return;
   var D = document;
   var HOME = 'https://ns2-coop.onrender.com', HOME_WS = 'wss://ns2-coop.onrender.com/chat';
   var PATHS = { vault: '/vault', 'neon-siege': '/neon-siege', projects: '/projects', rotfall: '/rotfall', 'rotfall-2': '/rotfall-2',

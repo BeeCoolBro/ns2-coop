@@ -25,9 +25,14 @@ try {
     window.stop();
   }
 } catch (e) {}
+/* BeeSide Onlined is a file that shows this page in a frame of its own, named
+   bs-onlined. In there this page still counts as the top one: places open in
+   the shell, the chat is here, and the file is told what to call its tab. */
+window.BS_ONLINED = window.top !== window && window.name === 'bs-onlined' && window.parent === window.top && !window.__bsInShell;
+window.BS_TOP = window.top === window || window.BS_ONLINED;
 /* The old address of Other Projects. Opened here, the shell below shows it in
    its frame; anywhere else it is a page of its own. */
-if (location.hash === '#projects' && (window.top !== window || !/^https?:$/.test(location.protocol))) location.replace('/projects');
+if (location.hash === '#projects' && (!window.BS_TOP || !/^https?:$/.test(location.protocol))) location.replace('/projects');
 (function () {
   var d = document.documentElement, mode = 'full';
   try {
@@ -41,7 +46,7 @@ if (location.hash === '#projects' && (window.top !== window || !/^https?:$/.test
   // away, so the page stays hidden till then rather than flash up first. If
   // the page's script never gets that far, it is simply shown.
   try {
-    if (window.top === window && /^https?:$/.test(location.protocol) &&
+    if (window.BS_TOP && /^https?:$/.test(location.protocol) &&
         /^#(vault|neon-siege|projects|rotfall|rotfall-2|bounce-brawl|scrapyard-skirmish)$/.test(location.hash)) {
       d.className += ' bs-deep';
       setTimeout(function () { if (!window.__bsGate) d.classList.remove('bs-deep'); }, 2500);
@@ -2463,7 +2468,7 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
   // nor from a file on disk.
   var Shell = (function () {
     var ROUTES = { vault: '/vault', 'neon-siege': '/neon-siege', projects: '/projects', rotfall: '/rotfall', 'rotfall-2': '/rotfall-2', 'bounce-brawl': '/bounce-brawl', 'scrapyard-skirmish': '/scrapyard-skirmish' };
-    var can = /^https?:$/.test(location.protocol) && window.top === window && !window.BS_ROUTE;
+    var can = /^https?:$/.test(location.protocol) && window.BS_TOP && !window.BS_ROUTE;
     var frame = null, isOpen = false, onHome = null, watcher = null, playing = null;
     var title0 = document.title, iconEl = document.querySelector('link[rel~="icon"]'), icon0 = iconEl ? iconEl.getAttribute('href') : '';
     function keyOf(path) { path = String(path || '').replace(/\/+$/, ''); for (var k in ROUTES) if (ROUTES[k] === path) return k; return ''; }
@@ -2589,6 +2594,19 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
       route: function (h) { h = String(h || '').replace(/^#/, ''); return can && !Closed.has(h) ? ROUTES[h] || '' : ''; },
       onHome: function (fn) { onHome = fn; }
     };
+  })();
+  // ── inside BeeSide Onlined: its name, and where we are for its tab ──
+  if (window.BS_ONLINED) (function () {
+    var last = '', word = document.querySelector('.top .brand .word');
+    if (word) word.appendChild(document.createTextNode(' Onlined'));
+    function tell() {
+      var m = { bs: 'onlined', t: document.title, h: location.hash, home: !Shell.isOpen() }, k = JSON.stringify(m);
+      if (k === last) return;
+      last = k;
+      try { window.parent.postMessage(m, '*'); } catch (e) {}
+    }
+    tell();
+    setInterval(tell, 500);
   })();
   // ── the menu, on a phone ─────────────────────────────────────────
   var menuBtn = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
