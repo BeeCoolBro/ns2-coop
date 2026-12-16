@@ -26,9 +26,9 @@ try {
   }
 } catch (e) {}
 /* BeeSide Onlined is a file that shows this page in a frame of its own, named
-   bs-onlined. In there this page still counts as the top one: places open in
+   bs-onlined (and may sit in frames itself, as on Google Apps Script). In there this page still counts as the top one: places open in
    the shell, the chat is here, and the file is told what to call its tab. */
-window.BS_ONLINED = window.top !== window && window.name === 'bs-onlined' && window.parent === window.top && !window.__bsInShell;
+window.BS_ONLINED = window.top !== window && window.name === 'bs-onlined' && !window.__bsInShell;
 window.BS_TOP = window.top === window || window.BS_ONLINED;
 /* The old address of Other Projects. Opened here, the shell below shows it in
    its frame; anywhere else it is a page of its own. */
