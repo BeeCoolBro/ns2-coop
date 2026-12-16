@@ -4463,6 +4463,21 @@ header::after { display: none; }
 .bv-onboard-pre.grid i { height: 18px; }
 .onboard-ui-opt small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
 @media (max-width: 420px) { .bv-onboard-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Chess, in the Chat tab: the button, and picking the time for a duel */
+#chat-view .pl-acts { gap: 2px; }
+#chat-view .pl-act { padding: 5px 8px; }
+#chat-view .cx-chess { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 8px; border: 0;
+  background: #81b64c; color: #16210b; font: 500 14px/20px var(--sans); cursor: pointer; transition: background var(--dur-2) var(--ease-out); }
+#chat-view .cx-chess:hover { background: #8fc45a; }
+#chat-view .cx-chess svg { width: 20px; height: 20px; }
+#chat-view .cx-chess b { font-weight: 500; padding-left: 8px; border-left: 1px solid rgba(22, 33, 11, .3); }
+#chat-view .cx-chess b:empty { display: none; }
+#chat-view .cx-chess + .chat-bell { margin-left: 0; }
+.pl-times { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pl-times button { grid-column: span 2; min-height: 48px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--hover); color: var(--text); font: 500 14px/20px var(--sans); cursor: pointer; }
+.pl-times button:nth-child(n+4) { grid-column: span 3; }
+.pl-times button:hover { background: var(--press); }
 </style>
 </div>
 <div id="game-overlay">
@@ -9691,6 +9706,7 @@ function bvByName(name) {
 }
 function bvPlayKey(url, name) {
   url = String(url || '');
+  if (/\/chess(#|$)/.test(url)) return '';
   const p = bvProjects().find(function (x) { return x.url === url; });
   if (p) return p.key;
   return url.startsWith('data:') ? 'name:' + name : url;
@@ -11706,6 +11722,7 @@ function buildChatShell(v) {
       <span class="cx-room-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H10.5L6 19.5V16H4Z"/><path d="M8.5 10.8h.01M12 10.8h.01M15.5 10.8h.01"/></svg></span>
       <span class="cx-room-id"><span class="cx-room-name">Vault Chat</span>
         <span class="cx-room-sub"><span class="chat-online off"><i></i><b>\u2014</b> online</span><span class="chat-status"></span></span></span>
+      <button type="button" class="cx-chess" title="Duel someone at chess"><svg viewBox="0 0 78 78" aria-hidden="true" fill="currentColor"><path d="M32.2 44.6C32.2 55 18 55.4 18 70.4H58.4C58.4 55.4 44 55 44 44.6ZM31 37.4C29 39.6 26 40.6 26 42.4C26 44 26.8 45 28.4 45H47.8C49.4 45 50.2 44 50.2 42.4C50.2 40.6 47.2 39.6 45.2 37.4Z"/><circle cx="38.1" cy="27.8" r="10.6"/></svg>Chess<b></b></button>
       <button type="button" class="chat-bell" hidden>Desktop alerts: off</button>
       <span class="chat-tools-head">
         <input class="chat-key" type="password" placeholder="Owner key (DEV_KEY)" autocomplete="current-password">
@@ -11731,9 +11748,10 @@ function buildChatShell(v) {
     <aside class="pl-box" aria-label="People here">
       <div class="pl-box-head"><span>People here</span><b class="pl-count"></b></div>
       <div class="pl-list"></div>
-      <div class="pl-box-foot">Watch someone\u2019s game, or invite them to play one with you.</div>
+      <div class="pl-box-foot">Watch someone\u2019s game, duel them at chess, or invite them to play one with you.</div>
     </aside>
   </div>`;
+  v.querySelector('.cx-chess').addEventListener('click', function () { openGame(bvSite() + '/chess#bv=1', 'Chess', null); });
   v.querySelector('.chat-clear').addEventListener('click', function () { chatModerate('clear'); });
   v.querySelector('.chat-muted-btn').addEventListener('click', function () {
     CH.mutedOpen = !CH.mutedOpen;
@@ -11838,6 +11856,7 @@ function renderChat() {
   chatBadge();
   chatStatus();
   plDraw();
+  chessDraw();
   if (!CH.started) { CH.started = true; chatConnect(); }
 }
 
@@ -12175,10 +12194,44 @@ function plHue(name) { return 'hsl(' + chatHue(String(name || '')) + ' 70% 62%)'
 function plOthers() { return PL.people.filter(p => p.id !== PL.me); }
 function plWeb(u) { return /^https?:\/\//.test(String(u || '')) ? String(u) : ''; }
 
+// ── chess ──
+// A duel is an invite to /chess with a code in the address: whoever opens that
+// code first waits, and the second one starts the game (chess_duel.py).
+const CHESS_TIMES = { '1': '1 min', '3': '3 min + 2s', '5': '5 min', '10': '10 min', '0': 'No clock' };
+function chessLink(url) {
+  const m = /\/chess#d=([0-9a-z]{6,24})&t=(\d{1,2})$/.exec(String(url || ''));
+  return m && CHESS_TIMES[m[2]] ? { code: m[1], tc: m[2] } : null;
+}
+function chessDuel(tc) {
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(10)), x => (x % 36).toString(36)).join('');
+  return { name: 'Chess, ' + CHESS_TIMES[tc].toLowerCase(), url: bvSite() + '/chess#d=' + code + '&t=' + tc };
+}
+function chessPick(p) {
+  const pop = plModal('Duel ' + p.name + ' at chess', 'Pick how long each of you gets. The board opens when they say yes.', 'chess');
+  const box = lnkEl('div', 'pl-times');
+  Object.keys(CHESS_TIMES).sort((a, b) => (+a || 99) - (+b || 99)).forEach(tc => {
+    const b = lnkEl('button', '', CHESS_TIMES[tc]);
+    b.type = 'button';
+    b.addEventListener('click', () => { plClosePop(true); plAsk('play', p, chessDuel(tc)); });
+    box.appendChild(b);
+  });
+  pop.body.appendChild(box);
+}
+// the Chess button says when someone is waiting for an opponent
+function chessDraw() {
+  const b = document.querySelector('#chat-view .cx-chess b');
+  if (!b) return;
+  const c = CH.chess || {}, n = CH.connected ? c.n || 0 : 0;
+  b.textContent = n ? n + ' waiting' : '';
+  b.parentNode.title = n ? (c.wait || []).map(w => w.n + ' (' + (CHESS_TIMES[w.tc] || '') + ')').join(', ') + ' waiting for an opponent' : 'Duel someone at chess';
+}
+
 // The game behind a request, as this vault knows it: by address, or by name
 // for the games that live inside the page. Nothing else is ever opened.
 function plFindGame(g) {
   if (!g) return null;
+  const duel = chessLink(g.url);
+  if (duel) return { name: 'Chess', url: bvSite() + '/chess#d=' + duel.code + '&t=' + duel.tc };
   const all = GAMES.concat(typeof APPS !== 'undefined' ? APPS : []);
   return (g.url && all.find(x => x.url === g.url)) || GAMES.find(x => x.name === g.name) || null;
 }
@@ -12247,6 +12300,14 @@ function plRow(p, mode) {
       : 'Ask to watch ' + p.name + ' play ' + p.game;
     w.addEventListener('click', () => plAsk('watch', p));
     acts.appendChild(w);
+  }
+  if (mode !== 'invite') {
+    const d = lnkEl('button', 'pl-act duel', 'Duel');
+    d.type = 'button';
+    d.disabled = asked || !CH.connected;
+    d.title = 'Duel ' + p.name + ' at chess';
+    d.addEventListener('click', () => chessPick(p));
+    acts.appendChild(d);
   }
   const inv = lnkEl('button', 'pl-act invite', asked ? 'Asked\u2026' : 'Invite');
   inv.type = 'button';
@@ -12385,6 +12446,8 @@ function plPickGame(p) {
 // ── asking ──
 function plAsk(kind, p, game) {
   if (!CH.connected) { showToast('Not connected to the chat yet'); return; }
+  // inviting someone from inside a chess game: a duel of its own, not the one being played
+  if (kind === 'play' && /\/chess(#|$)/.test(game.url)) game = chessDuel((chessLink(game.url) || { tc: '5' }).tc);
   const msg = { t: 'rq', kind: kind, to: p.id };
   if (kind === 'play') msg.game = { name: game.name, url: plWeb(game.url) };
   if (!chatSend(msg)) { showToast('Not connected to the chat yet'); return; }
@@ -12401,6 +12464,7 @@ function plAskFailed(m) {
 
 function plOnMessage(m) {
   switch (m.t) {
+    case 'chess': CH.chess = m; chessDraw(); return true;
     case 'rq-sent': {
       PL.asking.delete(m.to.id);
       const r = { kind: m.kind, to: m.to, game: m.game };
@@ -13574,7 +13638,7 @@ function stopRain() {
       title: 'Chat', body: 'One room for everyone on the site.' },
     { target: '#chat-view .pl-box', wait: 2500, onEnter: () => goTab('chat'),
       title: 'People here',
-      body: 'Who has the vault open, and what they\u2019re playing. <strong>Watch</strong> asks to watch their game live \u2014 they have to say yes. <strong>Invite</strong> asks them to play a game with you.' },
+      body: 'Who has the vault open, and what they\u2019re playing. <strong>Watch</strong> asks to watch their game live \u2014 they have to say yes. <strong>Duel</strong> challenges them at chess, and <strong>Invite</strong> asks them to play a game with you.' },
     { target: '#chat-view .chat-form', onEnter: () => goTab('chat'),
       title: 'Say hi', body: 'Swearing is filtered, and <strong>@name</strong> pings someone. Your chat name is your vault name.' },
     { since: 3, target: '.tab-btn[data-tab="ideas"]', click: true, hint: 'Tap Report', settle: 380,

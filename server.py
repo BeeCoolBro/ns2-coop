@@ -41,6 +41,13 @@ except Exception as e:                  # pragma: no cover
     chat_filter = None
     print('!! chat_filter.py could not be loaded (%s): chat is off' % e, flush=True)
 
+# Chess likewise: chess_duel.py and chess_rules.py, the vault's duels.
+try:
+    import chess_duel
+except Exception as e:                  # pragma: no cover
+    chess_duel = None
+    print('!! chess_duel.py could not be loaded (%s): chess is off' % e, flush=True)
+
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = 'index.html'              # BeeSide Studio's: the way into both
@@ -57,6 +64,7 @@ ROTFALL = 'rotfall.html'          # the first of them: a survival shooter
 ROTFALL2 = 'rotfall-2.html'       # its sequel, a door of its own on the front page
 NEONSIEGE1 = 'neon-siege-1.html'  # the first NEON SIEGE, from BeeCoolBro/Neon-Siege (its Vercel site is off)
 BRAWL = 'bounce-brawl.html'       # Bounce Brawl: balls that fight on their own, in Other Projects
+CHESS_PAGE = 'chess.html'        # Chess: duels between people in the vault, opened from its Chat tab
 YARD = 'scrapyard-skirmish.html'  # Scrapyard Skirmish: a 3D class shooter with one online lobby, a door of its own
 # ── The off switches ──────────────────────────────────────────────
 # Each place can be closed for a while: list its name in the file CLOSED (one
@@ -81,6 +89,7 @@ PLACES = {   # name in CLOSED: its address, then every file that is that place
     'bounce-brawl': ('/bounce-brawl', BRAWL),
     'scrapyard-skirmish': ('/scrapyard-skirmish', YARD),
     'projects': ('/projects', PROJECTS),
+    'chess': ('/chess', CHESS_PAGE),          # part of the vault: closes with it, or on its own
 }
 ROUTE_PLACE = {}
 for _name, (_route, *_files) in PLACES.items():
@@ -105,6 +114,8 @@ def closed_places():
         return set(PLACES) | {'all', 'fake'}
     if 'all' in names:
         return set(PLACES) | {'all'}
+    if 'vault' in names:
+        names.append('chess')
     return {n for n in names if n in PLACES}
 
 
@@ -2273,6 +2284,16 @@ def brawl_loop():
                 log('!! brawl save: %s' % e)
 
 
+# ── Chess ──────────────────────────────────────────────────────────
+# All of it is in chess_duel.py; this hands it what it needs from here. Anyone
+# waiting for an opponent shows on the Chess button in the vault's Chat tab.
+CHESS = chess_duel and chess_duel.Arena(
+    clean_name=lambda raw, key: tidy(raw, 16) if owner_ok(key) else brawl_name(raw),
+    clean_text=chat_filter and (lambda text: chat_filter.clean(text)[0]),
+    muted=lambda ip: chat_muted(ip, time.time()),
+    log=log, tell_vault=chat_broadcast)
+
+
 class Handler(SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -2315,6 +2336,8 @@ class Handler(SimpleHTTPRequestHandler):
             path = '/' + BRAWL
         elif route in ('/scrapyard-skirmish', '/scrapyard-skirmish/'):
             path = '/' + YARD
+        elif route in ('/chess', '/chess/'):
+            path = '/' + CHESS_PAGE
         return SimpleHTTPRequestHandler.translate_path(self, path)
 
     def end_headers(self):
@@ -2345,6 +2368,10 @@ class Handler(SimpleHTTPRequestHandler):
             if 'scrapyard-skirmish' in closed_places():
                 return self.send_json(503, {'ok': False, 'error': 'Scrapyard Skirmish is closed for a moment.'})
             return self.yard_socket()
+        if route == '/ws-chess':
+            if CHESS is None or 'chess' in closed_places():
+                return self.send_json(503, {'ok': False, 'error': 'Chess is closed for a moment.'})
+            return self.chess_socket()
         if route == '/chat':
             if 'vault' in closed_places():
                 return self.send_json(503, {'ok': False, 'error': "Bee's Vault is closed for a moment."})
@@ -2414,7 +2441,8 @@ class Handler(SimpleHTTPRequestHandler):
                 body = json.dumps({'ok': True, 'waiting': len(QUEUE),
                                    'live': STATS['live'], 'paired': STATS['paired'],
                                    'matches': len(MATCHES), 'chat': len(CHAT['peers']),
-                                   'brawl': brawl_online(), 'yard': yard_count(), 'yard_duel': yard_count('duel')}).encode()
+                                   'brawl': brawl_online(), 'yard': yard_count(), 'yard_duel': yard_count('duel'),
+                                   'chess': len(CHESS.peers) if CHESS else 0}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
@@ -2546,6 +2574,8 @@ class Handler(SimpleHTTPRequestHandler):
             online = len(CHAT['peers'])
             names = sorted({p.shown() for p in CHAT['peers']}, key=str.lower)
         peer.send({'t': 'hello', 'history': history, 'online': online, 'names': names, 'id': peer.id})
+        if CHESS is not None and 'chess' not in closed_places():
+            peer.send(CHESS.brief())
         chat_roster()
         try:
             self.chat_pump(peer)
@@ -2675,6 +2705,48 @@ class Handler(SimpleHTTPRequestHandler):
                     with BB_LOCK:
                         whole = dict(peer.p)
                     brawl_broadcast({'t': 'p', 'peer': peer.id, 'p': whole}, skip=peer)
+
+    def chess_socket(self):
+        if not self.ws_accept():
+            return
+
+        def write(obj):
+            self.wfile.write(ws_frame(json.dumps(obj, separators=(',', ':'), ensure_ascii=False).encode('utf-8')))
+            self.wfile.flush()
+
+        def hangup():
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+
+        peer = chess_duel.Peer(write, self.client_ip(), hangup)
+        if not CHESS.join(peer):
+            return
+        try:
+            while True:
+                frame = ws_read(self.rfile)
+                if frame is None or frame[0] == 0x8 or len(frame[1]) > 2048:
+                    return
+                if frame[0] == 0x9:
+                    with peer.lock:
+                        self.wfile.write(ws_frame(frame[1], 0xA))
+                        self.wfile.flush()
+                    continue
+                if frame[0] != 0x1:
+                    continue
+                try:
+                    msg = json.loads(frame[1].decode('utf-8'))
+                except Exception:
+                    continue
+                if isinstance(msg, dict):
+                    CHESS.take_in(peer, msg)
+        except (OSError, ValueError):
+            pass
+        except Exception as e:
+            log('!! chess socket: %r' % e)
+        finally:
+            CHESS.drop(peer)
 
     def yard_socket(self):
         if not self.ws_accept():
@@ -2997,6 +3069,8 @@ def main():
     threading.Thread(target=links_load, daemon=True).start()
     threading.Thread(target=plays_loop, daemon=True).start()
     threading.Thread(target=brawl_loop, daemon=True).start()
+    if CHESS is not None:
+        threading.Thread(target=CHESS.loop, daemon=True).start()
     if not os.environ.get('RENDER'):
         log('  you:        http://localhost:%d' % args.port)
         log('  same wifi:  http://%s:%d' % (lan_ip(), args.port))

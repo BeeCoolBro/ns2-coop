@@ -1193,3 +1193,12 @@ priority, synergy, or how a real wave actually arrives.
 
 Matchmaking is the only mode: press PLAY, get paired, and the host picks the
 sector with **CHOOSE SECTOR** right there in the lobby.
+
+## Chess (`/chess`)
+
+Duels between people in the vault, opened from its Chat tab: the Chess button, or Duel by someone's name.
+`chess.html` is the page (board, pieces, side panel, a practice bot, move ratings; nothing loaded from elsewhere),
+`chess_duel.py` the referee behind `/ws-chess` (pairing, clocks, rejoining, watching, the two players' chat)
+and `chess_rules.py` the rules it checks every move with. Games live in memory only: a deploy ends the ones
+being played, and no results are kept on the server. A duel between two people is `/chess#d=<code>&t=<minutes>`;
+whoever opens it first waits for the other. The place name for the `CLOSED` file is `chess`, and it closes with the vault.
