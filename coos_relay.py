@@ -58,8 +58,8 @@ def dumps(o):
 
 
 class Room(object):
-    def __init__(self, kind, code=None):
-        self.kind, self.code = kind, code
+    def __init__(self, kind, code=None, ver=0):
+        self.kind, self.code, self.ver = kind, code, ver
         self.peers, self.host, self.locked = [], None, False
         self.g, self.k = None, None
 
@@ -134,11 +134,13 @@ class Arena(object):
             if c not in used:
                 return c
 
-    def find(self, kind, code):
+    # matches only bring together copies of the game of the same version (ver); the open world takes everybody
+    def find(self, kind, code, ver=0):
+        ver = 0 if kind == 'world' else ver
         if code:
             code = code.upper()
             if code == 'NEW':
-                r = Room(kind, self.new_code())
+                r = Room(kind, self.new_code(), ver)
                 self.rooms.append(r)
                 return r, None
             for r in self.rooms:
@@ -146,9 +148,9 @@ class Arena(object):
                     return (None, 'full') if len(r.peers) >= KINDS[r.kind] else (r, None)
             return None, 'nocode'
         for r in self.rooms:
-            if r.kind == kind and r.code is None and not r.locked and len(r.peers) < KINDS[kind]:
+            if r.kind == kind and r.ver == ver and r.code is None and not r.locked and len(r.peers) < KINDS[kind]:
                 return r, None
-        r = Room(kind)
+        r = Room(kind, None, ver)
         self.rooms.append(r)
         return r, None
 
@@ -170,11 +172,12 @@ class Arena(object):
     def join(self, p, j):
         kind = j.get('k') if j.get('k') in KINDS else 'world'
         code = j.get('c') if isinstance(j.get('c'), str) else ''
+        ver = j.get('v') if type(j.get('v')) is int and 0 < j.get('v') < 1000 else 0
         with self.lock:
             here = [q for r in self.rooms for q in r.peers]
             if len(here) >= MAX_PEERS or sum(q.ip == p.ip for q in here) >= MAX_PER_IP:
                 return p.send('X' + dumps({'why': 'full'}))
-            r, why = self.find(kind, code[:8])
+            r, why = self.find(kind, code[:8], ver)
             if r is None:
                 return p.send('X' + dumps({'why': why}))
             p.id = self.next_id
