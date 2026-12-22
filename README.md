@@ -1202,3 +1202,5 @@ Duels between people in the vault, opened from its Chat tab: the Chess button, o
 and `chess_rules.py` the rules it checks every move with. Games live in memory only: a deploy ends the ones
 being played, and no results are kept on the server. A duel between two people is `/chess#d=<code>&t=<minutes>`;
 whoever opens it first waits for the other. The place name for the `CLOSED` file is `chess`, and it closes with the vault.
+
+`coos_relay.py` the rooms behind `/ws-coos`, for Coos Bay Drive online (who is in a room, where everybody is ten times a second, events, filtered chat). The game itself is not on this site.

@@ -48,6 +48,13 @@ except Exception as e:                  # pragma: no cover
     chess_duel = None
     print('!! chess_duel.py could not be loaded (%s): chess is off' % e, flush=True)
 
+# Coos Bay Drive online: coos_relay.py, rooms for the driving game.
+try:
+    import coos_relay
+except Exception as e:
+    coos_relay = None
+    print('!! coos_relay.py could not be loaded (%s): Coos Bay Drive online is off' % e, flush=True)
+
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = 'index.html'              # BeeSide Studio's: the way into both
@@ -2294,6 +2301,15 @@ CHESS = chess_duel and chess_duel.Arena(
     log=log, tell_vault=chat_broadcast)
 
 
+# ── Coos Bay Drive ─────────────────────────────────────────────────
+# All of it is in coos_relay.py. The game itself is not on this site: people open
+# their own copy, and it finds its rooms here.
+COOS = coos_relay and coos_relay.Arena(
+    clean_name=lambda raw: brawl_name(raw),
+    clean_text=chat_filter and (lambda text: chat_filter.clean(text)[0]),
+    muted=lambda ip: chat_muted(ip, time.time()), log=log)
+
+
 class Handler(SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -2372,6 +2388,10 @@ class Handler(SimpleHTTPRequestHandler):
             if CHESS is None or 'chess' in closed_places():
                 return self.send_json(503, {'ok': False, 'error': 'Chess is closed for a moment.'})
             return self.chess_socket()
+        if route == '/ws-coos':
+            if COOS is None:
+                return self.send_json(503, {'ok': False, 'error': 'Coos Bay Drive online is off for a moment.'})
+            return self.coos_socket()
         if route == '/chat':
             if 'vault' in closed_places():
                 return self.send_json(503, {'ok': False, 'error': "Bee's Vault is closed for a moment."})
@@ -2442,7 +2462,8 @@ class Handler(SimpleHTTPRequestHandler):
                                    'live': STATS['live'], 'paired': STATS['paired'],
                                    'matches': len(MATCHES), 'chat': len(CHAT['peers']),
                                    'brawl': brawl_online(), 'yard': yard_count(), 'yard_duel': yard_count('duel'),
-                                   'chess': len(CHESS.peers) if CHESS else 0}).encode()
+                                   'chess': len(CHESS.peers) if CHESS else 0,
+                                   'coos': COOS.count() if COOS else 0}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
@@ -2747,6 +2768,40 @@ class Handler(SimpleHTTPRequestHandler):
             log('!! chess socket: %r' % e)
         finally:
             CHESS.drop(peer)
+
+    def coos_socket(self):
+        if not self.ws_accept():
+            return
+        wlock = threading.Lock()
+
+        def write(data, op=0x1):
+            with wlock:
+                self.wfile.write(ws_frame(data, op))
+                self.wfile.flush()
+
+        def hangup():
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+
+        peer = coos_relay.Peer(write, self.client_ip(), hangup)
+        threading.Thread(target=peer.pump, daemon=True).start()
+        try:
+            while peer.alive:
+                frame = ws_read(self.rfile)
+                if frame is None or frame[0] == 0x8 or len(frame[1]) > coos_relay.FRAME_MAX:
+                    return
+                if frame[0] == 0x9:
+                    write(frame[1], 0xA)
+                elif frame[0] == 0x1:
+                    COOS.take(peer, frame[1].decode('utf-8', 'replace'))
+        except (OSError, ValueError):
+            pass
+        except Exception as e:
+            log('!! coos socket: %r' % e)
+        finally:
+            COOS.drop(peer)
 
     def yard_socket(self):
         if not self.ws_accept():

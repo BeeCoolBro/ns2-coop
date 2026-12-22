@@ -1,0 +1,307 @@
+"""Coos Bay Drive online: rooms of players who see each other drive, walk, race and fight.
+
+The server never runs the game. It keeps who is in which room, passes on where
+everybody is ten times a second in one bundle, and passes on events. In each room
+one player is the host: their game runs the things that need one answer (the
+computer players of a battle royale, the storm, who won).
+
+Text frames, a letter and then JSON:
+  from a player                              to a player
+  J {n name, k world|br, c code or 'NEW',    W {id, k, c, h host, k0 room state, m [[id, name, dress]..]}
+     d dress}                                X {why}            could not join
+  S [..]   where I am (numbers, short words) B {t, s [[id, state]..], g host's list}
+  D {..}   my car and clothes changed        M {h, m}           who is here now
+  E {..}   something happened                E {i from, e event}
+  T {to, e}  the same, to one player         E ..
+  G {..} / K {..}  host only: computer players / room state (given to newcomers)
+  C text   chat                              C {i, n, x}
+  L 0|1    host only: closed to newcomers
+  A 0|1    my tab is hidden (never host then)
+  P ..     ping                              P ..               the same back
+"""
+import json
+import random
+import re
+import threading
+import time
+from collections import deque
+
+KINDS = {'world': 16, 'br': 16}
+MAX_PEERS = 96
+MAX_PER_IP = 8
+CODE = 'BCDFGHJKLMNPQRSTVWXZ'
+WORD = re.compile(r'^[\w#:.\-]{0,24}$')
+FRAME_MAX = 8192
+QUIET = 25.0
+
+
+def safe(v, depth=0):
+    """Only plain data goes from one player to another: numbers, short ids, lists
+    and dicts of them. No sentences: those are chat, and chat is filtered."""
+    if v is None or isinstance(v, bool):
+        return v
+    if isinstance(v, int):
+        return v if -10 ** 13 < v < 10 ** 13 else 0
+    if isinstance(v, float):
+        return round(v, 3) if -1e9 < v < 1e9 else 0
+    if isinstance(v, str):
+        return v if WORD.match(v) else ''
+    if depth < 5 and isinstance(v, list):
+        return [safe(x, depth + 1) for x in v[:400]]
+    if depth < 5 and isinstance(v, dict):
+        return {k: safe(x, depth + 1) for k, x in list(v.items())[:60] if isinstance(k, str) and WORD.match(k)}
+    return None
+
+
+def dumps(o):
+    return json.dumps(o, separators=(',', ':'), ensure_ascii=False)
+
+
+class Room(object):
+    def __init__(self, kind, code=None):
+        self.kind, self.code = kind, code
+        self.peers, self.host, self.locked = [], None, False
+        self.g, self.k = None, None
+
+
+class Peer(object):
+    def __init__(self, write, ip, hangup):
+        self.write, self.ip, self.hangup = write, ip, hangup
+        self.id, self.name, self.dress, self.room = 0, 'Player', {}, None
+        self.state, self.away, self.alive = None, False, True
+        self.last = self.joined = time.time()
+        self.tokens, self.at = 80.0, time.time()
+        self.said, self.last_said = deque(maxlen=6), ''
+        self.cv = threading.Condition()
+        self.q, self.batch = deque(), None
+
+    def allow(self):
+        now = time.time()
+        self.tokens = min(80.0, self.tokens + (now - self.at) * 45)
+        self.at = now
+        if self.tokens < 1:
+            return False
+        self.tokens -= 1
+        return True
+
+    def send(self, text):
+        with self.cv:
+            if len(self.q) > 300:
+                self.alive = False
+            else:
+                self.q.append(text)
+            self.cv.notify()
+
+    def tick(self, text):           # only the newest picture matters
+        with self.cv:
+            self.batch = text
+            self.cv.notify()
+
+    def pump(self):
+        while self.alive:
+            with self.cv:
+                if not self.q and self.batch is None:
+                    self.cv.wait(5)
+                out = list(self.q)
+                self.q.clear()
+                if self.batch is not None:
+                    out.append(self.batch)
+                    self.batch = None
+            try:
+                for t in out:
+                    self.write(t.encode('utf-8'))
+            except Exception:
+                break
+        self.alive = False
+        self.hangup()
+
+
+class Arena(object):
+    def __init__(self, clean_name, clean_text, muted, log):
+        self.clean_name, self.clean_text, self.muted, self.log = clean_name, clean_text, muted, log
+        self.lock = threading.RLock()
+        self.rooms, self.next_id, self.ticker = [], 1, None
+
+    def count(self):
+        with self.lock:
+            return sum(len(r.peers) for r in self.rooms)
+
+    # -- rooms --------------------------------------------------------
+    def new_code(self):
+        used = {r.code for r in self.rooms}
+        while True:
+            c = ''.join(random.choice(CODE) for _ in range(4))
+            if c not in used:
+                return c
+
+    def find(self, kind, code):
+        if code:
+            code = code.upper()
+            if code == 'NEW':
+                r = Room(kind, self.new_code())
+                self.rooms.append(r)
+                return r, None
+            for r in self.rooms:
+                if r.code == code:
+                    return (None, 'full') if len(r.peers) >= KINDS[r.kind] else (r, None)
+            return None, 'nocode'
+        for r in self.rooms:
+            if r.kind == kind and r.code is None and not r.locked and len(r.peers) < KINDS[kind]:
+                return r, None
+        r = Room(kind)
+        self.rooms.append(r)
+        return r, None
+
+    def pick_host(self, r):
+        if r.host in r.peers and not r.host.away:
+            return
+        up = [p for p in r.peers if not p.away] or r.peers
+        r.host = up[0] if up else None
+
+    def roster(self, r):
+        return {'h': r.host.id if r.host else 0, 'm': [[p.id, p.name, p.dress] for p in r.peers]}
+
+    def tell(self, r):
+        with self.lock:
+            text, peers = 'M' + dumps(self.roster(r)), list(r.peers)
+        for p in peers:
+            p.send(text)
+
+    def join(self, p, j):
+        kind = j.get('k') if j.get('k') in KINDS else 'world'
+        code = j.get('c') if isinstance(j.get('c'), str) else ''
+        with self.lock:
+            here = [q for r in self.rooms for q in r.peers]
+            if len(here) >= MAX_PEERS or sum(q.ip == p.ip for q in here) >= MAX_PER_IP:
+                return p.send('X' + dumps({'why': 'full'}))
+            r, why = self.find(kind, code[:8])
+            if r is None:
+                return p.send('X' + dumps({'why': why}))
+            p.id = self.next_id
+            self.next_id += 1
+            base = self.clean_name(j.get('n')) or 'Player'
+            taken, p.name, n = {q.name for q in r.peers}, base, 2
+            while p.name in taken:
+                p.name = '%s %d' % (base[:13], n)
+                n += 1
+            p.dress = safe(j.get('d')) or {}
+            r.peers.append(p)
+            p.room, p.joined = r, time.time()
+            self.pick_host(r)
+            hello = self.roster(r)
+            hello.update({'id': p.id, 'k': r.kind, 'c': r.code or '', 'k0': r.k})
+            if self.ticker is None or not self.ticker.is_alive():
+                self.ticker = threading.Thread(target=self.run, daemon=True)
+                self.ticker.start()
+        p.send('W' + dumps(hello))
+        self.tell(r)
+        self.log('coos: %s joined a %s room (%d in it)' % (p.name, r.kind, len(r.peers)))
+
+    def drop(self, p):
+        p.alive = False
+        with p.cv:
+            p.cv.notify()
+        with self.lock:
+            r, p.room = p.room, None
+            if r is None:
+                return
+            if p in r.peers:
+                r.peers.remove(p)
+            self.pick_host(r)
+            if not r.peers and r in self.rooms:
+                self.rooms.remove(r)
+        self.tell(r)
+        self.log('coos: %s left (%d left in the room)' % (p.name, len(r.peers)))
+
+    # -- ten times a second --------------------------------------------
+    def run(self):
+        quiet = 0
+        while quiet < 100:
+            time.sleep(0.1)
+            now, out = time.time(), []
+            with self.lock:
+                quiet = quiet + 1 if not self.rooms else 0
+                for r in self.rooms:
+                    for p in r.peers:
+                        if now - p.last > QUIET:
+                            p.alive = False
+                            p.hangup()
+                    if len(r.peers) < 2:
+                        continue
+                    b = {'t': int(now * 1000) % 10 ** 9, 's': [[p.id, p.state] for p in r.peers if p.state is not None]}
+                    if r.g is not None:
+                        b['g'], r.g = r.g, None
+                    out.append((list(r.peers), 'B' + dumps(b)))
+            for peers, text in out:
+                for p in peers:
+                    p.tick(text)
+
+    # -- what a player sends -------------------------------------------
+    def take(self, p, raw):
+        if len(raw) > FRAME_MAX or not raw:
+            return
+        p.last = time.time()
+        if not p.allow():
+            return
+        k, body = raw[:1], raw[1:]
+        if k == 'P':
+            return p.send('P' + body[:24])
+        r = p.room
+        if k == 'C':
+            return self.say(p, r, body) if r else None
+        try:
+            v = json.loads(body) if body else None
+        except ValueError:
+            return
+        if k == 'J':
+            return self.join(p, v) if r is None and isinstance(v, dict) else None
+        if r is None:
+            return
+        if k == 'S' and isinstance(v, list) and len(v) <= 32:
+            p.state = [x for x in safe(v) if not isinstance(x, (list, dict))]
+        elif k == 'E' and isinstance(v, dict) and len(body) <= 2048:
+            self.pass_on(r, p, v)
+        elif k == 'T' and isinstance(v, dict) and len(body) <= 2048:
+            with self.lock:
+                to = [q for q in r.peers if q.id == v.get('to')]
+            for q in to:
+                q.send('E' + dumps({'i': p.id, 'e': safe(v.get('e'))}))
+        elif k == 'D' and isinstance(v, dict) and len(body) <= 1500:
+            p.dress = safe(v)
+            self.tell(r)
+        elif k in 'GKL' and r.host is p:
+            with self.lock:
+                if k == 'G':
+                    r.g = safe(v)
+                elif k == 'K':
+                    r.k = safe(v)
+                else:
+                    r.locked = bool(v)
+        elif k == 'A':
+            with self.lock:
+                p.away, was = bool(v), r.host
+                self.pick_host(r)
+            if r.host is not was:
+                self.tell(r)
+
+    def pass_on(self, r, p, v):
+        text = 'E' + dumps({'i': p.id, 'e': safe(v)})
+        with self.lock:
+            peers = [q for q in r.peers if q is not p]
+        for q in peers:
+            q.send(text)
+
+    def say(self, p, r, text):
+        text = ' '.join(''.join(c if c.isprintable() else ' ' for c in text).split())[:140]
+        now = time.time()
+        if not text or not self.clean_text or self.muted(p.ip) or text == p.last_said:
+            return
+        if len(p.said) == 6 and now - p.said[0] < 12:
+            return
+        p.said.append(now)
+        p.last_said = text
+        out = 'C' + dumps({'i': p.id, 'n': p.name, 'x': self.clean_text(text)})
+        with self.lock:
+            peers = list(r.peers)
+        for q in peers:
+            q.send(out)
