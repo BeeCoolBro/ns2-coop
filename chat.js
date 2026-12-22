@@ -17,10 +17,10 @@
   var D = document;
   var HOME = 'https://ns2-coop.onrender.com', HOME_WS = 'wss://ns2-coop.onrender.com/chat';
   var PATHS = { vault: '/vault', 'neon-siege': '/neon-siege', projects: '/projects', rotfall: '/rotfall', 'rotfall-2': '/rotfall-2',
-                'bounce-brawl': '/bounce-brawl', 'scrapyard-skirmish': '/scrapyard-skirmish' };
+                'bounce-brawl': '/bounce-brawl', 'scrapyard-skirmish': '/scrapyard-skirmish', 'coos-drive': '/coos-drive' };
   // what the vault's people list shows you playing
   var GAMES = { 'neon-siege': 'NEON SIEGE 2', rotfall: 'ROTFALL', 'rotfall-2': 'ROTFALL 2',
-                'bounce-brawl': 'Bounce Brawl 2', 'scrapyard-skirmish': 'Scrapyard Skirmish' };
+                'bounce-brawl': 'Bounce Brawl 2', 'scrapyard-skirmish': 'Scrapyard Skirmish', 'coos-drive': 'Coos Drive' };
   var web = /^https?:$/.test(location.protocol);
   var S = { ws: null, url: null, connected: false, want: false, busy: false, retry: 0, retryT: null, pingT: null,
             msgs: [], online: 0, unread: 0, pinged: false, mine: {}, me: '', place: '', open: false, noteT: null, renameT: null };

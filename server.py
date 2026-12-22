@@ -73,6 +73,7 @@ NEONSIEGE1 = 'neon-siege-1.html'  # the first NEON SIEGE, from BeeCoolBro/Neon-S
 BRAWL = 'bounce-brawl.html'       # Bounce Brawl: balls that fight on their own, in Other Projects
 CHESS_PAGE = 'chess.html'        # Chess: duels between people in the vault, opened from its Chat tab
 YARD = 'scrapyard-skirmish.html'  # Scrapyard Skirmish: a 3D class shooter with one online lobby, a door of its own
+COOSDRIVE = 'coos-drive.html'     # Coos Drive: the open-world driving game; its map is in coos-data/, online play is coos_relay.py
 # ── The off switches ──────────────────────────────────────────────
 # Each place can be closed for a while: list its name in the file CLOSED (one
 # per line) and deploy. A closed place shows closed.html, a short "closed for a
@@ -95,6 +96,7 @@ PLACES = {   # name in CLOSED: its address, then every file that is that place
     'neon-siege-1': ('/neon-siege-1', NEONSIEGE1),
     'bounce-brawl': ('/bounce-brawl', BRAWL),
     'scrapyard-skirmish': ('/scrapyard-skirmish', YARD),
+    'coos-drive': ('/coos-drive', COOSDRIVE),
     'projects': ('/projects', PROJECTS),
     'chess': ('/chess', CHESS_PAGE),          # part of the vault: closes with it, or on its own
 }
@@ -2319,6 +2321,7 @@ class Handler(SimpleHTTPRequestHandler):
     # Set while serving a file off disk, so the cache header lands on the game
     # and not on the websocket handshake or the health endpoint.
     revalidate = False
+    forever = False         # a file whose name changes with what is in it (coos-data/): keep it
 
     def translate_path(self, path):
         # A place that is switched off shows its closed page instead (see CLOSED),
@@ -2352,6 +2355,8 @@ class Handler(SimpleHTTPRequestHandler):
             path = '/' + BRAWL
         elif route in ('/scrapyard-skirmish', '/scrapyard-skirmish/'):
             path = '/' + YARD
+        elif route in ('/coos-drive', '/coos-drive/'):
+            path = '/' + COOSDRIVE
         elif route in ('/chess', '/chess/'):
             path = '/' + CHESS_PAGE
         return SimpleHTTPRequestHandler.translate_path(self, path)
@@ -2366,14 +2371,16 @@ class Handler(SimpleHTTPRequestHandler):
         # can serve a days-old copy, which is how one player ends up reporting
         # prices and bugs from a build that no longer exists. no-cache means
         # "revalidate", not "do not store": an unchanged file still answers 304.
-        if self.revalidate:
+        if self.forever:
+            self.send_header('Cache-Control', 'public, max-age=31536000, immutable')
+        elif self.revalidate:
             self.send_header('Cache-Control', 'no-cache, must-revalidate')
         SimpleHTTPRequestHandler.end_headers(self)
 
     def do_GET(self):
         # Reset per request: a keep-alive connection reuses this instance, and
         # the flag belongs to the file being served, not to the socket.
-        self.revalidate = False
+        self.revalidate = self.forever = False
         self.isolate = False
         route = self.path.split('?')[0]
         if route == '/ws':
@@ -2389,7 +2396,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(503, {'ok': False, 'error': 'Chess is closed for a moment.'})
             return self.chess_socket()
         if route == '/ws-coos':
-            if COOS is None:
+            if COOS is None or 'coos-drive' in closed_places():
                 return self.send_json(503, {'ok': False, 'error': 'Coos Bay Drive online is off for a moment.'})
             return self.coos_socket()
         if route == '/chat':
@@ -2472,7 +2479,47 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.revalidate = True
         self.isolate = route in ISOLATED and not shut_page(route)
+        self.forever = route.startswith('/coos-data/') and os.path.isfile(self.translate_path(route))
+        if route.endswith('.mp4') and route.startswith('/coos-') and self.headers.get('Range') and self.part(route):
+            return
         return SimpleHTTPRequestHandler.do_GET(self)
+
+    def part(self, route):
+        """A stretch of a film (Range: bytes=a-b): Safari plays no other way, and it
+        lets a browser jump back to the start. False: send the whole file instead."""
+        m = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range').strip())
+        path = self.translate_path(route)
+        if not m or not (m[1] or m[2]) or not os.path.isfile(path):
+            return False
+        size = os.path.getsize(path)
+        a = int(m[1]) if m[1] else max(0, size - int(m[2]))
+        b = min(size - 1, int(m[2])) if m[1] and m[2] else size - 1
+        if a > b:
+            self.send_response(416)
+            self.send_header('Content-Range', 'bytes */%d' % size)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return True
+        self.send_response(206)
+        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, size))
+        self.send_header('Content-Length', str(b - a + 1))
+        self.end_headers()
+        left = b - a + 1
+        with open(path, 'rb') as f:
+            f.seek(a)
+            while left > 0:
+                bit = f.read(min(65536, left))
+                if not bit:
+                    break
+                try:
+                    self.wfile.write(bit)
+                except OSError:      # the player has all it wants for now
+                    self.close_connection = True
+                    break
+                left -= len(bit)
+        return True
 
     def redirect(self, where):
         self.send_response(301)

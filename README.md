@@ -215,6 +215,14 @@ pulsing dots and labels, and coloured glow rings (`--glow` and
 `--glow-strong` are plain dark shadows). Shadows that give depth stay. Keep
 new parts of the site glow-free too. The games themselves are untouched.
 
+## Coos Drive
+
+`/coos-drive` is an open-world driving game set in Coos Bay, Oregon, made from public map data (OpenStreetMap,
+Microsoft and Overture buildings, DOGAMI lidar, USDA photos). The page is 2 MB; the map beside it is 32 MB in nine
+files, sent with a year-long cache header because their names change with their contents. Everyone who presses Drive
+lands in the same online world (`coos_relay.py`, 16 to a room). The front page's card shows how many are driving
+(`coos` in `/healthz`).
+
 ## ROTFALL 2
 
 `rotfall-2.html` (at `/rotfall-2`) is built, not written by hand: its sources
@@ -565,7 +573,7 @@ the host; and a player leaving closes the match and releases its spectators.
 ## Closing a place for a while
 
 The file `CLOSED` lists the places that are switched off, one per line:
-`vault`, `neon-siege`, `rotfall`, `rotfall-2`, `bounce-brawl`, `neon-siege-1`, `projects`, or `all` for the
+`vault`, `neon-siege`, `rotfall`, `rotfall-2`, `bounce-brawl`, `neon-siege-1`, `projects`, `scrapyard-skirmish`, `coos-drive`, or `all` for the
 whole of BeeSide Studio's, front page included. Add a name and deploy to close
 that place; take it out (or put a `#` in front) and deploy to open it again.
 The easy way is GitHub's editor: github.com/BeeCoolBro/ns2-coop/edit/main/CLOSED,
@@ -1184,6 +1192,9 @@ priority, synergy, or how a real wave actually arrives.
 | `rotfall.html` | ROTFALL, the first of the Other Projects, at `/rotfall` |
 | `rotfall-2.html` | ROTFALL 2, on the front page at `/rotfall-2`; built from `rotfall2-src` (see ROTFALL 2 above) |
 | `neon-siege-1.html` | the first NEON SIEGE, at `/neon-siege-1`, for the vault's Bee's Projects: a copy of BeeCoolBro/Neon-Siege's `index.html` (its Vercel site is off) |
+| `coos-drive.html`, `coos-data/` | Coos Drive, on the front page at `/coos-drive`: the page, and its map in files named after what is in them, so a browser keeps them for good. Built by `python build.py --site` in `coosbay-drive` (outside this repo); don't edit them here |
+| `coos_relay.py` | Coos Drive's online rooms, behind `/ws-coos` |
+| `coos-drive-card.mp4`, `.jpg` | the few seconds of the game on its front page card |
 | `beeside-sound.js` | the shared synth behind every sound on the front page, Other Projects and the three openings |
 | `openings.js` | the openings of Bee's Vault, NEON SIEGE 2 and ROTFALL: played by the front page over itself, or by a page over itself anywhere else |
 | `neon-siege-2-coop.html` | the game, at `/neon-siege` |
