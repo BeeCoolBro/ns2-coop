@@ -7,7 +7,7 @@ computer players of a battle royale, the storm, who won).
 
 Text frames, a letter and then JSON:
   from a player                              to a player
-  J {n name, k world|br, c code or 'NEW',    W {id, k, c, h host, k0 room state, m [[id, name, dress]..]}
+  J {n name, k world|br|duel, c code or 'NEW',    W {id, k, c, h host, k0 room state, m [[id, name, dress]..]}
      d dress}                                X {why}            could not join
   S [..]   where I am (numbers, short words) B {t, s [[id, state]..], g host's list}
   D {..}   my car and clothes changed        M {h, m}           who is here now
@@ -26,7 +26,7 @@ import threading
 import time
 from collections import deque
 
-KINDS = {'world': 16, 'br': 16}
+KINDS = {'world': 16, 'br': 16, 'duel': 2}
 MAX_PEERS = 96
 MAX_PER_IP = 8
 CODE = 'BCDFGHJKLMNPQRSTVWXZ'
