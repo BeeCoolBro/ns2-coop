@@ -833,7 +833,7 @@ function postInit() {
       gl_FragColor = vec4(c, 1.0); }`);
 }
 function postSize() {
-  const v = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, v.x), h = Math.max(2, v.y);
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, Math.round(v.x * PACE.k)), h = Math.max(2, Math.round(v.y * PACE.k));
   if (POST.rt && POST.w === w && POST.h === h && POST.msaa === QUALITY.msaa) return;
   POST.w = w; POST.h = h; POST.msaa = QUALITY.msaa;
   for (const t of [POST.rt, POST.aoA, POST.aoB, ...POST.bloom]) if (t) t.dispose();
@@ -849,7 +849,7 @@ function postPass(m, target) { POST.quad.material = m; renderer.setRenderTarget(
 function renderFrame() {
   if (!POST.scene) postInit();
   postSize();
-  renderer.setRenderTarget(POST.rt); renderer.clear(); renderer.render(scene, camera);
+  drawPlan(); renderer.setRenderTarget(POST.rt); renderer.clear(); renderer.render(scene, camera); FAST.on = false;
   POST.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
   const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
   const tn = Math.tan(camera.fov * Math.PI / 360) / camera.zoom;
@@ -872,7 +872,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPrefer
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.info.autoReset = true;
+renderer.info.autoReset = true; renderer.debug.checkShaderErrors = false;      // asking whether a shader is all right makes the browser stop and wait for it, in the middle of driving
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.25, 12000);
 scene.fog = new THREE.Fog(0xb8c8d0, 0, 14000);
@@ -1552,7 +1552,7 @@ function buildRoads() {
   const bridgeMat = new THREE.MeshPhongMaterial({ map: bridgeTex(), color: 0xffffff, shininess: 4 }), steelMat = new THREE.MeshPhongMaterial({ map: steelRailTex(), alphaTest: 0.5, side: THREE.DoubleSide, shininess: 30, specular: 0x222222 }), timberMat = new THREE.MeshPhongMaterial({ color: 0x6f5d49, shininess: 3 });
   const pier = new Chunked(700), steel = new Chunked(700), timber = new Chunked(700);
   const railMat = new THREE.MeshPhongMaterial({ map: railTex(), shininess: 20, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const road = new Chunked(700, ['mk', 'rw', 'tn']), walk = new Chunked(700), bridge = new Chunked(700), rail = new Chunked(700, ['mk', 'rw', 'tn']);
+  const road = new Chunked(1300, ['mk', 'rw', 'tn']), walk = new Chunked(700), bridge = new Chunked(700), rail = new Chunked(700, ['mk', 'rw', 'tn']);
   const X = W.nx, Z = W.nz, Hh = W.nh, deg = W.deg;
   const caps = new Map();   // node -> {r, h}
   const lampSpots = [];
@@ -2310,7 +2310,7 @@ function farBuilding(K, b) {
 }
 
 // ------------------------------------------------------------ all of them: far version, collision walls, tiles
-const BT = 96, BF = 4;         // side of a detail tile (m), tiles along a far chunk
+const BT = 96, BF = 8;         // side of a detail tile (m), tiles along a far chunk
 function buildBuildings() {
   BLD.arr = buildingTextures();
   BLD.mat = bldMaterial(); BLD.mat.shadowSide = THREE.DoubleSide; BLD.slabMat = bldMaterial({ shininess: 3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -3719,7 +3719,7 @@ function loadSave() {
     const raw = localStorage.getItem(SAVE_KEY); if (!raw) { Object.assign(GAME, { money: 60, owned: new Set(), tut: 0, car: 'hatch', jobs: 0, mods: {} }); return; }      // somebody new: a few dollars and no car
     const s = JSON.parse(raw);
     GAME.money = s.money ?? 250; GAME.look = s.look || null; GAME.wear = new Set(Array.isArray(s.wear) ? s.wear : []); GAME.bag = s.bag && typeof s.bag === 'object' ? s.bag : {}; GAME.name = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; GAME.buoys = new Set(s.buoys || []); GAME.best = s.best || {};
-    for (const k of ['car', 'paint', 'spawn', 'tod', 'wx', 'units', 'quality', 'auto']) if (s[k] != null) GAME[k] = s[k];
+    for (const k of ['car', 'paint', 'spawn', 'tod', 'wx', 'units', 'quality', 'qset', 'auto']) if (s[k] != null) GAME[k] = s[k];
     if (s.sound != null) GAME.sound = s.sound; if (s.cam) { camState.zoom = clamp(+s.cam[0] || 1, 0.45, 4.5); camState.lock = !!s.cam[1]; }
     GAME.mods = s.mods || {}; GAME.jobs = s.jobs || 0; GAME.owned = new Set((s.v >= 2 ? s.owned || [] : ['hatch', ...(s.owned || [GAME.car])]).filter(k => CARS[k])); if (!GAME.owned.has(GAME.car)) GAME.car = [...GAME.owned][0] || 'hatch'; GAME.tut = s.tut ?? -1; GAME.guns = gunsSafe(s.guns); GAME.ammo = ammoSafe(s.ammo); GAME.vest = clamp(+s.vest || 0, 0, 100);
     // saves from before version 2 dropped most bought vehicles when the game was reopened: give the money back
@@ -3729,7 +3729,7 @@ function loadSave() {
 function save() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, tut: GAME.tut, money: Math.max(0, GAME.money - (CR.loot || 0)), buoys: [...GAME.buoys], best: GAME.best, car: GAME.car, paint: GAME.paint,
-      spawn: GAME.spawn, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, quality: GAME.quality, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, name: GAME.name, auto: GAME.auto, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0) }));
+      spawn: GAME.spawn, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, quality: GAME.quality, qset: GAME.qset, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, name: GAME.name, auto: GAME.auto, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0) }));
   } catch (e) { GAME.noStore = true; }
 }
 
@@ -4228,7 +4228,7 @@ function onResize() {
 let last = performance.now(), streamT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, (now - last) / 1000); pace(now - last); last = now;
   tick(dt);
   renderFrame();
 }
@@ -4249,7 +4249,7 @@ function tick(dt) {
     if (GAME.br) brTick(dt); else crimeTick(dt); trainTick(dt);
     if (window.CB.eye) { camera.position.set(...CB.eye); camera.lookAt(...CB.at); }
     updateHUD(dt); uiMotion(dt); tutTick(dt); if (!FOOT.on && !GAME.br && !WATCH.id) updateDealerPrompt();
-    if (WATCH.id) watchMap(drawMinimap); else drawMinimap();
+    if (FAST.n & 1) { if (WATCH.id) watchMap(drawMinimap); else drawMinimap(); }
   } else if (GAME.state === 'shop') {
     shopTick(dt);
   } else if (GAME.state === 'wear') {
@@ -6023,15 +6023,15 @@ function updateLots() {
   LOTS.x = x; LOTS.z = z; LOTS.low = low;
   for (const m of LOTS.lines) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - x, s.center.z - z) - s.radius < (low ? 150 : 300); }
   for (const m of LOTS.glow) { const s = m.geometry.boundingSphere; m.visible = LOTS.night && Math.hypot(s.center.x - x, s.center.z - z) - s.radius < 450; }
-  const dn = low ? 34 : 75, df = low ? 220 : 430;
+  const dn = { low: 34, medium: 52, ultra: 90 }[QUALITY.level] || 66, df = low ? 220 : 430, gap = {};
   for (const t in LOTS.near) LOTS.near[t].count = LOTS.far[t].count = 0;
   for (const c of LOTS.cars) {
     const dx = c.x - x, dz = c.z - z, d2 = dx * dx + dz * dz; if (d2 > df * df) continue;
     let im = d2 < dn * dn ? LOTS.near[c.type] : LOTS.far[c.type]; if (im === LOTS.near[c.type] && im.count >= 60) im = LOTS.far[c.type];
     if (im.count >= im.instanceMatrix.count) continue;
-    im.setMatrixAt(im.count, c.m); im.setColorAt(im.count++, c.c);
+    im.setMatrixAt(im.count, c.m); im.setColorAt(im.count++, c.c); if (im === LOTS.near[c.type]) gap[c.type] = Math.min(gap[c.type] ?? 1e9, d2);
   }
-  for (const set of [LOTS.near, LOTS.far]) for (const t in set) { const im = set[t]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.castShadow = set === LOTS.near && QUALITY.shadows; }
+  for (const set of [LOTS.near, LOTS.far]) for (const t in set) { const im = set[t]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.castShadow = set === LOTS.near && QUALITY.shadows; if (set === LOTS.near) { im.gap = Math.sqrt(gap[t] ?? 1e9); if (!im.ws) { im.ws = new THREE.Sphere(); im.sr = 2; im.frustumCulled = true; } im.ws.center.copy(camera.position); im.ws.radius = 200; } }
 }
 
 // ============================================================ what grows and stands along the road: grass, brambles, fences, power poles and wires, hydrants, stop signs
@@ -6185,10 +6185,10 @@ function sideSquare(ci, cj) {
   for (const [k, l] of Object.entries(L)) {
     if (!l.length) continue; const leaf = !!SIDE.geo[k].attributes.uv, m = new THREE.InstancedMesh(SIDE.geo[k], leaf ? SIDE.mats.leaf : SIDE.mats.solid, l.length);
     l.forEach(([x, y, z, sc, a], i) => { Q.setFromAxisAngle(_ty, a); m.setMatrixAt(i, M4.compose(P.set(x, y, z), Q, Sc.setScalar(sc))); });
-    if (leaf) m.customDepthMaterial = SIDE.mats.leafD; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = k !== 'dan' && k !== 'dock'; scene.add(m); ms.push([m, far[k]]);
+    if (leaf) m.customDepthMaterial = SIDE.mats.leafD; sphereRound(m, l); m.receiveShadow = true; m.castShadow = k !== 'dan' && k !== 'dock'; scene.add(m); ms.push([m, far[k]]);
   }
-  if (faces.length) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.78, 0.78), SIDE.mats.stop, faces.length); faces.forEach(([x, y, z, a], i) => { Q.setFromAxisAngle(_ty, a); m.setMatrixAt(i, M4.compose(P.set(x, y, z), Q, Sc.setScalar(1))); }); m.frustumCulled = false; m.castShadow = true; scene.add(m); ms.push([m, 260]); }
-  for (const [l, mat, d] of [[wires, SIDE.mats.wire, 420], [fence, SIDE.mats.fence, 110]]) if (l.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); const m = new THREE.LineSegments(g, mat); m.frustumCulled = false; scene.add(m); ms.push([m, d]); }
+  if (faces.length) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.78, 0.78), SIDE.mats.stop, faces.length); faces.forEach(([x, y, z, a], i) => { Q.setFromAxisAngle(_ty, a); m.setMatrixAt(i, M4.compose(P.set(x, y, z), Q, Sc.setScalar(1))); }); sphereRound(m, faces); m.castShadow = true; scene.add(m); ms.push([m, 260]); }
+  for (const [l, mat, d] of [[wires, SIDE.mats.wire, 420], [fence, SIDE.mats.fence, 110]]) if (l.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3)); const m = new THREE.LineSegments(g, mat); scene.add(m); ms.push([m, d]); }
   return { ms, cx, cz };
 }
 function updateRoadside(px, pz) {
@@ -8062,7 +8062,7 @@ function fillTab(id) {
   else if (id === 'keys') { list.className = 'keysx'; for (const [t, L] of KEYLIST) { const s = uiEl('section', '', uiEl('h3', '', t)); for (const [k, x] of L) s.append(uiEl('div', '', ...k.split(' ').map(q => uiEl('kbd', '', q)), uiEl('span', '', x))); list.append(s); } }
   else {
     list.className = 'set'; const row = (label, items, cur, f) => { const e = uiEl('div', 'seg'); seg(e, items, cur, f); list.append(uiEl('div', '', uiEl('p', 'lab', label), e)); }, env = () => { setEnvironment(GAME.tod, GAME.wx); car.lights = ENV.lampsOn; save(); };
-    row('Time of day', TODS, GAME.tod, v => { GAME.tod = v; env(); }); row('Weather', WXS, GAME.wx, v => { GAME.wx = v; env(); }); row('Graphics', [['ultra', 'Ultra'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low, fastest']], GAME.quality, v => { GAME.quality = v; setQuality(v); save(); });
+    row('Time of day', TODS, GAME.tod, v => { GAME.tod = v; env(); }); row('Weather', WXS, GAME.wx, v => { GAME.wx = v; env(); }); row('Graphics', [['ultra', 'Ultra'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low, fastest']], GAME.quality, v => { GAME.quality = v; GAME.qset = 1; Object.assign(PACE, { k: 1, was: 0, bad: 0, off: 0, wait: 120 }); setQuality(v); save(); });
     row('Speed in', [['mph', 'mph'], ['kmh', 'km/h']], GAME.units, v => { GAME.units = v; save(); }); row('Sound', [['on', 'On'], ['off', 'Off']], GAME.sound ? 'on' : 'off', v => { GAME.sound = v === 'on'; setVolume(GAME.sound); save(); }); row('Camera', [['follow', 'Swings back behind you'], ['stay', 'Stays where you point it']], camState.lock ? 'stay' : 'follow', v => camLock(v === 'stay', true)); row('Play online', [['on', 'Join the public server by itself'], ['off', 'Stay offline']], GAME.auto === false ? 'off' : 'on', v => { GAME.auto = v === 'on'; save(); if (v === 'on') { NET.hold = 0; autoOnline(); } else if (NET.state !== 'off' && !GAME.br) goOffline(); });
     { const e = uiEl('div', 'seg'), again = uiEl('button', '', 'Start from nothing'); let sure = 0; again.onclick = () => { if (!sure) { sure = 1; again.textContent = 'Sure? No car, $60'; return; } newGame(); }; e.append(again); if (hasOldGame()) { const b = uiEl('button', '', 'Bring my old game back'); b.onclick = oldGame; e.append(b); } list.append(uiEl('div', '', uiEl('p', 'lab', 'Start over'), e, uiEl('p', 'note', hasOldGame() ? 'Your old game is kept until you start over again' : 'Your game is kept, so you can bring it back'))); }
   }
@@ -10819,6 +10819,55 @@ function rideView(p, dt) {
 function rideHud(now) {
   const el = $('ride'); if (!el) return; const R = RIDE, p = R.id != null ? NET.peers.get(R.id) : null, on = !!p || R.with.size > 0; el.hidden = !on || GAME.state !== 'drive' && GAME.state !== 'map' && !p; if (!on) { R.key = ''; return; } const others = p ? ridesWith(R.id).map(q => q.name) : [...R.with.values()].map(g => g.n), key = (p ? p.id + p.name : 'me') + others.join() + (p ? R.seat : '');
   if (key !== R.key || now) { R.key = key; el.innerHTML = ''; el.append(uiEl('small', '', p ? `${p.name} is driving` : 'In your car')); for (const n of others) el.append(uiEl('b', '', n)); if (p) el.append(uiEl('b', 'me', 'You'), uiEl('span', '', '')); if ($('outbtn')) $('outbtn').textContent = p ? 'Get out' : 'Walk'; } if (p) { const mph = GAME.units === 'mph', s = `${Math.round(Math.abs(p.v || 0) * (mph ? 2.237 : 3.6))} ${mph ? 'mph' : 'km/h'}`, e = el.querySelector('span'); if (e && e.textContent !== s) e.textContent = s; }
+}
+
+// ============================================================ speed: do not work out, or draw, what makes no difference to the picture
+// 1. An object that has not moved keeps its matrix, and nothing under a hidden object is worked out until it is shown.
+// 2. The shadow maps further out are drawn less often: 0 every frame, 1 every second, 2 every fourth, 3 when you have driven on.
+// 3. Things smaller than a pixel, or smaller than a shadow map can show, are left out.
+// o.ws: a sphere in the world round everything an InstancedMesh shows (put there by whoever fills it), o.sr: the size of one of them, o.gap: how far away the nearest is.
+const FAST = { on: false, n: 0, k: 0, at: suns.map(() => new THREE.Vector3(1e9, 0, 0)), eye: new THREE.Vector3() };
+{
+  const P = THREE.Object3D.prototype, add = P.add;
+  P.add = function (o) { for (let i = 0; i < arguments.length; i++) if (arguments[i]) arguments[i]._late = true; return add.apply(this, arguments); };
+  P.updateMatrixWorld = function (force) {
+    if (this._late) { this._late = false; force = true; }
+    if (this.matrixAutoUpdate) {
+      const p = this.position, q = this.quaternion, s = this.scale; let c = this._was; if (!c) c = this._was = new Float64Array(10).fill(NaN);
+      if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== s.x || c[8] !== s.y || c[9] !== s.z) { c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = s.x; c[8] = s.y; c[9] = s.z; this.updateMatrix(); }
+    }
+    if (this.matrixWorldNeedsUpdate || force) { if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); this.matrixWorldNeedsUpdate = false; this._sph = null; force = true; }
+    const L = this.children; for (let i = 0, n = L.length; i < n; i++) { const o = L[i]; if (o.visible) o.updateMatrixWorld(force); else if (force) o._late = true; }
+  };
+  THREE.Frustum.prototype.intersectsObject = function (o) {
+    let s = o.ws; if (!s) { const g = o.geometry, b = g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere); s = o._sph; if (!s || s.of !== b || s.r0 !== b.radius) { s = o._sph = b.clone().applyMatrix4(o.matrixWorld); s.of = b; s.r0 = b.radius; } }
+    if (FAST.on && (!o.isInstancedMesh || o.ws)) {
+      if (this.least !== undefined) { if ((o.sr || s.radius) < this.least || o.gap > this.reach) return false; }
+      else { const c = s.center, e = FAST.eye, dx = c.x - e.x, dy = c.y - e.y, dz = c.z - e.z, r = o.isInstancedMesh ? 1e9 : s.radius; if (r * r < FAST.k * (dx * dx + dy * dy + dz * dz)) return false; }
+    }
+    return this.intersectsSphere(s);
+  };
+  suns.forEach((l, i) => { const f = l.shadow.getFrustum(); f.least = [0, 0.16, 0.8, 3][i]; f.reach = SUN_CAS[i][0] * 2.05 + 6; });      // reach: how far from the camera a map can see
+}
+// the sphere round all of an InstancedMesh, from the places [x, y, z, size] its copies stand at
+function sphereRound(m, L) {
+  const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const one = g.boundingSphere.radius + g.boundingSphere.center.length(); let x = 0, y = 0, z = 0, r = 0, big = 0; for (const p of L) { x += p[0]; y += p[1]; z += p[2]; } x /= L.length; y /= L.length; z /= L.length;
+  for (const p of L) { const k = p.length > 4 ? p[3] : 1; big = Math.max(big, k); r = Math.max(r, Math.hypot(p[0] - x, p[1] - y, p[2] - z) + one * k); } m.ws = new THREE.Sphere(new THREE.Vector3(x, y, z), r); m.sr = g.boundingSphere.radius * big; m.frustumCulled = true;
+}
+// just before the world is drawn: which shadow maps are due
+function drawPlan() {
+  const F = FAST, n = ++F.n, h = Math.max(300, POST.h || 900); F.on = true; F.eye.copy(camera.position); const tn = Math.tan(camera.fov * Math.PI / 360) / camera.zoom, px = 1.3 * 2 * tn / h; F.k = px * px;
+  for (const i of [1, 2]) { const l = suns[i], t = l.target.position, a = F.at[i]; l.shadow.autoUpdate = false; if (l.shadow.needsUpdate || !l.shadow.map || (i === 1 ? n % 2 === 0 : n % 4 === 1) || a.distanceTo(t) > SUN_CAS[i][0] * 0.14) { l.shadow.needsUpdate = true; a.copy(t); } }
+}
+// 4. When the graphics card cannot keep up, the world is drawn a little smaller and stretched (the writing on top stays sharp). If that wins nothing,
+//    the card is not what is slow, and the size goes back. Still under 33 frames a second after that: one step down in Graphics, unless you picked it yourself.
+const PACE = { k: 1, k0: 1, n: 0, sum: 0, was: 0, wait: 240, off: 0, good: 0, hold: 25, bad: 0 };
+function pace(ms) {
+  const P = PACE; if (ms > 250 || document.hidden || GAME.state !== 'drive' || QUALITY.level === 'ultra') { P.n = P.sum = 0; return; } if (P.wait > 0) { P.wait--; return; }
+  P.sum += ms; if (++P.n < 100) return; const avg = P.sum / P.n; P.n = P.sum = 0; P.bad = avg > 30 ? P.bad + 1 : 0;
+  if (P.bad >= 5 && !GAME.qset && { high: 1, medium: 1 }[QUALITY.level]) { const to = QUALITY.level === 'high' ? 'medium' : 'low'; Object.assign(P, { k: 1, was: 0, bad: 0, off: 0, wait: 120 }); GAME.quality = to; setQuality(to); save(); toast(`Graphics set to ${to}`, 'So the game runs smoothly. You can change it in Settings'); return; }
+  if (P.was) { const won = avg < P.was * 0.93; P.was = 0; if (!won) { P.k = P.k0; P.off = 40; P.wait = 20; return; } } if (P.off > 0) { P.off--; return; }
+  if (avg > 20.5 && P.k > 0.6) { P.k0 = P.k; P.was = avg; P.k = Math.max(0.6, P.k * 0.84); P.wait = 20; P.good = 0; } else if (avg < 17.6 && P.k < 1 && ++P.good > P.hold) { P.k = Math.min(1, P.k / 0.88); P.good = 0; P.hold = Math.min(200, P.hold * 2); P.wait = 20; }
 }
 
 </script>
