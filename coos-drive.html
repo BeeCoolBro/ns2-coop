@@ -3051,7 +3051,7 @@ const input = { up: 0, down: 0, left: 0, right: 0, hb: 0 };
 function placeCar(x, z, yaw) {
   if (FOOT.on) footOff();
   const s = surfaceAt(x, z, 999);
-  Object.assign(car, { x, z, y: s.h, yaw, vx: 0, vy: 0, vz: 0, yawRate: 0, steer: 0, sink: 0, onGround: true, pitch: 0, roll: 0, thr: 0, brk: 0, air: 0 });
+  Object.assign(car, { x, z, y: s.h, yaw, vx: 0, vy: 0, vz: 0, yawRate: 0, steer: 0, sink: 0, onGround: true, pitch: 0, roll: 0, thr: 0, brk: 0, air: 0, sk: 0, loose: 0, ruf: 0 });
   camState.yaw = yaw; camState.init = false; if (car.model && !noCar()) car.model.group.visible = true;      // it may have been hidden while you were on foot
 }
 function resetToRoad() {
@@ -3069,6 +3069,8 @@ function resetToRoad() {
   placeCar(W.nx[n], W.nz[n], yaw);
 }
 
+// where tyres grip best (radians of slip), and how sharply they get there
+const TYRE = { front: 0.105, kF: Math.tan(Math.PI / 3) / 0.115, kR: Math.tan(Math.PI / 2.64) / 0.125 };
 const _wh = [0, 0, 0, 0], _wk = [0, 0, 0, 0];
 function carStep(dt) {
   const c = car, sp = c.spec;
@@ -3124,8 +3126,8 @@ function carStep(dt) {
 
   let vf = c.vx * fx + c.vz * fz, vl = c.vx * rx + c.vz * rz;
   const spd = Math.abs(vf);
-  const onRoad = c.surf === 1;
-  const surfGrip = onRoad ? 1 : 0.62 + 0.3 * sp.offroad;
+  const onRoad = c.surf === 1; c.ruf = clamp((c.ruf || 0) + (onRoad ? -dt * 5 : dt * 4), 0, 1);      // a wheel over the edge is not all four in the field
+  const surfGrip = lerp(1, 0.62 + 0.3 * sp.offroad, c.ruf);
   const mu = sp.grip * surfGrip * (ENV.rain ? 0.86 : 1);
   // longitudinal
   let a = 0;
@@ -3143,30 +3145,37 @@ function carStep(dt) {
   }
   if (input.hb) a -= Math.sign(vf) * 5.5;
   a -= G * slopeF / Math.sqrt(1 + slopeF * slopeF) * (sp.crawl && slopeF > 0 && thr > 0 ? 0.55 : 1);                      // hills
-  a -= Math.sign(vf) * (onRoad ? 0.15 : (0.9 + 0.012 * vf * vf) * (sp.crawl ? 0.3 : 1));          // rolling / grass drag
+  a -= Math.sign(vf) * lerp(0.15, (0.9 + 0.009 * vf * vf) * (sp.crawl ? 0.3 : 1), c.ruf);          // rolling / grass drag
+  if (thr === 0 && brk === 0) a -= Math.sign(vf) * (0.5 + 0.028 * spd);          // off the pedal the engine holds the car back
   a -= Math.sign(vf) * vf * vf * (sp.power * 0.22 / (sp.vmax * sp.vmax)); // air
   const vfOld = vf;
   vf += a * dt;
   if (thr === 0 && brk === 0 && Math.sign(vf) !== Math.sign(vfOld) && Math.abs(vfOld) < 1.5) vf = 0;
   if (thr === 0 && brk === 0 && Math.abs(vf) < 0.25 && Math.abs(slopeF) < 0.12) vf = 0;
-  // steering
-  const want = (input.right - input.left) * -1;
-  const maxSteer = sp.steer / (1 + spd / 26);
-  // full lock in about 0.15 s at any speed; letting go re-centres faster
-  const sTarget = want * maxSteer;
-  const sRate = maxSteer * (sTarget === 0 || sTarget * c.steer < 0 ? 10 : 6.5) + 0.08;
-  c.steer += clamp(sTarget - c.steer, -dt * sRate, dt * sRate);
-  // yaw from a bicycle model, limited by grip (arcade tyres: about 1.5 g in a turn)
-  let desired = vf * Math.tan(c.steer) / sp.wb;
-  const latMax = mu * G * 1.5 * (input.hb ? 0.5 : 1);
-  const yawMax = latMax / Math.max(spd, 1) * (1.05 + (input.hb || Math.abs(vl) > 2 ? 0.55 * sp.drift : 0));
-  desired = clamp(desired, -yawMax, yawMax);
-  if (input.hb && spd > 6) desired += (want) * 0.35 * sp.drift * Math.sign(vf);
-  c.yawRate += (desired - c.yawRate) * (1 - Math.exp(-dt * (onRoad ? 11 : 7)));
-  // lateral grip (friction limited -> drifts)
-  const gripL = latMax * (input.hb ? 0.45 : 1) * (Math.abs(vl) > 3 ? 0.78 / sp.drift + 0.15 : 1);
-  vl -= Math.sign(vl) * Math.min(Math.abs(vl), gripL * dt * 1.6);
-  c.slip = Math.max(Math.abs(vl) - 1.2, 0) + (input.hb && spd > 5 ? 2 : 0) + (brk > 0 && vf > 15 && mu < 0.9 ? 1 : 0);
+  // steering. A key is all or nothing, so the wheel turns over time: quick at walking pace, calmer the faster you go, and it lets go faster than it winds on
+  const want = input.left - input.right, quick = clamp(spd / 38, 0, 1), sk = c.sk || 0, away = want === 0 || want * sk < 0;
+  c.sk = sk + clamp(want - sk, -dt * (away ? 8.5 : 6 - 2.7 * quick), dt * (away ? 8.5 : 6 - 2.7 * quick)); const hand = c.sk * (0.62 + 0.38 * Math.abs(c.sk));
+  // full lock is as far as the front tyres can use at this speed: any further would only scrub. side: how far the tail hangs out
+  const latMax = mu * G * 1.5, half = sp.wb / 2, all = Math.hypot(vf, vl), side = vf > 1.5 ? Math.atan2(vl + c.yawRate * half, vf) : 0, over = Math.sign(side) * Math.max(0, Math.abs(side) - 0.10);
+  const lock = Math.min(sp.steer, Math.atan(sp.wb * latMax / Math.max(vf * vf, 1)) + TYRE.front);
+  // in a slide the wheels turn themselves into it, as they do in a real car when you loosen your grip. That is what makes it catchable
+  c.steer = clamp(hand * lock - over * 0.85, -sp.steer - 0.12, sp.steer + 0.12);
+  // the handbrake lets go of the back tyres at once, and they need a moment to bite again
+  c.loose = clamp((c.loose || 0) + (input.hb ? dt * 14 : -dt * 3), 0, 1);
+  // weight: braking leans on the front tyres and frees the back, power does the opposite. Tyres that brake have less left for turning
+  const shift = clamp(a * 0.008, -0.075, 0.06), busy = Math.sqrt(1 - (0.55 * brk * (vf > 1 ? 1 : 0)) ** 2), push = thr * clamp((sp.drift - 0.85) * 0.62, 0, 0.5) * clamp((Math.abs(side) - 0.06) / 0.14, 0.2, 1);
+  const v0 = Math.max(Math.abs(vf), 4), way = vf < 0 ? -1 : 1, aF = Math.atan2(vl - c.yawRate * half, v0) + c.steer * way, aR = Math.atan2(vl + c.yawRate * half, v0);
+  const fF = -latMax * 0.5 * (1 - shift) * busy * Math.sin(1.5 * Math.atan(aF * TYRE.kF)), fR = -latMax * 0.5 * 1.07 * (1 + shift) * busy * (1 - push) * (1 - 0.6 * c.loose) * Math.sin(1.32 * Math.atan(aR * TYRE.kR));
+  const spinR = 12 / (sp.len * sp.len + sp.wid * sp.wid); let turn = (-half * fF + half * fR) * spinR, slide = fF * Math.cos(c.steer) + fR;
+  // how far round it may hang out before the car helps you back: a lot with the handbrake on, more in a car set up to drift
+  const most = 0.30 + 0.30 * Math.max(0, sp.drift - 0.9) + 0.45 * c.loose + 0.10 * thr; if (vf > 3 && Math.abs(side) > most) turn -= Math.sign(side) * (Math.abs(side) - most) * 30;
+  // a hand on your shoulder: while it grips, it turns the way the wheel asks and settles there without swinging past
+  const ask = hand * Math.min(Math.abs(vf) * Math.tan(Math.min(sp.steer, lock)) / sp.wb, latMax * 0.99 / Math.max(spd, 1)) * way, calm = (1 - c.loose) * (1 - clamp((Math.abs(side) - 0.14) / 0.22, 0, 1)); turn += (ask - c.yawRate) * (3 + 5.5 * calm * (0.5 + 0.5 * quick)) * (0.25 + 0.75 * calm);
+  if (c.loose > 0.5 && vf > 5) turn += hand * 1.5 * sp.drift;      // swing it round with the wheel
+  // near walking pace, and backing up, tyres just roll where they point
+  const roll = vf < -0.5 && Math.abs(vl) < 4 ? 1 : 1 - clamp((all - 2.5) / 3.5, 0, 1), rollYaw = vf * Math.tan(c.steer) / sp.wb, top = latMax * 1.05 / Math.max(spd, 1), yawTo = clamp(rollYaw, -top, top);
+  c.yawRate = lerp(c.yawRate + turn * dt, c.yawRate + (yawTo - c.yawRate) * (1 - Math.exp(-dt * 13)), roll); const vlTo = -c.yawRate * half * (vf < 0 ? 0 : 1); vl = lerp(vl + slide * dt, vl + clamp(vlTo - vl, -latMax * 1.4 * dt, latMax * 1.4 * dt), roll); vf += fF * Math.sin(c.steer) * 0.5 * (1 - roll) * dt;
+  c.slip = Math.max(0, Math.max(Math.abs(aR), Math.abs(aF) - 0.05) - 0.15) * Math.min(all, 24) * 1.5 + (input.hb && spd > 5 ? 2 : 0) + (brk > 0.9 && vf > 15 && mu < 0.9 ? 1 : 0); if (roll > 0.9) c.slip = input.hb && spd > 5 ? 2 : 0;
   c.accel = (vf - vfOld) / dt; c.latAcc = vf * c.yawRate;
   c.vx = fx * vf + rx * vl; c.vz = fz * vf + rz * vl;
   c.yaw = wrapAng(c.yaw + c.yawRate * dt);
@@ -3192,7 +3201,7 @@ function carCollide() {
       const vn = c.vx * nx + c.vz * nz;
       if (vn < 0) {
         c.vx -= 1.25 * vn * nx; c.vz -= 1.25 * vn * nz;
-        c.vx *= 0.93; c.vz *= 0.93;
+        const tx = -nz, tz = nx, vt = c.vx * tx + c.vz * tz, rub = Math.sign(vt) * Math.min(Math.abs(vt), -vn * 0.42); c.vx -= rub * tx; c.vz -= rub * tz;      // scraping along costs a little, not everything
         hit = Math.max(hit, -vn);
         // twist the car when a corner hits
         c.yawRate += clamp(o * (fx * nz - fz * nx) * vn * 0.08, -2, 2);
@@ -3256,8 +3265,7 @@ function updateCar(dt) {
   if (md.craft) { car.rpm = car.spec.kind === 'plane' ? 0.25 + car.thp * 0.6 : 0.22 + 0.5 * car.thr + 0.25 * clamp(car.vf / car.spec.vmax, 0, 1); craftModel(dt); return; }
   md.group.position.set(car.x, car.y, car.z);
   md.group.rotation.set(car.pitch, car.yaw, car.roll, 'YXZ');
-  md.body.rotation.x = lerp(md.body.rotation.x, clamp(-car.accel * 0.006, -0.06, 0.06), Math.min(1, dt * 6));
-  md.body.rotation.z = lerp(md.body.rotation.z, clamp(car.latAcc * 0.006, -0.07, 0.07), Math.min(1, dt * 6));
+  { const h = Math.min(dt, 0.033), b = md.body.rotation; for (const [k, to] of [['x', clamp(-car.accel * 0.0055, -0.055, 0.06)], ['z', clamp(car.latAcc * 0.0062, -0.085, 0.085)]]) { const q = 'lean' + k; car[q] = (car[q] || 0) + ((to - b[k]) * 95 - (car[q] || 0) * 12.5) * h; b[k] = clamp(b[k] + car[q] * h, -0.12, 0.12); } }      // it leans on springs: over, a touch too far, and back
   md.body.position.y = (car.sink > 0 ? 0 : 0.01) + md.lift;
   car.spin += car.vf * dt;
   for (const w of md.wheels) {
@@ -4214,7 +4222,7 @@ function pollGamepad() {
   const ax = gp.axes[0] || 0, rt = gp.buttons[7]?.value || 0, lt = gp.buttons[6]?.value || 0;
   if (Math.abs(ax) > 0.12 || GAME.padUsed) {
     GAME.padUsed = true;
-    input.left = ax < -0.12 ? -ax : 0; input.right = ax > 0.12 ? ax : 0;
+    input.left = ax < -0.1 ? (-ax - 0.1) / 0.9 : 0; input.right = ax > 0.1 ? (ax - 0.1) / 0.9 : 0;
     input.up = rt; input.down = lt; input.hb = gp.buttons[0]?.pressed ? 1 : 0;
   } else if (rt || lt) { GAME.padUsed = true; }
 }
