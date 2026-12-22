@@ -192,7 +192,7 @@ class Arena(object):
             p.room, p.joined = r, time.time()
             self.pick_host(r)
             hello = self.roster(r)
-            hello.update({'id': p.id, 'k': r.kind, 'c': r.code or '', 'k0': r.k})
+            hello.update({'id': p.id, 'k': r.kind, 'c': r.code or '', 'k0': r.k, 't': int(time.time() * 1000) % 10 ** 9})
             if self.ticker is None or not self.ticker.is_alive():
                 self.ticker = threading.Thread(target=self.run, daemon=True)
                 self.ticker.start()
