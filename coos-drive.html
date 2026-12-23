@@ -516,7 +516,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798056653</script>
+<script>window.COOS_BUILT = 1798057325</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -3193,7 +3193,7 @@ function applyNightLook() {
 // Where they stand comes from the aerial-photo canopy map (and the lidar over the detailed streets). Leaves, twigs and bark
 // are CC0 photographs/scans (Poly Haven, ambientCG) packed on one sheet; the trees are put together here.
 const TREES = { chunks: new Map(), CS: 32, live: [], at: [1e9, 1e9], n: 0 };
-const FOLI = { map: { value: null }, rect: null, u: { time: { value: 0 }, eye: { value: new THREE.Vector3() }, sunW: { value: new THREE.Vector3(0, 1, 0) }, nearR: { value: 90 }, wind: { value: 1 } }, sp: [], near: [], impM: null, impD: null, imp: null, impN: null };
+const FOLI = { map: { value: null }, rect: null, u: { time: { value: 0 }, eye: { value: new THREE.Vector3() }, sunW: { value: new THREE.Vector3(0, 1, 0) }, nearR: { value: 90 }, wind: { value: 1 }, path: { value: new THREE.Vector4() }, gone: { value: 0 } }, sp: [], near: [], impM: null, impD: null, imp: null, impN: null };
 const TV = 8;      // views round each tree on the picture sheet
 
 async function loadFoliage() {
@@ -3201,10 +3201,12 @@ async function loadFoliage() {
   t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.premultiplyAlpha = false; t.needsUpdate = true;
   FOLI.map.value = t; FOLI.rect = JSON.parse($('flora-rects').textContent);
 }
+// trees near a line across the ground sink out of the way: for somebody very big, and for the camera that follows them (p84)
+const FOL_DUCK = 'uniform vec4 fPath; uniform float fGone; float fDuck(vec2 p) { if (fGone <= 0.0) return 1.0; vec2 a = fPath.xy, b = fPath.zw - a; float t = clamp(dot(p - a, b) / max(dot(b, b), 0.01), 0.0, 1.0); return 1.0 - fGone * (1.0 - smoothstep(9.0, 15.0, distance(p, a + b * t))); }\n';
 // leafy material: soft normals from the crown's shape, light through the leaves, edges resolved by the antialiasing
 function foliageShader(sh, o) {
-  Object.assign(sh.uniforms, { fTime: FOLI.u.time, fNear: FOLI.u.nearR, fEye: FOLI.u.eye, fWind: FOLI.u.wind, a2c: { value: QUALITY.msaa ? 1 : 0 } });
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float fTime, fNear, fWind; uniform vec3 fEye; varying float vFade;' + (o.decl || ''))
+  Object.assign(sh.uniforms, { fTime: FOLI.u.time, fNear: FOLI.u.nearR, fEye: FOLI.u.eye, fWind: FOLI.u.wind, fPath: FOLI.u.path, fGone: FOLI.u.gone, a2c: { value: QUALITY.msaa ? 1 : 0 } });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float fTime, fNear, fWind; uniform vec3 fEye; varying float vFade;' + FOL_DUCK + (o.decl || ''))
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = 1.0;\n' + (o.vert || ''));
   sh.fragmentShader = '#define SUN_CHEAP\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float a2c; varying float vFade;' + (o.fdecl || ''))
     .replace('#include <alphatest_fragment>', `
@@ -3223,8 +3225,8 @@ const FOL_DEPTH = `{ float fa = texture2D(fMap, vFuv).a; if (fa < 0.45 || vFade 
 function foliageDepth(vert, decl = '') {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   d.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { fMap: FOLI.map, fTime: FOLI.u.time, fNear: FOLI.u.nearR, fEye: FOLI.u.eye, fSun: FOLI.u.sunW, fWind: FOLI.u.wind, impT: { value: FOLI.imp ? FOLI.imp.texture : null } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float fTime, fNear, fWind; uniform vec3 fEye, fSun; varying float vFade; varying vec2 vFuv;' + decl)
+    Object.assign(sh.uniforms, { fMap: FOLI.map, fTime: FOLI.u.time, fNear: FOLI.u.nearR, fEye: FOLI.u.eye, fSun: FOLI.u.sunW, fWind: FOLI.u.wind, fPath: FOLI.u.path, fGone: FOLI.u.gone, impT: { value: FOLI.imp ? FOLI.imp.texture : null } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float fTime, fNear, fWind; uniform vec3 fEye, fSun; varying float vFade; varying vec2 vFuv;' + FOL_DUCK + decl)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = 1.0; vFuv = uv;\n' + vert);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D fMap, impT; varying float vFade; varying vec2 vFuv;')
       .replace('#include <alphatest_fragment>', FOL_DEPTH.replace('fMap', decl.includes('tD') ? 'impT' : 'fMap'));
@@ -3310,7 +3312,7 @@ const TREE_KINDS = [
 ];
 const SWAY = `vec4 fo = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float fd = distance(fo.xz, fEye.xz); vFade = 1.0 - smoothstep(fNear - 5.0, fNear, fd);
   { float ph = fTime * 1.1 + fo.x * 0.13 + fo.z * 0.17, k = transformed.y * transformed.y * 0.00034 * fWind; transformed.x += (sin(ph) + 0.4 * sin(ph * 2.7 + transformed.y)) * k; transformed.z += cos(ph * 0.83) * k;
-    transformed.y += sin(fTime * 2.6 + position.x * 1.3 + position.z * 1.7) * 0.03 * fWind * min(length(position.xz) * 0.5, 1.0); }`;
+    transformed.y += sin(fTime * 2.6 + position.x * 1.3 + position.z * 1.7) * 0.03 * fWind * min(length(position.xz) * 0.5, 1.0); transformed *= fDuck(fo.xz); }`;
 
 function buildTreesBase() {
   const near = new THREE.MeshPhongMaterial({ map: FOLI.map.value, vertexColors: true, side: THREE.DoubleSide, shininess: 6, specular: 0x0a0c0a, alphaToCoverage: true });
@@ -3326,7 +3328,7 @@ function buildTreesBase() {
     float td = distance(tP.xz, fEye.xz); vFade = smoothstep(fNear - 11.0, fNear - 5.0, td); vec3 tv = ${eye}; tv.y = 0.0; tv = normalize(tv); vec3 tr = vec3(tv.z, 0.0, -tv.x);
     float an = atan(tv.x, tv.z) - tD.x, vi = mod(floor(an / 6.2831853 * ${TV}.0 + 0.5), ${TV}.0);
     vec2 q = vec2(uv.x, uv.y); vFuv_ = vec2((vi + 0.01 + q.x * 0.98) / ${TV}.0, 1.0 - (tD.y + 1.0 - (0.01 + q.y * 0.98)) / ${TREE_KINDS.length}.0);
-    transformed = vec3(tP.x, tP.y, tP.z) + tr * position.x * tD.z + vec3(0.0, position.y * tP.w, 0.0); if (vFade < 0.01) transformed = vec3(0.0, -9999.0, 0.0);`;
+    transformed = vec3(tP.x, tP.y, tP.z) + tr * position.x * tD.z + vec3(0.0, position.y * tP.w, 0.0); transformed = mix(tP.xyz, transformed, fDuck(tP.xz)); if (vFade < 0.01) transformed = vec3(0.0, -9999.0, 0.0);`;
   FOLI.impM = new THREE.MeshPhongMaterial({ map: FOLI.imp.texture, side: THREE.DoubleSide, shininess: 4, specular: 0x060806, alphaToCoverage: true });
   FOLI.impM.rank = 2; FOLI.impM.onBeforeCompile = sh => {
     sh.uniforms.impN = { value: FOLI.impN.texture };
@@ -3821,6 +3823,7 @@ function placeCar(x, z, yaw) {
   camState.yaw = yaw; camState.init = false; if (car.model && !noCar()) car.model.group.visible = true;      // it may have been hidden while you were on foot
 }
 function resetToRoad() {
+  if (NB.hold) return;
   const n = nearestNode(car.x, car.z, 4, 2000);
   if (n < 0) return;
   // face along the road
@@ -5043,7 +5046,7 @@ function tick(dt) {
   const playing = GAME.state === 'drive'; clockTick(dt); padTick(); trainMove(dt);
   if (playing) {
     pollGamepad(); carlessTick(); if (!WATCH.id && (FOOT.on && !driven() || car.speed < 14)) updateRooms(car.x, car.z);
-    if (WATCH.id) watchTick(dt); else if (TAXI.ride) taxiRide(dt); else if (RIDE.id != null) rideTick(dt); else if (FOOT.on) updateFoot(dt); else { evAutoTick(dt); updateCar(dt); } evTick(dt); taxiTick(dt); mechTick(dt);
+    if (WATCH.id) watchTick(dt); else if (TAXI.ride) taxiRide(dt); else if (RIDE.id != null) rideTick(dt); else if (FOOT.on) updateFoot(dt); else if (NB.hold) nbHold(dt); else { evAutoTick(dt); updateCar(dt); } evTick(dt); taxiTick(dt); mechTick(dt);
     if (car.impact > 3) { playCrash(car.impact); camState.shake = Math.min(1.2, car.impact / 12); if (car.impact > 7) GAME.hits++; }
     car.impact = 0;
     if (car.sink > 2.6) { car.sink = 0; toast('Splash', 'Back on the road'); resetToRoad(); }
@@ -5052,7 +5055,7 @@ function tick(dt) {
     updateNav(dt);
     gigTick(dt); updateMission(dt); updateSmoke(dt);
     if (!FOOT.on && !WATCH.id) updateCamera(dt); if (MG.on) updateMG(dt);
-    if (GAME.br) brTick(dt); else { crimeTick(dt); ptTick(dt); } trainTick(dt);
+    if (GAME.br) brTick(dt); else { crimeTick(dt); ptTick(dt); } trainTick(dt); noobTick(dt);
     if (window.CB.eye) { camera.position.set(...CB.eye); camera.lookAt(...CB.at); }
     updateHUD(dt); uiMotion(dt); tutTick(dt); if (!FOOT.on && !GAME.br && !WATCH.id) { if (car.fly) setPrompt(null); else updateDealerPrompt(); }
     if ((FAST.map = (FAST.map || 0) - dt) <= 0) { FAST.map = Math.max(0, FAST.map + 0.025); if (WATCH.id) watchMap(drawMinimap); else drawMinimap(); }
@@ -5070,7 +5073,7 @@ function tick(dt) {
     updateDetail(); updateSigns(); updateLots(); updateRoadside(camera.position.x, camera.position.z);
     if (playing) updateBuildings(camera.position.x, camera.position.z); else updateBuildings(MENU_CAM.x, MENU_CAM.z);
   }
-  netTick(dt); rideLate(dt); if (GAME.br && !playing) brTick(dt); brLobbyTick(dt); updateBuoys(GAME.t); rampTick(dt); holyTick(dt); spwTick(dt); homeTick(dt); roomLife(dt); bagTick(dt); tourTick(dt); fishTick(dt); evStoreTick(dt); lampTick(); mouseTick(); evNear();
+  netTick(dt); rideLate(dt); if (GAME.state === 'menu' && (NB.me || NB.far.size)) nbStop(); if (GAME.br && !playing) brTick(dt); brLobbyTick(dt); updateBuoys(GAME.t); rampTick(dt); holyTick(dt); spwTick(dt); homeTick(dt); roomLife(dt); bagTick(dt); tourTick(dt); fishTick(dt); evStoreTick(dt); lampTick(); mouseTick(); evNear();
   updateRain(dt);
   updateAudio(dt, playing); casMusic(dt); tuneTick(dt); chaseTune(dt);
   // light, sky and water follow the camera
@@ -7635,6 +7638,7 @@ function footStart(x, z, y, yaw) {
 }
 const syncFoot = () => { car.x = FOOT.x; car.y = FOOT.y; car.z = FOOT.z; car.yaw = FOOT.yaw; car.vx = FOOT.vx; car.vz = FOOT.vz; car.vy = 0; car.speed = FOOT.speed; car.vf = FOOT.speed; car.accel = car.latAcc = 0; car.impact = 0; car.sink = 0; car.onGround = true; };
 function leaveCar() {
+  if (NB.hold) return;
   if (FOOT.on || car.flying || car.fly || car.speed > 4 || GAME.state !== 'drive') return; const c = car, sp = c.spec; FOOT.park = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, roll: c.roll, id: c.id, len: sp.len, wid: sp.wid || sp.len * 0.3, kind: sp.kind || 'car' }; let p = null; const lx = -Math.cos(c.yaw), lz = Math.sin(c.yaw), w = (sp.wid || 2) / 2 + 0.75;
   if (sp.kind && terrainH(c.x, c.z) < 0.2) { p = dryNear(c.x, c.z, 12); if (!p) { toast('Too far from land', 'Bring it alongside first'); FOOT.park = null; return; } } else for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1.6, 0], [-1.6, 0]]) { const x = c.x + lx * w * a - Math.sin(c.yaw) * (sp.len / 2 + 0.8) * b, z = c.z + lz * w * a - Math.cos(c.yaw) * (sp.len / 2 + 0.8) * b; if (!insideBuilding(x, z) && Math.abs(surfaceAt(x, z, c.y + 1).h - c.y) < 1.6) { p = [x, z]; break; } } if (!p) p = [c.x + lx * w, c.z + lz * w];
   const look = camState.yaw; c.vx = c.vz = c.vf = c.speed = 0; footStart(p[0], p[1], undefined, c.yaw); FOOT.cam.yaw = look; playChime(true);
@@ -10482,7 +10486,7 @@ function crPrompt() {
   if (CR.stars && COPS.men.some(c => c.alive && Math.hypot(c.x - F.x, c.z - F.z) < 5)) return ['Give yourself up', () => bust(COPS.men.find(c => c.alive))]; if (!CR.stars && Math.hypot(JAILP[0] - F.x, JAILP[1] - F.z) < 14 && !CR.arm) return CR.duty ? ['Go off duty', () => offDuty()] : ['Go on duty as an officer', onDuty, ['Police gear', () => openPause('gear')]]; return null;
 }
 // F takes the car you are standing next to, like E
-function footCar() { const q = !GAME.br && crPrompt(); if (q && /^Take th(is|e police) /.test(q[0])) { q[1](); return; } const r = rideNear(); if (r && r.gap < ownGap()) rideIn(r); else enterCar(); }
+function footCar() { if (NB.hold) return; const q = !GAME.br && crPrompt(); if (q && /^Take th(is|e police) /.test(q[0])) { q[1](); return; } const r = rideNear(); if (r && r.gap < ownGap()) rideIn(r); else enterCar(); }
 const toRoomD = (R, p) => { const [t, d] = toRoom(R, FOOT.x, FOOT.z); return Math.hypot(p[0] - t, p[1] - d); };
 function mug(p) {
   if (p.brave > 0.8 && !GUNS[CR.arm]) { p.mode = 'fight'; p.t = 14; folkSay(p, 'You picked the wrong one', true); crime('punch', p.x, p.z); return; } p.mode = 'hands'; p.t = 2.2; folkSay(p, pick(['Take it, take it!', 'Please, that is all I have', 'Do not hurt me', 'Here, just go']), true); const v = p.cash; p.cash = 0; FOOT.av.swing(); crime('mug', p.x, p.z); setTimeout(() => { if (CR.live && !CR.out) crLoot(v); }, 260); if (p.onMug) p.onMug(v);
@@ -14310,7 +14314,7 @@ Object.assign(CARS, {
 const EVIDS = ['pod', 'heron', 'osprey', 'anvil', 'roadster'], isEV = () => !!(car.spec && car.spec.ev);
 for (const k of EVIDS) { Object.assign(CARS[k], { cat: 'cars', ev: 1, pilot: 1, nitro: 2 }); Object.assign(TLEN, { [k]: CARS[k].len }); Object.assign(TWID, { [k]: CARS[k].wid }); TTOP[k] = EVS[k].H; SEATN[k] = EVS[k].seats; }
 const EVD = { pace: 1, auto: false, path: [], i: 0, route: null, off: 1.8, wait: 0, stuck: 0, rev: 0, rise: 0, hover: null, down: 0, lift: 0, toldF: 0, lc: 0, launch: 0, door: 0, scT: 0, told: 0, humT: 0, dodge: 0, pass: 0, side: 0 };
-const evBusy = () => NET.race && NET.race.me || GAME.mission && (GAME.mission.kind === 'race' || GAME.mission.spw) || GAME.br || TAXI.ride || WATCH.id;
+const evBusy = () => NB.hold || NET.race && NET.race.me || GAME.mission && (GAME.mission.kind === 'race' || GAME.mission.spw) || GAME.br || TAXI.ride || WATCH.id;
 // what the pedal does this moment: held back while a launch builds, let go all at once
 function evSpec(s) {
   if (!s.ev || car.fly) return s; if (input.hb && input.up && Math.abs(car.vf) < 1.4 && !EVD.auto) { EVD.hold = 1; return Object.assign({}, s, { power: 0 }); } if (EVD.launch > 0) return Object.assign({}, s, { power: s.power * 1.55, grip: s.grip * 1.1 }); return s;
@@ -16794,6 +16798,117 @@ function evScreenTick(dt) {
   addEventListener('mousedown', e => { if (CSC.press && mine(e)) { stop(e); window.focus(); } }, true);
   addEventListener('pointerup', e => { const q = CSC.press; if (!q || e.pointerId !== q.n) return; CSC.press = null; if (e.pointerType === 'touch') CSC.hov = ''; const p = q.lock ? evScreenAt(innerWidth / 2, innerHeight / 2) : evScreenAt(e.clientX, e.clientY); EVD.scT = 0; stop(e); if (q.id && evKeyAt(p) === q.id) evPress(q.id, p); }, true);
   addEventListener('pointercancel', () => { CSC.press = null; }, true); addEventListener('blur', () => { CSC.press = null; CSC.over = false; }); }
+
+// ============================================================ the one who lives in the woods
+// In a police chase online, whoever runs may not sit it out among the trees. After about a minute there NOOB comes, picks up the car (or the person),
+// walks to the nearest road and puts them down on it. The runner's own page works it all out and tells the others where he is; they only draw him
+const NBK = 12, NBS = STUD * NBK, NBR = 1.605 * NBS, NBL = 0.264 * NBS, NBNAME = ['NOOB, DESTROYER OF', 'FOREST CAMPERS AND OTHERS ALIKE (TM)'], NBWAIT = 60;
+const NB = { t: 0, chk: 0, wood: false, out: 0, st: '', k: 0, hold: false, grace: 0, me: null, far: new Map(), sendT: 0, view: null };
+
+// ------------------------------------------------------------ him
+class Noob {
+  constructor() {
+    this.av = new R6({ skin: '#f5cd30', shirt: '#0f5fb4', sleeve: '#f5cd30', pants: '#74a13c', hat: 'none', face: 0 }); const g = this.g = this.av.group; g.scale.setScalar(NBK); g.rotation.order = 'YXZ'; scene.add(g);
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 176; const q = c.getContext('2d'); q.textAlign = 'center'; q.lineJoin = 'round'; q.strokeStyle = '#15171a'; q.fillStyle = '#ffffff'; for (const [i, s, y] of [[0, 78, 74], [1, 50, 146]]) { q.font = `800 ${s}px Overpass, sans-serif`; q.lineWidth = s * 0.2; q.strokeText(NBNAME[i], 512, y, 1000); q.fillText(NBNAME[i], 512, y, 1000); }
+    this.map = new THREE.CanvasTexture(c); this.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.map, transparent: true, depthWrite: false, depthTest: false, fog: false })); this.tag.material.color.setScalar(1.9); this.tag.renderOrder = 60; scene.add(this.tag);
+    Object.assign(this, { x: 0, y: 0, z: 0, yaw: 0, ph: 0, v: 0, bend: 0, arms: 0, grip: 0, foot: 0, half: 2.2, ky: null }); g.visible = false;
+  }
+  // bend: 0 upright to 1 down at the ground. arms: 0 hanging, 1 held out in front (the bend brings them down again). grip: how far in the hands close
+  pose(dt) {
+    const S = this.av, s = STUD, u = this.bend, e = u * u * (3 - 2 * u), a = clamp(this.v / 13, 0, 1) * 0.72, w = Math.sin(this.ph) * a, l1 = lerp(w, 1.1, e), l2 = lerp(-w, -1.1, e), hip = 2 * Math.max(Math.cos(l1), Math.cos(l2)), th = 1.07 * e + 0.03 + a * 0.06, up = (o, y) => { o.position.set(o.position.x, (hip + y * Math.cos(th)) * s, -y * Math.sin(th) * s); };
+    up(S.torso, 1); up(S.head, 2.6); up(S.ra, 1.5); up(S.la, 1.5); S.rl.position.y = S.ll.position.y = hip * s; S.torso.rotation.x = -th; S.head.rotation.x = -th * 0.55; S.rl.rotation.x = l1; S.ll.rotation.x = l2; this.shy = (hip + 1.5 * Math.cos(th)) * NBS; this.shz = 1.5 * Math.sin(th) * NBS; this.al = lerp(Math.PI / 2, 0.2, e);
+    const sway = -w * 0.9, r = lerp(sway, this.al, this.arms), l = lerp(-sway, this.al, this.arms); S.ra.rotation.set(r, 0, -this.grip * this.arms); S.la.rotation.set(l, 0, this.grip * this.arms);
+  }
+  // where what he holds goes: height above his feet, distance in front
+  hands() { const L = 1.35 * NBS; return [this.shy - Math.cos(this.al) * L, this.shz + Math.sin(this.al) * L]; }
+  step(dt, near) {      // his feet: how fast the legs go follows from how far he gets
+    const a = clamp(this.v / 13, 0, 1) * 0.72; this.ph += a > 0.05 ? Math.PI * this.v / (4 * NBS * Math.sin(a)) * dt : -Math.sin(this.ph) * Math.cos(this.ph) * Math.min(1, dt * 5); const n = Math.floor(this.ph / Math.PI - 0.5); if (n !== this.foot) { this.foot = n; if (this.v > 2) this.stomp(); }
+    const gy = Math.max(terrainH(this.x, this.z), -2.6); this.y = this.ky == null ? gy : lerp(this.y, gy, 1 - Math.exp(-dt * 7)); this.ky = 1; this.pose(dt); this.g.position.set(this.x, this.y, this.z); this.g.rotation.y = this.yaw; this.g.visible = true;
+    const d = camera.position.distanceTo(this.g.position), k = clamp(d / 60, 0.7, 5); this.tag.position.set(this.x, this.y + this.shy + 2.9 * NBS + 2.2 * k, this.z); this.tag.scale.set(21 * k, 3.6 * k, 1); this.tag.visible = d < 900;
+  }
+  stomp() { const s = Math.sign(Math.sin(this.ph)) || 1, d = Math.hypot(this.x - camera.position.x, this.z - camera.position.z), q = clamp(1 - d / 170, 0, 1); if (q <= 0) return; thud(58, 0.42 * q * q + 0.03, 0.34, 'sine'); thud(120, 0.10 * q * q, 0.10); if (q > 0.3) camState.shake = Math.max(camState.shake, 0.75 * q); const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), X = this.x - fz * 0.5 * NBS * s, Z = this.z + fx * 0.5 * NBS * s; if (d < 120) fxBits(16, X, terrainH(X, Z) + 0.3, Z, 0, 0.7, 0, 5, 1.1, ['#6b5a41', '#4d6b33', '#8b7a58'], 0.16, 0.8); }
+  face(yaw, k, dt) { this.yaw = wrapAng(this.yaw + wrapAng(yaw - this.yaw) * (1 - Math.exp(-dt * k))); }
+  go(x, z, top, dt) { const dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz) || 1e-6, yaw = Math.atan2(-dx, -dz), off = Math.abs(wrapAng(yaw - this.yaw)), want = off > 0.9 ? 0 : Math.min(top, 1.5 + d * 1.1); this.face(yaw, d < 3 ? 1 : 3.2, dt); this.v += clamp(want - this.v, -dt * 26, dt * 14); const m = Math.min(d, this.v * dt); this.x += dx / d * m; this.z += dz / d * m; return d - m; }
+  gone() { scene.remove(this.g); scene.remove(this.tag); this.map.dispose(); this.tag.material.dispose(); }
+}
+
+// ------------------------------------------------------------ the woods, and the way out of them
+// trunks all round, no house near, and not on a road
+function nbWoods(x, z, y) {
+  const h = terrainH(x, z); if (y > h + 12 || h < 0.3 || surfaceAt(x, z, y + 0.8).kind) return false; let n = 0; const span = TREES.CS * W.M.tcell, ci = Math.floor((z - W.M.minz) / span), cj = Math.floor((x - W.M.minx) / span);
+  for (let a = ci - 1; a <= ci + 1; a++) for (let b = cj - 1; b <= cj + 1; b++) { const c = TREES.chunks.get(FKEY(a, b)); if (!c) continue; for (let k = 0, t = c.trunks; k < t.length; k += 3) { const dx = t[k] - x, dz = t[k + 1] - z; if (dx * dx + dz * dz < 676) n++; } } if (n < 11) return false;
+  if (nearBuilding(x, z, 14)) return false; const r = nbRoad(x, z, 40); return !r || r.d > r.w / 2 + 7;
+}
+function nbRoad(x, z, far = 2600) {      // the nearest point of any road a car belongs on
+  let b = null, bd = far; for (let r = 0; r <= far; r += 24) { if (r - 24 > bd) break; for (let dz = -r; dz <= r; dz += 24) for (let dx = -r; dx <= r; dx += Math.abs(dz) === r ? 24 : Math.max(24, 2 * r)) { const cell = W.rgrid.at(x + dx, z + dz); if (!cell) continue; for (const s of cell) { const w = W.ways[W.sw[s]]; if (w.cls > 4) continue; const ax = W.nx[W.sa[s]], az = W.nz[W.sa[s]], ux = W.nx[W.sb[s]] - ax, uz = W.nz[W.sb[s]] - az, l = Math.hypot(ux, uz); if (l < 0.5) continue; const t = clamp(((x - ax) * ux + (z - az) * uz) / (l * l), 0.05, 0.95), px = ax + ux * t, pz = az + uz * t, d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; b = { x: px, z: pz, dx: ux / l, dz: uz / l, w: w.w, d, one: w.oneway }; } } } } return b;
+}
+// where he stands and where you end up: in the lane nearest the trees, facing the way that lane goes
+function nbDrop(x, z) { const R = nbRoad(x, z); if (!R) return null; let { dx, dz } = R; if (!R.one && (x - R.x) * -dz + (z - R.z) * dx < 0) { dx = -dx; dz = -dz; } const rx = -dz, rz = dx, o = R.one ? 0 : R.w / 4; return { x: R.x + rx * o, z: R.z + rz * o, yaw: Math.atan2(-dx, -dz), rx, rz, d: R.d }; }
+
+// ------------------------------------------------------------ the runner's own page
+const nbYou = () => FOOT.on ? FOOT : car, nbKey = () => CR.chase ? CR.chase.key + ':' + CR.chase.k : '', nbSay = s => { if (online() && NET.chase) emit(Object.assign({ t: 'nb', s }, s === 'x' ? {} : { x: Math.round(NB.me.x * 10) / 10, z: Math.round(NB.me.z * 10) / 10, a: Math.round(NB.me.yaw * 100) / 100, v: Math.round(NB.me.v * 10) / 10, b: Math.round(NB.me.bend * 100) / 100, h: NB.hold ? 1 : 0 })); };
+function nbSet(s) { NB.st = s; NB.k = 0; NB.sendT = 0; }
+function nbCome() {
+  const o = nbYou(), R = nbRoad(o.x, o.z), a0 = R ? Math.atan2(o.x - R.x, o.z - R.z) : Math.random() * TAU; let b = null; for (let k = 0; k < 14; k++) { const a = a0 + (k & 1 ? 1 : -1) * Math.ceil(k / 2) * 0.35, x = o.x + Math.sin(a) * 72, z = o.z + Math.cos(a) * 72; if (terrainH(x, z) > 0.2) { b = [x, z]; break; } } b = b || [o.x + 60, o.z];
+  NB.me = new Noob(); Object.assign(NB.me, { x: b[0], z: b[1], yaw: Math.atan2(-(o.x - b[0]), -(o.z - b[1])) }); nbSet('come'); NB.id = nbKey(); toast('NOOB is coming', 'No camping in the forest'); thud(46, 0.5, 1.4, 'sawtooth');
+}
+function nbGrab() {
+  const N = NB.me, foot = FOOT.on; NB.hold = true; NB.foot = foot; NB.from = foot ? { x: FOOT.x, y: FOOT.y, z: FOOT.z, yaw: FOOT.yaw } : { x: car.x, y: car.y, z: car.z, yaw: car.yaw, p: car.pitch, r: car.roll }; NB.drop = null; if (EVD.auto) evAuto(false); if (LIMP.tow) ptLoose(''); for (const k in input) input[k] = 0; nbSet('grab');
+  setPrompt(null); if (foot) FOOT.ride = nbHold; else { const L = car.spec.len, W2 = 2.0 * STUD * NBK; NB.top = L > W2 - 0.4; N.half = L / 2; if (car.fly) { car.fly = 0; car.vy = 0; } NB.side = Math.abs(wrapAng(car.yaw - (N.yaw + Math.PI / 2))) < Math.PI / 2 ? 1 : -1; }
+  const s = Math.sin(N.yaw), c = Math.cos(N.yaw), at = Math.atan2(-s, -c) + 0.55; if (foot) { FOOT.cam.yaw = at; FOOT.cam.pitch = 0.12; } else { camState.yaw = at; camState.pitch = 0.14; } NB.wide = 0; toast('NOOB has you', 'Back to the road you go');
+}
+// you, or the car with you in it, in his hands. Runs in place of driving or walking
+function nbHold(dt) {
+  const N = NB.me, S = NB; if (!N) { S.hold = false; FOOT.ride = null; return; } const [hy, hz] = N.hands(), low = NBL, fx = -Math.sin(N.yaw), fz = -Math.cos(N.yaw), up = Math.max(0, hy - low), k = S.up || 0;
+  if (S.foot) { const F = FOOT; F.x = lerp(S.from.x, N.x + fx * hz, k); F.z = lerp(S.from.z, N.z + fz * hz, k); F.y = lerp(S.from.y, N.y + up + 0.35, k); F.yaw = N.yaw + Math.PI; F.act = 'air'; F.vx = F.vz = F.vy = 0; F.speed = 0; return; }
+  const c = car, y0 = lerp(S.from.y, N.y, k); c.x = lerp(S.from.x, N.x + fx * hz, k); c.z = lerp(S.from.z, N.z + fz * hz, k); c.y = Math.max(y0 + up + (S.top ? (1 - N.bend) * 0.67 * NBS : 0), S.st === 'drop' ? surfaceAt(c.x, c.z, 999).h : -9); c.yaw = wrapAng(S.from.yaw + wrapAng(N.yaw + S.side * Math.PI / 2 - S.from.yaw) * k); const sw = Math.sin(N.ph) * 0.03 * clamp(N.v / 13, 0, 1) * k; c.pitch = lerp(S.from.p, sw, k); c.roll = lerp(S.from.r, sw * 0.6, k);
+  Object.assign(c, { vx: 0, vy: 0, vz: 0, vf: 0, speed: 0, yawRate: 0, accel: 0, latAcc: 0, slip: 0, onGround: true, rpm: lerp(c.rpm, input.up ? 0.9 : 0.22, Math.min(1, dt * 6)), steer: (input.left - input.right) * 0.5, sink: 0, impact: 0 }); if (input.up) c.spin += dt * 40;
+  const md = c.model; if (md && !md.craft) { md.group.visible = true; md.group.position.set(c.x, c.y, c.z); md.group.rotation.set(c.pitch, c.yaw, c.roll, 'YXZ'); for (const w of md.wheels) { w.pivot.rotation.y = w.front ? c.steer : 0; w.wheel.rotation.x = -c.spin / w.r; } }
+}
+// the trees round him, and between him and you while he has you
+function nbDuck(dt) {
+  const U = FOLI.u, N = NB.me || NB.far.values().next().value; U.gone.value = clamp(U.gone.value + (N ? dt * 1.2 : -dt * 0.8), 0, 1); if (!N) return; const w = N === NB.me && NB.hold && (NB.foot || camState.mode < 2) ? NB.wide || 0 : 0; NB.duck = lerp(NB.duck || 0, w, 1 - Math.exp(-dt * 4)); U.path.value.set(N.x, N.z, lerp(N.x, camera.position.x, NB.duck), lerp(N.z, camera.position.z, NB.duck));
+}
+function nbFree(put) {      // out of his hands
+  if (!NB.hold) return; NB.hold = false; NB.up = 0; if (NB.foot) { FOOT.ride = null; FOOT.act = null; const d = put && dryNear(put.x + put.rx * 2.5, put.z + put.rz * 2.5, 6) || [FOOT.x, FOOT.z]; FOOT.x = d[0]; FOOT.z = d[1]; FOOT.y = surfaceAt(d[0], d[1], 999).h; } else if (put) { const y = camState.yaw; placeCar(put.x, put.z, put.yaw); if (camState.lock) camState.kept = camState.yaw = y; } else placeCar(car.x, car.z, car.yaw); camState.init = false; NB.grace = 5; NB.t = 0;
+}
+function noobTick(dt) {
+  if (NB.far.size) nbOthers(dt); nbDuck(dt); const S = NB, C = CR.chase, on = !!C && C.stage === 'run' && pcRun() && GAME.state === 'drive' && !WATCH.id; if (S.grace > 0) { S.grace -= dt; if (C) C.cuff = 0; }
+  if (!S.st) {
+    if (!on) { S.t = 0; return; } if ((S.chk -= dt) < 0) { S.chk = 0.4; const o = nbYou(); S.wood = nbWoods(o.x, o.z, o.y); } const was = S.t; S.t = Math.max(0, S.t + (S.wood ? dt : -dt * 2));
+    if (S.wood && was < NBWAIT * 0.6 && S.t >= NBWAIT * 0.6) toast('The ground is shaking', 'Something does not like campers'); if (S.wood && S.t > NBWAIT * 0.6) { const q = (S.t / NBWAIT - 0.6) / 0.4, T = lerp(3.2, 1.3, q); if (Math.floor(S.t / T) !== Math.floor(was / T)) { thud(50, 0.1 + 0.3 * q, 0.4, 'sine'); camState.shake = Math.max(camState.shake, 0.3 + 0.35 * q); } } if (S.t >= NBWAIT && S.wood) nbCome(); return;
+  }
+  const N = S.me, o = nbYou(); S.k += dt; if (S.hold && (S.id !== nbKey() || !!S.foot !== !!FOOT.on)) { if (CR.chase && CR.chase.stage === 'grid' || !CR.chase) { S.hold = false; S.up = 0; if (S.foot) { FOOT.ride = null; FOOT.act = null; } } else nbFree(S.drop); nbSet('home'); }
+  if (S.st === 'come') {
+    if ((S.chk -= dt) < 0) { S.chk = 0.4; S.wood = nbWoods(o.x, o.z, o.y); } S.out = S.wood ? 0 : S.out + dt; if (!on || S.out > 2.5 || S.k > 55) { nbSet('home'); S.t = 0; if (on) toast('NOOB is going home', 'Stay out of the trees'); }
+    else { const reach = NBR, dx = o.x - N.x, dz = o.z - N.z, d = Math.hypot(dx, dz) || 1; if (d > reach + 0.5) N.go(o.x - dx / d * reach, o.z - dz / d * reach, 16 + Math.min(8, S.k * 0.4), dt); else { N.v = Math.max(0, N.v - dt * 40); N.face(Math.atan2(-dx, -dz), 7, dt); if (Math.abs(wrapAng(Math.atan2(-dx, -dz) - N.yaw)) < 0.25 && Math.abs(d - reach) < 2.4) nbGrab(); } }
+  } else if (S.st === 'grab') {
+    N.v = 0; const u = S.k; N.bend = u < 0.8 ? u / 0.8 : clamp(1 - (u - 1.15) / 1.3, 0, 1); N.arms = clamp(u / 0.5, 0, 1); S.up = clamp((u - 0.75) / 0.5, 0, 1); N.grip = nbGrip(S.foot ? 0.35 : N.half) * clamp((u - 0.5) / 0.4, 0, 1); if (u > 0.8 && u - dt <= 0.8) thud(90, 0.3, 0.2); if (u > 2.6) { S.drop = nbDrop(N.x, N.z); if (!S.drop) { nbFree(null); nbSet('home'); } else { S.pace = clamp(S.drop.d / 15, 13, 34); nbSet('walk'); } }
+  } else if (S.st === 'walk') {
+    const D = S.drop, R = NBR, x = D.x + D.rx * R, z = D.z + D.rz * R, d = N.go(x, z, S.pace, dt); N.bend = 0; N.arms = 1; if (d < 0.6 || S.k > 120) { N.v = 0; const w = Math.atan2(D.rx, D.rz); N.face(w, 5, dt); if (Math.abs(wrapAng(w - N.yaw)) < 0.04 || S.k > 124) { S.side = Math.abs(wrapAng(D.yaw - (N.yaw + Math.PI / 2))) < Math.PI / 2 ? 1 : -1; nbSet('drop'); } }
+  } else if (S.st === 'drop') { N.v = 0; N.bend = clamp(S.k / 1.2, 0, 1); if (S.k > 1.35) { nbFree(S.drop); nbSet('up'); thud(110, 0.25, 0.18); toast('Back on the road', 'NOOB is going home'); } }
+  else if (S.st === 'up') { N.bend = clamp(1 - S.k / 0.9, 0, 1); N.arms = clamp(1 - S.k / 0.7, 0, 1); N.grip *= 0.9; if (S.k > 1) nbSet('home'); }
+  else if (S.st === 'home') { N.bend = Math.max(0, N.bend - dt); N.arms = Math.max(0, N.arms - dt * 2); if (!S.hx) { const R = nbRoad(N.x, N.z, 200), a = R && R.d > 0.5 ? Math.atan2(N.x - R.x, N.z - R.z) : N.yaw; S.hx = [N.x + Math.sin(a) * 260, N.z + Math.cos(a) * 260]; } N.go(S.hx[0], S.hx[1], 15, dt); if (S.k > 13 || GAME.state === 'menu' || !online()) { nbSay('x'); N.gone(); S.me = null; S.hx = null; S.hold = false; nbSet(''); S.t = 0; return; } }
+  if (S.me) { N.step(dt); if (S.hold) { if (S.foot) { nbHold(dt); if (FOOT.av) FOOT.av.group.position.set(FOOT.x, FOOT.y, FOOT.z); syncFoot(); } else nbHold(dt); if (C) C.cuff = 0; nbView(dt); } if ((S.sendT -= dt) <= 0) { S.sendT = 0.2; nbSay(S.st); } }
+}
+function nbStop() { if (NB.me) { NB.me.gone(); NB.me = null; } for (const N of NB.far.values()) N.gone(); NB.far.clear(); NB.hold = false; NB.hx = null; FOOT.ride = null; FOLI.u.gone.value = 0; nbSet(''); NB.t = 0; }
+const nbGrip = half => Math.asin(clamp((NBS - half) / (1.2 * NBS), 0, 0.8));      // his arms are two studs apart on the inside
+// far enough back to see all of him, turning with the mouse as always. From the seat you stay in the seat
+function nbView(dt) {
+  if (!NB.foot && camState.mode >= 2 || CB.eye) return; NB.wide = Math.min(1, (NB.wide || 0) + dt / 1.1); const e = NB.wide * NB.wide * (3 - 2 * NB.wide), N = NB.me, yaw = NB.foot ? FOOT.cam.yaw : camState.yaw, pit = clamp(NB.foot ? FOOT.cam.pitch : camState.pitch, -0.15, 1.2), D = 35, cx = N.x - Math.sin(N.yaw) * 2.5, cy = N.y + 13, cz = N.z - Math.cos(N.yaw) * 2.5, x = cx + Math.sin(yaw) * Math.cos(pit) * D, z = cz + Math.cos(yaw) * Math.cos(pit) * D, y = Math.max(cy + Math.sin(pit) * D, terrainH(x, z) + 1.5);
+  _nbA.copy(camera.position); _nbQ.copy(camera.quaternion); camera.position.set(x, y, z); camera.lookAt(cx, cy, cz); camera.position.lerpVectors(_nbA, camera.position, e); camera.quaternion.slerpQuaternions(_nbQ, camera.quaternion.clone(), e); if (camState.shake > 0) { camera.position.y += (Math.random() - 0.5) * camState.shake * 0.12; }
+}
+const _nbA = new THREE.Vector3(), _nbQ = new THREE.Quaternion();
+
+// ------------------------------------------------------------ everybody else's page: he goes where the runner's page says, and what he holds stays in his hands
+NET.hear.nb = (e, i, p) => {
+  const L = NB.far; if (e.s === 'x') { const N = L.get(i); if (N) { N.gone(); L.delete(i); } return; } if (!p || !ptNum(e.x, e.z, e.a, e.v, e.b) || !NET.chase && !L.has(i)) return; let N = L.get(i); if (!N) { if (L.size > 2) return; L.set(i, N = new Noob()); N.x = e.x; N.z = e.z; N.yaw = e.a; }
+  if (e.s === 'grab' && N.s !== 'grab') say('', `NOOB has picked up ${pcName(i)}`); if (e.s === 'up' && N.s !== 'up') say('', `NOOB put ${pcName(i)} back on the road`); Object.assign(N, { s: String(e.s), tx: e.x, tz: e.z, ta: e.a, tv: clamp(e.v, 0, 40), tb: clamp(e.b, 0, 1), th: !!e.h, heard: performance.now() });
+};
+function nbOthers(dt) {
+  const now = performance.now(); for (const [i, N] of NB.far) { const p = NET.peers.get(i); if (!p || now - N.heard > 6000 || !online()) { N.gone(); NB.far.delete(i); continue; } const k = 1 - Math.exp(-dt * 6), foot = p.on === 1; N.v = lerp(N.v, N.tv, k); N.bend = lerp(N.bend, N.tb, 1 - Math.exp(-dt * 9)); N.face(N.ta, 7, dt); N.arms = clamp(N.arms + (N.s === 'grab' || N.s === 'walk' || N.s === 'drop' ? dt * 2 : -dt * 1.5), 0, 1); N.grip = nbGrip(foot ? 0.35 : ((CARS[(p.d || {}).car] || {}).len || 4.4) / 2) * N.arms;
+    let x = N.tx - Math.sin(N.ta) * N.tv * 0.1, z = N.tz - Math.cos(N.ta) * N.tv * 0.1; if (N.th && N.s === 'walk' && N.shy) { const h = N.hands()[1]; x = p.x + Math.sin(N.yaw) * h; z = p.z + Math.cos(N.yaw) * h; } N.x = lerp(N.x, x, N.th && N.s === 'walk' ? 1 - Math.exp(-dt * 18) : k); N.z = lerp(N.z, z, N.th && N.s === 'walk' ? 1 - Math.exp(-dt * 18) : k); N.step(dt); }
+}
 
 </script>
 </body>
