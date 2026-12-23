@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coos Drive</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+/* The app's own page. You are on the highway: the signs over the road are the menu, the panels below are your licence and the news. */
+:root{--a0:#0c0e0f;--a1:#141719;--a2:#1d2123;--a3:#292e31;--ln:rgba(241,244,240,.12);--t1:#f1f4f0;--t2:#b0b7b5;--t3:#8b9492;--green:#00663f;--brown:#5b3a1e;--paint:#ffc629;--work:#f5821f;--plate:rgba(12,14,15,.82);--ease:cubic-bezier(.22,1,.36,1);--f:'Overpass','Highway Gothic','Arial Narrow',system-ui,sans-serif;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--a0);color:var(--t1);font:400 16px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--paint);outline-offset:3px}
+#bg{position:fixed;inset:0;background:#26384f center/cover;transition:opacity .8s var(--ease)}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 60%;opacity:0;transition:opacity .9s var(--ease)}#bg img.on{opacity:1}
+#dark{position:fixed;inset:0;background:var(--a0);opacity:0;pointer-events:none;transition:opacity .35s var(--ease);z-index:9}.gone #dark{opacity:1}
+#ui{position:fixed;left:0;top:0;transform-origin:0 0}
+/* the beam the signs hang from */
+.beam{position:absolute;left:-20px;right:-20px;top:34px;height:46px}
+.beam svg{display:block;width:100%;height:100%}
+.signs{position:absolute;left:56px;right:56px;top:66px;display:flex;align-items:flex-start;gap:24px}
+.sign{position:relative;background:var(--green);color:#fff;border:0;border-radius:14px;box-shadow:inset 0 0 0 4px var(--green),inset 0 0 0 7px #fff,0 16px 34px rgba(0,0,0,.34);text-align:left;padding:0;transform-origin:50% -20px;animation:hang .9s cubic-bezier(.3,.7,.3,1) backwards}
+.sign:before,.sign:after{content:"";position:absolute;top:-14px;width:9px;height:18px;background:#8d9599;left:18%;z-index:-1}.sign:after{left:auto;right:18%}
+.sign.brown{background:var(--brown);box-shadow:inset 0 0 0 4px var(--brown),inset 0 0 0 7px #fff,0 16px 34px rgba(0,0,0,.34)}
+.sign b{display:block;font-weight:700}.sign small{display:block;font-size:19px;line-height:25px;font-weight:600}
+#play{width:520px;padding:26px 7px 7px;overflow:hidden}
+#play .top{display:grid;grid-template-columns:86px 1fr;gap:20px;align-items:center;padding:0 27px 20px}
+#play .shield{width:86px;height:86px;display:block}
+#play .top b{font-size:58px;line-height:56px;letter-spacing:-.015em;padding-top:8px;white-space:nowrap}
+#play .top small{font-size:22px;line-height:28px}
+/* the yellow strip that says which lane it is */
+.exit{position:relative;display:flex;align-items:center;justify-content:space-between;background:var(--paint);color:#101112;border-radius:0 0 8px 8px;padding:15px 26px 11px;min-height:78px;font-size:42px;line-height:46px;font-weight:800;letter-spacing:-.01em;overflow:hidden}
+.exit svg{width:44px;height:44px;margin-top:-4px;flex:none;transition:transform .2s var(--ease)}#play:hover .exit svg{transform:translateY(5px)}
+.exit i{position:absolute;inset:0;background:#fff;opacity:.55;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s linear}.exit>span,.exit>svg{position:relative}
+#play.wait .exit{font-size:26px;line-height:32px;font-weight:700}#play.wait .exit svg{display:none}#play:disabled{cursor:default}
+#play:not(:disabled):hover .exit{background:#ffd354}
+.two{width:330px;padding:26px 28px 22px;min-height:132px}.two b{font-size:32px;line-height:36px}.two:not(form):hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+#join{display:grid;gap:12px;padding-bottom:24px}#join div{display:flex;gap:10px}#join input{width:146px;height:52px;border:0;border-radius:8px;background:#fff;color:#101112;font-size:26px;font-weight:700;letter-spacing:5px;text-align:center;text-transform:uppercase;padding:6px 4px 0 9px;user-select:text}#join input::placeholder{color:#9aa19f}#join button{flex:1;height:52px;border:0;border-radius:8px;background:var(--paint);color:#101112;font-size:20px;font-weight:700;padding-top:4px}#join button:hover{background:#ffd354}
+.plate{position:absolute;bottom:40px;background:var(--plate);border-radius:16px}
+/* the driver's card */
+#card{left:56px;width:404px;padding:22px 24px 20px;display:grid;grid-template-columns:104px 1fr;gap:4px 22px;animation:rise .6s var(--ease) .15s backwards}
+#card .pic{grid-row:1/4;width:104px;height:128px;border-radius:10px;background:#9fb9c9;overflow:hidden;align-self:start}#card .pic svg{display:block;width:100%;height:100%}
+#card b{font-size:26px;line-height:32px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:3px}#card .cash{font-size:22px;line-height:28px;font-weight:700;color:var(--paint);font-variant-numeric:tabular-nums}
+#card dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:16px;line-height:22px}#card dt{color:var(--t2)}#card dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#card .gifts{grid-column:1/-1;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--ln);font-size:15px;line-height:21px;color:var(--t2)}#card .gifts em{font-style:normal;color:var(--t1);font-weight:600}
+/* news */
+#news{right:56px;width:452px;height:340px;display:grid;grid-template-rows:auto 1fr;animation:rise .6s var(--ease) .25s backwards;overflow:hidden}
+#st{display:flex;align-items:center;gap:14px;min-height:58px;padding:13px 16px 11px 22px;border-bottom:1px solid var(--ln);font-size:16px;line-height:21px;font-weight:600}
+#st .dia{width:14px;height:14px;background:#8fe0a4;border-radius:50%;flex:none;margin-top:-3px}#st span{flex:1}#st button{border:0;border-radius:7px;background:var(--a3);font-size:15px;font-weight:600;padding:9px 13px 6px}#st button:hover{background:#3a4145}
+#st.work{background:var(--work);color:#16120c;border-bottom-color:transparent;box-shadow:inset 0 0 0 3px var(--work),inset 0 0 0 5px #16120c;border-radius:16px 16px 0 0}#st.work .dia{background:#16120c;border-radius:2px;transform:rotate(45deg)}
+#st.off .dia{background:var(--t3)}
+#list{overflow-y:auto;padding:16px 22px 20px;scrollbar-width:thin;scrollbar-color:var(--a3) transparent}
+#list article+article{margin-top:18px}#list h3{margin:0;font-size:18px;line-height:24px;font-weight:700;display:flex;justify-content:space-between;gap:14px}#list time{font-size:14px;font-weight:400;color:var(--t2);white-space:nowrap}#list p{margin:2px 0 0;font-size:16px;line-height:23px;color:#d3d9d6}
+#full{position:absolute;right:524px;bottom:40px;display:flex;align-items:center;gap:10px;border:0;border-radius:10px;background:var(--plate);font-size:16px;font-weight:600;padding:13px 16px 10px}#full:hover{background:var(--a3)}#full kbd{font:700 13px/1 var(--f);background:var(--t1);color:var(--a0);border-radius:5px;padding:7px 7px 4px}
+@keyframes hang{from{transform:perspective(900px) rotateX(-38deg);opacity:0}60%{opacity:1}to{transform:none}}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"><img alt="" id="b0"></div>
+<div id="ui">
+  <div class="beam" aria-hidden="true"><svg preserveAspectRatio="none"><defs><pattern id="tr" width="64" height="46" patternUnits="userSpaceOnUse"><path d="M0 40L32 7L64 40" fill="none" stroke="#7c8589" stroke-width="5"/><path d="M0 5H64" stroke="#a9b1b4" stroke-width="7"/><path d="M0 41H64" stroke="#949c9f" stroke-width="7"/><path d="M0 44.500H64" stroke="#5f676b" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#tr)"/></svg></div>
+  <main class="signs">
+    <button class="sign wait" id="play" disabled>
+      <span class="top"><svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="9" fill="#101112"/><path d="M50 7c-7 7-19 9-29 3C17 17 11 24 9 32c5 9 5 17 2 27-3 17 8 27 21 31 8 2 14 4 18 8 4-4 10-6 18-8 13-4 24-14 21-31-3-10-3-18 2-27-2-8-8-15-12-22-10 6-22 4-29-3z" fill="#fff"/><text x="50" y="67" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="700" font-size="41" letter-spacing="-2" fill="#101112">101</text></svg><span><b>Coos Drive</b><small>Coos Bay, Oregon</small></span></span>
+      <span class="exit"><i id="bar"></i><span id="ptxt">One moment</span><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M17 3h10v20h10L22 41 7 23h10z" fill="#101112"/></svg></span>
+    </button>
+    <button class="sign two" id="friends"><b>Friends</b><small>Join a private room</small></button>
+    <form class="sign two" id="join" hidden><b>Friends</b><div><input id="code" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" spellcheck="false"><button>Join</button></div></form>
+    <button class="sign two brown" id="move"><b>Move your game</b><small>Bring it from the website</small></button>
+  </main>
+  <section class="plate" id="card" aria-label="Your player">
+    <div class="pic"><svg viewBox="0 0 104 128" aria-hidden="true"><rect y="84" width="104" height="44" id="cshirt" fill="#1f4e8c"/><rect x="0" y="86" width="20" height="42" class="cskin"/><rect x="84" y="86" width="20" height="42" class="cskin"/><rect x="28" y="30" width="48" height="50" rx="11" class="cskin" fill="#f0b81e"/><rect x="42" y="77" width="20" height="8" class="cskin"/><circle cx="43" cy="53" r="3.600" fill="#141719"/><circle cx="61" cy="53" r="3.600" fill="#141719"/><path d="M41 63q11 9 22 0" fill="none" stroke="#141719" stroke-width="3" stroke-linecap="round"/><g id="chat"><path d="M27 41V35q0-18 25-18t25 18v6z" fill="#f0b323"/><path d="M27 41h50l13 6H27z" fill="#d99a12"/><circle cx="52" cy="30" r="6" fill="#101112"/></g></svg></div>
+    <b id="cname">Player</b><div class="cash" id="ccash"></div><dl id="cstats"></dl><p class="gifts" id="cgift"></p>
+  </section>
+  <section class="plate" id="news" aria-label="News"><div id="st"><i class="dia"></i><span id="stx">Looking for updates</span><button id="again" hidden>Try again</button></div><div id="list" tabindex="0"></div></section>
+  <button id="full"><span id="ftx">Full screen</span><kbd>F11</kbd></button>
+</div>
+<div id="dark"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), W = window.chrome && chrome.webview, tell = o => W && W.postMessage(o), S = { have: false, st: 'check' };
+const el = (t, c, ...x) => { const e = document.createElement(t); if (c) e.className = c; e.append(...x); return e; }, MB = n => (n / 1048576).toFixed(n < 1e7 ? 1 : 0), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// the page is laid out for 1440 by 810 and grows or shrinks with the window
+function fit() { const k = Math.max(0.58, Math.min(innerWidth / 1440, innerHeight / 810)), u = $('ui').style; u.width = innerWidth / k + 'px'; u.height = innerHeight / k + 'px'; u.transform = `scale(${k})`; }
+addEventListener('resize', fit); fit();
+// outside your window it is the same time of day
+{ const h = new Date().getHours(), t = h < 5 || h >= 21 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'afternoon' : 'sunset', i = $('b0'); i.onload = () => i.classList.add('on'); i.onerror = () => { if (!i.dataset.x) { i.dataset.x = 1; i.src = 'sunset.webp'; } }; i.src = t + '.webp'; }
+function state(m) {
+  Object.assign(S, m); const p = $('play'), st = $('st'), get = S.st === 'get' && S.all > 0, first = !S.have, pct = get ? S.got / S.all : 0;
+  p.disabled = first; p.classList.toggle('wait', first); $('ptxt').textContent = !first ? 'Play' : get ? `Getting the game, ${Math.floor(pct * 100)}%` : S.st === 'off' ? 'Needs the internet once' : 'One moment'; $('bar').style.transform = `scaleX(${first ? pct : 0})`;
+  st.className = get ? 'work' : S.st === 'off' ? 'off' : ''; $('again').hidden = S.st !== 'off';
+  const day = S.v ? new Date(S.v * 1000).toLocaleDateString([], { month: 'long', day: 'numeric' }) : '';
+  $('stx').textContent = get ? `Road work. ${MB(S.got)} of ${MB(S.all)} MB` : S.st === 'off' ? first ? 'No internet. The game is fetched the first time you open the app' : 'No internet. You can still play, on your own' : S.st === 'check' ? 'Looking for updates' : S.st === 'new' ? 'Just updated to the newest version' : `Up to date, from ${day}`;
+  $('ftx').textContent = S.full ? 'Leave full screen' : 'Full screen'; if (S.st === 'new' || S.st === 'ready') news(); if (typeof m.s === 'string') player(m.s);
+}
+function player(raw) {
+  let s = {}; try { s = JSON.parse(raw) || {}; } catch (e) {} const n = k => Array.isArray(s[k]) ? s[k].length : 0, L = s.look || {}, hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d; $('cname').textContent = String(s.name || 'Player').slice(0, 16); $('ccash').textContent = '$' + Math.round(+s.money || 60).toLocaleString('en-US');
+  for (const e of document.querySelectorAll('.cskin')) e.setAttribute('fill', hex(L.skin, '#f0b81e')); $('cshirt').setAttribute('fill', hex(L.shirt, '#1f4e8c')); const hat = $('chat'), c = L.hat === 'gold' ? '#f0b323' : L.hat === 'cap' || !raw ? hex(L.hatC, '#b3242a') : ''; hat.style.display = c ? '' : 'none'; if (c) { hat.children[0].setAttribute('fill', c); hat.children[1].setAttribute('fill', c); hat.children[1].style.filter = 'brightness(.84)'; hat.children[2].style.display = L.hat === 'gold' ? '' : 'none'; }
+  const D = $('cstats'); D.innerHTML = ''; for (const [k, v] of [['Vehicles', n('owned')], ['Homes', Object.keys(s.homes || {}).length], ['Jobs done', s.jobs | 0], ['Grand Tour', `${n('tour')} of 16`]]) D.append(el('dt', '', k), el('dd', '', String(v)));
+  const g = $('cgift'); g.innerHTML = ''; if (s.app) g.append(el('em', '', '10% more'), ' for every job, because you play in the app'); else g.append(el('em', '', '$5,000'), ', ', el('em', '', 'a gold cap'), ' and ', el('em', '', '10% more'), ' for every job are yours as soon as you play');
+}
+let told = 0; async function news() { if (told === S.v) return; told = S.v; let N; try { N = await (await fetch('news.json', { cache: 'no-store' })).json(); } catch (e) { return; } const l = $('list'); l.innerHTML = ''; for (const q of N) { const d = new Date(q.d + 'T12:00'); l.append(el('article', '', el('h3', '', q.h, el('time', '', d.toLocaleDateString([], { month: 'short', day: 'numeric' }))), el('p', '', q.x))); } }
+const go = hash => { if (!S.have) return; document.body.classList.add('gone'); setTimeout(() => tell({ t: 'play', hash: hash || '' }), 300); };
+$('play').onclick = () => go(); $('move').onclick = () => go('open=app'); $('full').onclick = () => tell({ t: 'full' }); $('again').onclick = () => tell({ t: 'check' });
+$('friends').onclick = () => { $('friends').hidden = true; $('join').hidden = false; $('code').focus(); }; $('code').oninput = e => { e.target.value = e.target.value.replace(/[^a-z]/gi, ''); }; $('code').onkeydown = e => { if (e.code === 'Escape') { $('join').hidden = true; $('friends').hidden = false; $('friends').focus(); } };
+$('join').onsubmit = e => { e.preventDefault(); const c = $('code').value.toUpperCase(); if (/^[A-Z]{4}$/.test(c)) go('join=' + c); else $('code').focus(); };
+if (W) W.addEventListener('message', e => { if (e.data && e.data.t === 'state') state(e.data); }); player(''); news(); tell({ t: 'hi' });
+</script>
+</body>
+</html>

@@ -80,6 +80,12 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .cyc .arw{width:32px;height:40px;background:none;border-radius:6px}.cyc .arw:hover{background:rgba(241,244,240,.14)}.cyc small{display:block;font-size:12px;line-height:15px;color:var(--t2)}.cyc b{display:block;font-size:15px;line-height:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mtop{position:absolute;right:clamp(16px,calc(3*var(--vw)),48px);top:clamp(16px,calc(3*var(--vh)),28px);display:flex;gap:10px;align-items:center;pointer-events:auto;background:var(--plate);border-radius:10px;padding:8px 8px 8px 16px}
 #toBeeside{position:absolute;left:clamp(20px,calc(5*var(--vw)),84px);top:clamp(16px,calc(3*var(--vh)),28px);display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 16px 7px 12px;border-radius:10px;background:var(--plate);color:var(--t1);font-size:16px;font-weight:600;text-decoration:none;pointer-events:auto;z-index:1}#toBeeside svg{margin-top:-2px}#toBeeside:hover{background:var(--a3)}#toBeeside[hidden]{display:none}
+#appsign{position:absolute;right:calc(clamp(16px,calc(3*var(--vw)),48px) + 290px);top:clamp(16px,calc(3*var(--vh)),28px);min-height:56px;text-align:left;background:#5b3a1e;color:#fff;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #5b3a1e,inset 0 0 0 4px #fff,0 10px 30px rgba(0,0,0,.35);padding:9px 11px 9px 20px;display:flex;align-items:center;gap:18px;pointer-events:auto}#appsign[hidden]{display:none}#appsign b{display:block;font-size:17px;line-height:20px;font-weight:700}#appsign small{display:block;font-size:14px;line-height:18px;font-weight:600}#appsign .get{background:#fff;color:#5b3a1e;border-radius:6px;padding:10px 13px 7px;font-size:15px;line-height:18px;font-weight:700;white-space:nowrap;transition:background-color .15s var(--ease)}#appsign:hover .get{background:var(--paint);color:#101112}
+@media(max-width:1180px),(max-height:560px){#appsign{display:none}}.mob #appsign{display:none}
+.apptab{display:grid;gap:32px;max-width:760px}.apptab .note{max-width:62ch;margin:0}.apptab section{display:grid;gap:14px;justify-items:start}.apptab .ghead{margin:0}.apptab .lede{margin:0;font-size:18px;line-height:26px;font-weight:600}.apptab section>div{display:grid;gap:12px;justify-items:start}.apptab .row{display:flex;gap:10px;flex-wrap:wrap;margin:0}.inp.code.wide{width:210px}
+.bsign{background:#5b3a1e;color:#fff;border-radius:12px;box-shadow:inset 0 0 0 3px #5b3a1e,inset 0 0 0 5px #fff;padding:28px 30px 26px;display:grid;gap:16px;justify-items:start}.bsign>b{font-size:28px;line-height:32px;font-weight:700}.bsign>p{margin:0;font-size:16px;line-height:24px;max-width:56ch}.bsign ul{margin:2px 0 4px;padding:16px 0 12px;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;width:100%;border:solid rgba(255,255,255,.55);border-width:2px 0}.bsign li b{display:block;font-size:23px;line-height:28px;font-weight:700}.bsign li span{font-size:15px;line-height:20px}.bsign .go.dl{display:inline-flex;gap:14px;align-items:baseline;text-decoration:none}.bsign .dl span{font-size:14px;font-weight:600}.bsign .pc{font-weight:600}
+.mvcode{font-size:46px;line-height:52px;font-weight:700;letter-spacing:.06em;padding-top:4px;user-select:text;-webkit-user-select:text}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.cmp>div{background:var(--a2);border-radius:10px;padding:16px 18px 13px;display:grid;gap:3px}.cmp small{font-size:14px;color:var(--t2)}.cmp b{font-size:20px;line-height:26px;font-weight:700}.cmp span{font-size:15px;line-height:21px}
+.mob .apptab{gap:20px}.mob .bsign{padding:18px 20px 16px;gap:10px}.mob .bsign>b{font-size:20px;line-height:24px}.mob .bsign>p{font-size:14px;line-height:19px}.mob .bsign li b{font-size:17px;line-height:21px}.mob .bsign li span{font-size:12px;line-height:16px}.mob .mvcode{font-size:32px;line-height:38px}@media(max-width:560px){.bsign ul{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}}
 #mtop label{font-size:14px;color:var(--t2);padding-top:2px}#mtop .inp{width:170px;min-height:40px;padding:8px 12px 5px}
 .credit{position:absolute;right:clamp(16px,calc(3*var(--vw)),48px);bottom:8px;margin:0;font-size:12px;color:rgba(241,244,240,.86);text-shadow:0 1px 3px #000}
 
@@ -429,6 +435,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
   </div>
   <a id="toBeeside" href="/" hidden title="Back to BeeSide Studio's"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>BeeSide</a>
   <div id="mtop"><label for="mname">Your name</label><input class="inp" id="mname" maxlength="16" placeholder="Player" autocomplete="off" spellcheck="false"></div>
+  <button id="appsign" hidden></button>
   <div id="mrig"><div id="mcar"></div><div class="paints" id="paints"></div><div id="mset"></div></div>
   <p class="credit">Map © OpenStreetMap contributors (ODbL). Aerial photos and elevation: USDA, USGS, DOGAMI</p>
 </div>
@@ -509,7 +516,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798045429</script>
+<script>window.COOS_BUILT = 1798047372</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -4500,20 +4507,20 @@ const GAME = {
 };
 function loadSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY); if (!raw) { Object.assign(GAME, { money: 60, owned: new Set(), tut: 0, car: 'hatch', jobs: 0, mods: {}, homes: {}, deco: new Set() }); return; }      // somebody new: a few dollars and no car
+    const raw = saveRead(); if (!raw) { Object.assign(GAME, { money: 60, owned: new Set(), tut: 0, car: 'hatch', jobs: 0, mods: {}, homes: {}, deco: new Set() }); return; }      // somebody new: a few dollars and no car
     const s = JSON.parse(raw);
     GAME.money = s.money ?? 250; GAME.homes = homesSafe(s.homes); GAME.deco = new Set(Array.isArray(s.deco) ? s.deco.filter(q => /^[wflstkx]\d{1,2}$/.test(q)) : []); GAME.look = s.look || null; GAME.wear = new Set(Array.isArray(s.wear) ? s.wear : []); GAME.bag = s.bag && typeof s.bag === 'object' ? s.bag : {}; GAME.cooler = coolerSafe(s.cooler); GAME.flog = flogSafe(s.flog); GAME.name = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; GAME.buoys = new Set(s.buoys || []); GAME.best = s.best || {};
     for (const k of ['car', 'paint', 'spawn', 'tod', 'wx', 'units', 'quality', 'qset', 'fx', 'auto']) if (s[k] != null) GAME[k] = s[k]; if (!s.clk) GAME.tod = GAME.wx = 'auto'; CLK.skip = clamp(+s.skip || 0, 0, 4e9); for (const k of ['sens', 'aim', 'steer', 'ui']) if (+s[k] > 0) GAME[k] = clamp(+s[k], 0.2, 4); uiFit();
     if (s.sound != null) GAME.sound = s.sound; if (/^(on|off|never)$/.test(s.sl)) { GAME.sl = s.sl; MOUSE.lock = s.sl === 'on'; } if (s.cam) { camState.zoom = clamp(+s.cam[0] || 1, 0.45, 4.5); camState.lock = !!s.cam[1]; }
-    GAME.mods = s.mods || {}; GAME.jobs = s.jobs || 0; GAME.owned = new Set((s.v >= 2 ? s.owned || [] : ['hatch', ...(s.owned || [GAME.car])]).filter(k => CARS[k])); if (!GAME.owned.has(GAME.car)) GAME.car = [...GAME.owned][0] || 'hatch'; GAME.tut = s.tut ?? -1; GAME.guns = gunsSafe(s.guns); GAME.ammo = ammoSafe(s.ammo); GAME.vest = clamp(+s.vest || 0, 0, 100); GAME.gear = gearSafe(s.gear); GAME.cop = s.cop === 'own' ? 'own' : ''; GAME.trn = trnSafe(s.trn); tourSave(s);
+    GAME.mods = s.mods || {}; GAME.jobs = s.jobs || 0; GAME.owned = new Set((s.v >= 2 ? s.owned || [] : ['hatch', ...(s.owned || [GAME.car])]).filter(k => CARS[k])); if (!GAME.owned.has(GAME.car)) GAME.car = [...GAME.owned][0] || 'hatch'; GAME.tut = s.tut ?? -1; GAME.guns = gunsSafe(s.guns); GAME.ammo = ammoSafe(s.ammo); GAME.vest = clamp(+s.vest || 0, 0, 100); GAME.gear = gearSafe(s.gear); GAME.cop = s.cop === 'own' ? 'own' : ''; GAME.trn = trnSafe(s.trn); GAME.app = s.app ? 1 : 0; tourSave(s);
     // saves from before version 2 dropped most bought vehicles when the game was reopened: give the money back
     if (s.jobs && !(s.v >= 2)) { const spent = [...GAME.owned].reduce((t, k) => t + (k === 'hatch' ? 0 : CARS[k].price || 0), 0), back = Math.max(0, Math.round((GAME.jobs * 260 - GAME.money - spent) / 50) * 50); if (back) { GAME.money += back; GAME.refund = back; } save(); }
   } catch (e) { /* storage blocked */ }
 }
 function save() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, homes: GAME.homes, deco: [...GAME.deco], tut: GAME.tut, money: Math.max(0, GAME.money - (CR.loot || 0)), buoys: [...GAME.buoys], best: GAME.best, car: GAME.car, paint: GAME.paint,
-      spawn: GAME.spawn, clk: 1, skip: CLK.skip, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, sl: GAME.sl, quality: GAME.quality, qset: GAME.qset, fx: GAME.fx, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, cooler: GAME.cooler, flog: GAME.flog, name: GAME.name, auto: GAME.auto, sens: GAME.sens, aim: GAME.aim, steer: GAME.steer, ui: GAME.ui, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0), gear: GAME.gear || {}, cop: GAME.cop || '', trn: GAME.trn || null, tour: [...TOUR.got], held: GAME.held ? 1 : 0, touring: TOUR.on ? 1 : 0 }));
+    saveWrite({ v: 2, homes: GAME.homes, deco: [...GAME.deco], tut: GAME.tut, money: Math.max(0, GAME.money - (CR.loot || 0)), buoys: [...GAME.buoys], best: GAME.best, car: GAME.car, paint: GAME.paint,
+      spawn: GAME.spawn, clk: 1, skip: CLK.skip, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, sl: GAME.sl, quality: GAME.quality, qset: GAME.qset, fx: GAME.fx, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, cooler: GAME.cooler, flog: GAME.flog, name: GAME.name, auto: GAME.auto, sens: GAME.sens, aim: GAME.aim, steer: GAME.steer, ui: GAME.ui, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0), gear: GAME.gear || {}, cop: GAME.cop || '', trn: GAME.trn || null, tour: [...TOUR.got], held: GAME.held ? 1 : 0, touring: TOUR.on ? 1 : 0, app: GAME.app ? 1 : 0 });
   } catch (e) { GAME.noStore = true; }
 }
 
@@ -5078,7 +5085,7 @@ function backToPlace() { try { const q = JSON.parse(sessionStorage.getItem('coos
 // ------------------------------------------------------------ boot
 async function boot() {
   try {
-    await null; loadSave();      // after every file has run: the list of cars, boats and planes is in later ones
+    await null; await saveUp(); loadSave();      // after every file has run: the list of cars, boats and planes is in later ones
     const ql = LITE && !GAME.qset ? 'low' : Q_LEVELS[GAME.quality] ? GAME.quality : 'high'; QUALITY.level = ql; renderer.rich = richOn(); suns.forEach((s, i) => { s.castShadow = i < 3 || ql !== 'low'; }); prepFirst();
     await download(); await progress(0.05, 'Unpacking map data…');
     await decodeWorld();
@@ -5138,7 +5145,7 @@ async function boot() {
     GAME.state = 'menu'; autoOnline();
     $('load').hidden = true; $('menu').hidden = false;
     addEventListener('resize', onResize); onResize();
-    requestAnimationFrame(frame); backToPlace(); prepRest();
+    requestAnimationFrame(frame); backToPlace(); appStart(); prepRest();
     // a new version of the page reloads it: put the driver back where they were
     const hot = window.claude && window.claude.hot;
     if (hot && hot.snapshot) {
@@ -7273,7 +7280,7 @@ function startWork(o) {
   if (!o.est) payWork(o); m.limit = Math.round(Math.max(pathLen(o.stops) * (o.per || 0.1) * 1.6 + o.stops.length * 14 + 40, o.est * 1.6 + 45)); pointAt(o.stops[0]); playChime(true); toast(o.title, o.stops[0].label);
 }
 function endLoan() { if (!GAME.loan || GAME.hot) return; GAME.loan = null; CR.duty = false; const x = car.x, z = car.z; setPlayerCar(GAME.car); if (kindOf() === 'car') { const y = car.yaw; placeCar(x, z, y); } else berth(x, z); updateTips(); camState.init = false; }
-function finishWork(pay, note) { GAME.money += pay; GAME.jobs++; playChime(true); toast('Job done', `+$${pay.toLocaleString()}${note ? ' · ' + note : ''}`); cancelMission(); save(); }
+function finishWork(pay, note) { const xt = appExtra(pay); GAME.money += pay + xt; GAME.jobs++; playChime(true); toast('Job done', `+$${(pay + xt).toLocaleString()}${note ? ' · ' + note : ''}${xt ? ` · $${xt.toLocaleString()} of it for the app` : ''}`); cancelMission(); save(); }
 function updateWork(m, dt) {
   const o = m.o; if (o.chase) { updateChase(m, dt); return; } const s = o.stops[m.i]; m.t += dt; if (Math.abs(car.accel) > 12 && kindOf() === 'car' || Math.abs(car.latAcc) > 12.5) m.rough += dt * 4; m.rough = Math.min(m.rough, 32);
   const cond = clamp(100 - (GAME.hits - m.hits0) * (o.strict ? 13 : 7) - (o.cond === 'ride' ? m.rough : 0), 0, 100), left = m.limit - m.t, dy = s.y != null ? car.y - s.y : 0, d = s.act === 'land' ? 0 : Math.hypot(s.x - car.x, s.z - car.z), near = s.act === 'land' ? !car.flying : s.act === 'low' ? d < s.r && car.y - Math.max(terrainH(car.x, car.z), 0) < s.h : Math.hypot(d, dy) < s.r;
@@ -7514,7 +7521,7 @@ function hatGroup(kind, c) {
   if (kind === 'beanie') { add(dome(1.08, H * 0.40, 1.05)); add(new THREE.CylinderGeometry(r * 1.13, r * 1.13, 0.075, 24).translate(0, H * 0.40, 0)); add(new THREE.SphereGeometry(0.055, 10, 8).translate(0, H * 0.4 + r * 1.15, 0), '#f2f2ee'); } if (kind === 'chef') { add(new THREE.CylinderGeometry(r * 0.98, r * 0.95, 0.15, 24).translate(0, H + 0.03, 0), '#f6f5f0'); for (let k = 0; k < 6; k++) add(new THREE.SphereGeometry(r * 0.58, 12, 8).translate(Math.cos(k / 6 * TAU) * r * 0.62, H + 0.17, Math.sin(k / 6 * TAU) * r * 0.62), '#f6f5f0'); add(new THREE.SphereGeometry(r * 0.75, 12, 8).translate(0, H + 0.2, 0), '#f6f5f0'); }
   if (kind === 'hard') { add(dome(1.14, H * 0.46, 0.95)); add(new THREE.CylinderGeometry(r * 1.36, r * 1.36, 0.025, 24).translate(0, H * 0.48, -0.02)); add(new THREE.BoxGeometry(0.06, 0.03, r * 2.0).translate(0, H * 0.46 + r * 1.04, 0)); } if (kind === 'bucket') { add(new THREE.CylinderGeometry(r * 0.86, r * 1.08, 0.17, 24).translate(0, H * 0.84, 0)); add(new THREE.CylinderGeometry(r * 1.08, r * 1.5, 0.07, 24, 1, true).translate(0, H * 0.40, 0)); g.children[1].material = g.children[1].material.clone(); g.children[1].material.side = THREE.DoubleSide; }
   if (kind === 'crown') { add(new THREE.CylinderGeometry(r * 0.92, r * 0.86, 0.10, 20, 1).translate(0, H + 0.03, 0), '#e8b62c'); for (let k = 0; k < 7; k++) add(new THREE.ConeGeometry(0.035, 0.11, 6).translate(Math.cos(k / 7 * TAU) * r * 0.82, H + 0.12, Math.sin(k / 7 * TAU) * r * 0.82), '#e8b62c'); } if (kind === 'hair' || kind === 'long') { add(dome(1.10, H * 0.36, 1.12)); add(new THREE.BoxGeometry(r * 1.75, 0.09, 0.07).translate(0, H * 0.62, -r * 0.86)); if (kind === 'long') add(new THREE.CylinderGeometry(r * 1.09, r * 1.16, 0.42, 20, 1, false, -1.75, 3.5).translate(0, -0.03, 0.012)); }
-  hatMore(kind, c, g, add);
+  hatMore(kind, c, g, add); if (kind === 'gold') goldCap(g, r, H);
   if (kind === 'bee') for (const q of [-1, 1]) { add(tube([q * 0.05, H, 0], [q * 0.11, H + 0.17, -0.04], 0.010, 6), '#1b1b1e'); add(new THREE.SphereGeometry(0.035, 10, 8).translate(q * 0.115, H + 0.19, -0.045), '#f0b81e'); }
   return g;
 }
@@ -8033,9 +8040,9 @@ document.addEventListener('securitypolicyviolation', e => { if (/ns2-coop/.test(
 function autoOnline() { if (GAME.auto === false || NET.blocked || NET.state !== 'off' || NET.want || window.COOS_NET === 'off') return; goOnline('world', '', true); }
 function goOnline(kind = 'world', code = '', quiet = false) { goOffline(true); NET.quiet = quiet; NET.want = { kind, code }; NET.tries = 0; dial(); }
 function dial() {
-  const w = NET.want; if (!w) return; NET.state = 'dial'; NET.note = NET.tries ? 'Waking the server. This can take a minute' : 'Connecting'; let ws; try { ws = new WebSocket(window.COOS_NET || NET.url); } catch (e) { NET.state = 'off'; NET.want = null; NET.note = 'This page is not allowed to connect. Online play works in the downloaded game file'; netUI(); return; }
+  const w = NET.want; if (!w) return; NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : NET.tries ? 'Waking the server. This can take a minute' : 'Connecting'; netAsk(); let ws; try { ws = netDial(); } catch (e) { NET.state = 'off'; NET.want = null; NET.note = 'This page is not allowed to connect. Online play works in the downloaded game file'; netUI(); return; }
   NET.ws = ws; const T = setTimeout(() => ws.close(), 25000); ws.onopen = () => { clearTimeout(T); NET.off = null; NET.sentName = netName(); netSend('J', { n: netName(), k: w.kind, c: w.code, v: NETV, d: myDress() }); }; ws.onmessage = m => { try { netHear(m.data); } catch (e) { console.error(e); } };
-  ws.onclose = () => { clearTimeout(T); if (NET.ws !== ws) return; NET.ws = null; const was = NET.state; dropPeers(); if (!NET.want) { NET.state = 'off'; netUI(); return; } if (was === 'on') NET.tries = 0; if (++NET.tries > 7) { NET.state = 'off'; NET.want = null; NET.hold = 40; NET.note = 'No answer from the server. Trying again in a moment'; netEnd(); netUI(); return; } NET.state = 'dial'; NET.note = 'Waking the server. This can take a minute'; if (NET.code) NET.want.code = NET.code; setTimeout(() => { if (NET.want && !NET.ws) dial(); }, Math.min(9000, 1200 * NET.tries)); netUI(); }; netUI();
+  ws.onclose = () => { clearTimeout(T); if (NET.ws !== ws) return; NET.ws = null; const was = NET.state; dropPeers(); if (!NET.want) { NET.state = 'off'; netUI(); return; } if (was === 'on') NET.tries = 0; if (++NET.tries > 3) netFell(); if (NET.tries > 7) { NET.state = 'off'; NET.want = null; NET.hold = 40; NET.note = 'No answer from the server. Trying again in a moment'; netEnd(); netUI(); return; } NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : 'Waking the server. This can take a minute'; if (NET.code) NET.want.code = NET.code; setTimeout(() => { if (NET.want && !NET.ws) dial(); }, Math.min(9000, 1200 * NET.tries)); netUI(); }; netUI();
 }
 function goOffline(quiet) { NET.want = null; const w = NET.ws; NET.ws = null; if (w) w.close(); const was = NET.state; NET.state = 'off'; NET.code = ''; dropPeers(); netEnd(); if (was === 'on' && !quiet) { NET.note = ''; toast('Offline', 'You left the room'); } netUI(); }
 function netEnd() { if (NET.race) endNetRace(); if (BR.net) brEnd(); }
@@ -8043,7 +8050,7 @@ function dropPeers() { for (const p of NET.peers.values()) p.gone(); NET.peers.c
 function netHear(s) {
   const k = s[0], v = JSON.parse(s.slice(1)); if (k === 'P') { NET.lat = lerp(NET.lat || 80, performance.now() - v, 0.3); return; }
   if (k === 'X') { NET.want = null; NET.state = 'off'; NET.hold = 6; NET.note = v.why === 'nocode' ? 'No room with that code' : 'That room is full'; const w = NET.ws; NET.ws = null; w.close(); netUI(); toast(NET.note, ''); return; }
-  if (k === 'W') { NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
+  if (k === 'W') { NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : netWay() === 'p2p' ? 'In the public world' : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
   if (k === 'M') { roster(v); netUI(); return; }
   if (k === 'B') { const now = performance.now(), o = v.t - now; if (NET.off == null || Math.abs(o - NET.off) > 1500) { netShift(o - (NET.off || 0), NET.off == null); NET.off = o; } else if (o > NET.off) NET.off = o; else NET.off += (o - NET.off) * 0.01; for (const [id, st] of v.s) { const p = NET.peers.get(id); if (p) p.take(v.t, st); } if (v.g && NET.hear.g) NET.hear.g(v.g, v.t); return; }
   if (k === 'E') { const f = NET.hear[v.e && v.e.t]; if (f) f(v.e, v.i, NET.peers.get(v.i)); return; } if (k === 'C') { say(v.n, v.x, v.i === NET.id); const p = NET.peers.get(v.i); if (p) p.speak(v.x); }
@@ -8098,8 +8105,9 @@ let netPanel = null;
 function netUI() { if (netPanel && netPanel.isConnected) fillOnline(netPanel); const n = $('netn'); if (n) { n.hidden = NET.state !== 'on'; n.textContent = NET.code ? `Room ${NET.code}: ${NET.peers.size + 1}` : NET.peers.size ? `${NET.peers.size + 1} online` : 'Online'; } menuStatus(); }
 function fillOnline(list) {
   netPanel = list; list.className = 'netp'; list.innerHTML = ''; const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, row = (...a) => { const r = el('div', 'row'); r.append(...a); list.append(r); return r; }, btn = (t, f, c = 'ghost') => { const b = el('button', c, t); b.onclick = f; return b; };
-  const st = el('div', 'nstat'), on = NET.state === 'on', stop = t => btn(t, () => { GAME.auto = false; save(); goOffline(); }); st.append(el('i', 'dot ' + (on ? 'on' : NET.state === 'dial' ? 'dial' : '')), el('b', '', on ? NET.code ? `Private room ${NET.code}` : NET.kind !== 'world' ? 'Battle royale lobby' : 'Public server' : NET.state === 'dial' ? NET.note || 'Connecting' : 'Offline'), el('span', 'dimt', on ? `${NET.peers.size + 1} here, ${Math.round(NET.lat)} ms` : ''));
+  const st = el('div', 'nstat'), on = NET.state === 'on', stop = t => btn(t, () => { GAME.auto = false; save(); goOffline(); }); st.append(el('i', 'dot ' + (on ? 'on' : NET.state === 'dial' ? 'dial' : '')), el('b', '', on ? NET.code ? `Private room ${NET.code}` : NET.kind !== 'world' ? 'Battle royale lobby' : netWay() === 'p2p' ? 'Public world' : 'Public server' : NET.state === 'dial' ? NET.note || 'Connecting' : 'Offline'), el('span', 'dimt', on ? `${NET.peers.size + 1} here, ${Math.round(NET.lat)} ms` : ''));
   if (on && NET.code) st.append(btn('Back to the public server', () => goOnline('world'))); else if (on || NET.state === 'dial') st.append(stop('Play offline')); else if (!NET.blocked) st.append(btn('Connect', () => { GAME.auto = true; save(); goOnline('world'); }, 'go')); list.append(st); if (NET.note && !on && NET.state !== 'dial') list.append(el('p', 'warn', NET.note));
+  if (netWay() === 'p2p' && !NET.blocked) list.append(el('p', 'note', 'There is no server in between: one player\u2019s game runs the room, and hands it over when they leave. That player\u2019s computer can see the internet address of the others'));
   if (on && NET.code) list.append(el('p', 'lede', `Friends open the game, choose Friends on the front page, and type ${NET.code}.`));
   if (on) { const P = el('div', 'plist'); for (const [n, me, p] of [[NET.name || netName(), 1], ...[...NET.peers.values()].map(p => [p.name, 0, p])]) { const r = el('div', 'pl'); r.append(el('b', '', n), el('span', 'dimt', me ? 'You' : !p.buf.length ? 'Front page' : p.on === 2 ? p.host === 'me' ? 'In your car' : p.host ? `Riding with ${p.host.name}` : 'In a car' : p.on === 1 ? 'On foot' : CARS[(p.d || {}).car]?.name || '')); if (p && NET.kind === 'world') { const w = btn('Watch', () => watchPeer(p)); w.disabled = !p.buf.length; r.append(w); if (GAME.state !== 'menu') { const q = btn('Give money', () => openGive(p)); q.disabled = !p.buf.length; r.append(q); } } if (p && NET.kind === 'world' && GAME.state !== 'menu') r.append(btn('Go to', () => { closePause(); if (GAME.mission) cancelMission(); berth(p.x, p.z); toast(`Near ${p.name}`, ''); })); P.append(r); } list.append(P); }
   if (!NET.blocked && (!on || NET.kind === 'world')) { list.append(el('h3', 'ghead', 'Just you and your friends')); const c = el('input', 'inp code'); c.maxLength = 4; c.placeholder = 'CODE'; c.setAttribute('aria-label', 'Room code'); row(btn('Make a private room', () => goOnline('world', 'NEW')), c, btn('Join with a code', () => { if (c.value.trim().length === 4) goOnline('world', c.value.trim()); })); }
@@ -8835,7 +8843,7 @@ const ICONS = {
   jobs: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16', races: 'M6 21V4M6 5h12l-2.5 4L18 13H6', battle: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 5a7 7 0 100 14 7 7 0 000-14z', online: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3.5 9.5h17M3.5 14.5h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
   gear: 'M12 3l7.500 2.800v5.700c0 4.600-3.200 7.700-7.500 9.500-4.300-1.800-7.500-4.900-7.500-9.500V5.800zM8.500 11.500l2.500 2.500 4.500-4.800',
   fish: 'M2.500 12c2.800-4.200 7.200-5.600 11-4.200 1.700.6 3 1.700 4 2.900L21.500 7v10l-4-3.700c-1 1.200-2.300 2.300-4 2.900-3.800 1.400-8.200 0-11-4.200zM7.500 11h.01M11.500 9.500c.8 1.600.8 3.400 0 5',
-  tour: 'M5.5 3.5h11a2 2 0 012 2v13a2 2 0 01-2 2h-11zM12 7.2a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6zM9 17.2h6',
+  app: 'M3 4.500h18v12.500H3zM8.500 21h7M12 17v4', tour: 'M5.5 3.5h11a2 2 0 012 2v13a2 2 0 01-2 2h-11zM12 7.2a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6zM9 17.2h6',
   homes: 'M3.500 11.500L12 4l8.500 7.500M6 9.800V19h12V9.800M10 19v-5h4v5',
   garage: 'M4 16v-3.2l1.8-4.6A2 2 0 017.7 7h8.6a2 2 0 011.9 1.2l1.8 4.6V16zM4 12.5h16M6 16v2.5M18 16v2.5M7.5 14.3h.01M16.5 14.3h.01', avatar: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4.5 20.5c.6-4 3.700-6 7.500-6s6.900 2 7.500 6', travel: 'M12 21s-6.500-6-6.500-11a6.500 6.500 0 0113 0c0 5-6.500 11-6.500 11zM12 8a2.200 2.200 0 100 4.400A2.200 2.200 0 0012 8z',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800a2.200 2.200 0 100 4.400 2.200 2.200 0 000-4.400zM9 14.800a2.200 2.200 0 100 4.400 2.200 2.200 0 000-4.400z', keys: 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
@@ -8872,6 +8880,7 @@ function cycler(label, items, cur, onPick) {
 const FXS = [['rich', 'Realistic'], ['fast', 'Fast']], TODS = [['auto', 'Day and night'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['night', 'Night']], WXS = [['auto', 'Changes by itself'], ['clear', 'Clear'], ['overcast', 'Overcast'], ['fog', 'Coast fog'], ['rain', 'Rain']];
 function buildMenu() {
   if (/^https?:$/.test(location.protocol) && /^\/coos-drive\/?$/.test(location.pathname) && !/(^|[#&])bv=1(&|$)/.test(location.hash)) $('toBeeside').hidden = false;      // on BeeSide's site: the way back
+  appMenu();
   GAME.loan = null; const mine = [...GAME.owned], box = $('mcar'); box.innerHTML = ''; const pick = d => { const i = (mine.indexOf(GAME.car) + d + mine.length) % mine.length; GAME.car = mine[i]; GAME.paint = paintOf(GAME.car); menuCar(); save(); buildMenu(); }, ar = (k, d, t) => { const b = uiEl('button', 'arw', uiIcon(k)); b.setAttribute('aria-label', t); b.disabled = mine.length < 2; b.onclick = () => pick(d); return b; };
   box.append(ar('prev', -1, 'Previous vehicle'), uiEl('div', '', uiEl('b', '', noCar() ? 'On foot' : CARS[GAME.car].name), uiEl('small', '', noCar() ? 'Save up for your first car' : CARS[GAME.car].blurb)), ar('next', 1, 'Next vehicle'));
   const pp = $('paints'); pp.innerHTML = ''; for (const c of noCar() ? [] : PAINTS) { const b = uiEl('button'); b.style.background = c; b.setAttribute('aria-label', 'Paint ' + c); b.setAttribute('aria-pressed', c === paintOf(GAME.car)); b.onclick = () => { GAME.paint = c; (GAME.mods[GAME.car] = GAME.mods[GAME.car] || {}).paint = c; for (const x of pp.children) x.setAttribute('aria-pressed', x === b); setPlayerCar(GAME.car); if (car.spec.kind) craftModel(0); else placeAt(); save(); }; pp.append(b); }
@@ -8891,11 +8900,11 @@ const touchUI = on => { const t = on && matchMedia('(pointer: coarse)').matches;
 function toMenu() { closePause(); mechOff(); crOff(); cancelMission(); if (GAME.hot) hotDrop(); if (SHIFT.on) endShift(true); if (FOOT.on) footOff(); watchStop(); GAME.state = 'menu'; $('hud').hidden = true; $('menu').hidden = false; touchUI(false); menuCar(); buildMenu(); }
 
 // ------------------------------------------------------------ the menu over the game
-const PTABS = [['jobs', 'Jobs'], ['races', 'Races'], ['battle', 'Battle royale'], ['online', 'Online'], ['garage', 'Garage'], ['tour', 'Grand Tour'], ['homes', 'Homes'], ['gear', 'Police gear'], ['avatar', 'Character'], ['fish', 'Fishing'], ['travel', 'Travel'], ['settings', 'Settings'], ['keys', 'Controls']];
+const PTABS = [['jobs', 'Jobs'], ['races', 'Races'], ['battle', 'Battle royale'], ['online', 'Online'], ['garage', 'Garage'], ['tour', 'Grand Tour'], ['homes', 'Homes'], ['gear', 'Police gear'], ['avatar', 'Character'], ['fish', 'Fishing'], ['travel', 'Travel'], ['app', window.COOS_APP ? 'Move your game' : 'Windows app'], ['settings', 'Settings'], ['keys', 'Controls']];
 const atMenu = () => GAME.state === 'menu';
 function openPause(tab = 'jobs') {
   if (GAME.state !== 'drive' && !atMenu()) return; if (document.pointerLockElement) document.exitPointerLock(); toastT = 0; $('toast').style.opacity = 0; const front = atMenu(); if (!front) GAME.state = 'pause'; $('pause').hidden = false; $('pwho').textContent = netName(); $('pcash').textContent = `$${Math.round(GAME.money).toLocaleString()}`; $('resume').textContent = front ? 'Drive' : 'Keep driving'; $('tomenu').textContent = front ? 'Back' : 'Main menu'; $('tomenu').onclick = front ? closePause : toMenu; $('resume').onclick = front ? startDriving : closePause;
-  const tabs = $('ptabs'); tabs.innerHTML = ''; for (const [id, label] of PTABS) { if (front && !/online|garage|gear|avatar|settings|keys/.test(id)) continue; const b = uiEl('button', '', uiIcon(id), uiEl('span', '', label)); b.dataset.t = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === tab); b.onclick = () => { for (const x of tabs.children) x.setAttribute('aria-selected', x === b); fillTab(id); }; tabs.append(b); if (id === tab && innerWidth <= 820 || id === tab && innerHeight <= 500) setTimeout(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); } fillTab(tab);
+  const tabs = $('ptabs'); tabs.innerHTML = ''; for (const [id, label] of PTABS) { if (front && !/online|garage|gear|avatar|settings|keys|app/.test(id)) continue; const b = uiEl('button', '', uiIcon(id), uiEl('span', '', label)); b.dataset.t = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === tab); b.onclick = () => { for (const x of tabs.children) x.setAttribute('aria-selected', x === b); fillTab(id); }; tabs.append(b); if (id === tab && innerWidth <= 820 || id === tab && innerHeight <= 500) setTimeout(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); } fillTab(tab);
 }
 function closePause() { const was = !$('pause').hidden; $('pause').hidden = true; if (GAME.state === 'pause') GAME.state = 'drive'; if (atMenu()) { if (was) buildMenu(); return; } canvas.focus(); }
 function card(title, sub, onclick) { const b = uiEl('button', 'card', uiEl('b', '', title), uiEl('small', '', sub)); b.onclick = onclick; return b; }
@@ -8926,7 +8935,7 @@ function fillTab(id) {
     hd('Food runs'); for (const o of foods) list.append(jobRow('food', o.p.n, `To ${o.dst.street}, ${o.dst.area}`, fmtDist(o.dst.d), $$(o.pay), noCar() ? 'needs a car' : aboutMin(o.est), () => startDelivery(o)));
   } else if (id === 'battle') {
     list.append(card('Everyone', 'Twenty drop into Coos Bay. Guns, building, cars, pizza. Last one standing wins $3,000', () => openBattle('royale')), card('1v1', 'You against one other, in one small part of town. Win $600', () => openBattle('duel')));
-  } else if (id === 'online') fillOnline(list); else if (id === 'gear') fillGear(list); else if (id === 'avatar') fillAvatar(list); else if (id === 'fish') fishTab(list); else if (id === 'homes') homesTab(list); else if (id === 'tour') tourTab(list);
+  } else if (id === 'online') fillOnline(list); else if (id === 'gear') fillGear(list); else if (id === 'avatar') fillAvatar(list); else if (id === 'fish') fishTab(list); else if (id === 'homes') homesTab(list); else if (id === 'tour') tourTab(list); else if (id === 'app') appTab(list);
   else if (id === 'garage') { if (atMenu()) fillGarage(list, null, () => { menuCar(); fillTab('garage'); }); else fillGarage(list); }
   else if (id === 'races') { list.className = 'jobs'; if (SPW.on && spClose()) spwRows(list, hd, $$); hd('Street races'); for (const r of RACES) { raceRoute(r); const best = GAME.best[r.id]; list.append(jobRow('race', r.name, `${r.blurb}. Gold pays ${$$(racePay(r))}`, fmtDist(r.len), best ? fmtTime(best) : fmtTime(r.medals[0]), best ? 'your best' : 'for gold', () => startRace(r))); } if (SPW.on && !spClose()) spwRows(list, hd, $$); }
   else if (id === 'travel') { if (FOOT.on && !noCar() && !driven() && !crBusy()) list.append(card('Call your mechanic', `Brings your car to you. $${MECHFEE}`, () => { closePause(); bringCar(); })); for (const H of homesOwned()) if (!crBusyNow()) list.append(card('Go home', H.n, () => { if (SHIFT.on || driven()) { closePause(); toast('Finish what you are doing first', ''); return; } goHome(H); })); list.append(card('Call a taxi', FOOT.on ? 'It comes to you and takes you anywhere. $5 and $3 a mile' : 'For when you are on foot. $5 and $3 a mile', callTaxi)); for (const s of SPAWNS) list.append(card(s[1], s[4] || 'Jump there now', () => { cancelMission(); const n = spawnPoint(s[0]); berth(W.nx[n], W.nz[n]); closePause(); toast(s[1], 'Oregon'); })); list.append(card('Back on the road', 'Nearest street, facing the way it runs', () => { berth(); closePause(); })); }
@@ -9237,11 +9246,11 @@ function carlessTick() {
   const x = car.x + Math.cos(car.yaw) * 5.5, z = car.z - Math.sin(car.yaw) * 5.5, p = dryNear(x, z, 9) || [car.x, car.z]; footStart(p[0], p[1], undefined, car.yaw);
 }
 function newGame() {
-  try { const old = localStorage.getItem(SAVE_KEY); if (old) localStorage.setItem(SAVE_KEY + '.old', old); } catch (e) { /* storage blocked */ }
+  try { oldPut(); } catch (e) { /* storage blocked */ }
   cancelMission(); getOut(); Object.assign(GAME, { money: 60, owned: new Set(), mods: {}, wear: new Set(), bag: {}, cooler: [], flog: {}, look: bareLook(), jobs: 0, best: {}, buoys: new Set(), car: 'hatch', paint: PAINTS[0], tut: 0, hits: 0, guns: {}, ammo: ammoSafe(), vest: 0, hot: null, trn: null, homes: {}, deco: new Set(), spawn: 'downtown' }); crOff(); homesFresh(); save(); if (atMenu()) { closePause(); menuCar(); buildMenu(); } else toMenu();
 }
-function oldGame() { try { const old = localStorage.getItem(SAVE_KEY + '.old'); if (!old) return; localStorage.setItem(SAVE_KEY, old); localStorage.removeItem(SAVE_KEY + '.old'); } catch (e) { return; } cancelMission(); loadSave(); homesFresh(); if (atMenu()) { closePause(); menuCar(); buildMenu(); } else toMenu(); }
-const hasOldGame = () => { try { return !!localStorage.getItem(SAVE_KEY + '.old'); } catch (e) { return false; } };
+function oldGame() { try { if (!oldTake()) return; } catch (e) { return; } cancelMission(); loadSave(); homesFresh(); if (atMenu()) { closePause(); menuCar(); buildMenu(); } else toMenu(); }
+const hasOldGame = () => { return oldThere(); };
 
 // ------------------------------------------------------------ the first half hour, one thing at a time
 const TUT = { t: 0, d: 0, x: null, z: 0, i: -1, key: '' };
@@ -10052,7 +10061,7 @@ const HAIRS = [
 const HAIRC = ['#1b1b1e', '#3a2414', '#7a3b1d', '#a8571f', '#c98f3a', '#e8d9a8', '#9a9a9a', '#f0ece2', '#b3242a', '#e06a9c', '#7a3f9c', '#1f6fb0', '#2fa3b5', '#2fa34a'];
 for (const T of [...WEARS, ...HAIRS]) for (const w of T.L) if (T.k === 'hat') HATS[w[0]] = w[1];
 const WEARK = { top: {}, legs: {}, shoes: {}, fw: {}, bk: {} }; for (const T of [...WEARS, ...HAIRS]) if (T.k !== 'hat') for (const w of T.L) WEARK[T.k][w[0]] = w; Object.assign(WEARK.top, { police: ['police', 'Police uniform', null], prison: ['prison', 'Jail uniform', null] });
-const hasWear = (k, id) => id === 'none' || !id || (k === 'hat' && FREE_HATS.has(id)) || (GAME.wear && GAME.wear.has(k + ':' + id));
+const hasWear = (k, id) => id === 'none' || !id || (k === 'hat' && (FREE_HATS.has(id) || id === 'gold' && !!GAME.app)) || (GAME.wear && GAME.wear.has(k + ':' + id));
 
 // ------------------------------------------------------------ small pictures of the character, for the shop and the menu
 const SNAP = {};
@@ -16380,6 +16389,286 @@ function tourTab(list) {
 }
 BLIP.tour = ['#5b3a1e', 'Grand Tour stop', 1, g => { g.lineWidth = 1.5; g.beginPath(); g.arc(0, -0.4, 6.6, 0, TAU); g.stroke(); g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 1.8 : 4.3; g.lineTo(Math.cos(a) * r, -0.4 + Math.sin(a) * r); } g.closePath(); g.fill(); }];
 function tourBlips(add) { for (const s of tourLeft()) add('tour', s.x, s.z, `${s.n}, Grand Tour stop`); }
+
+// ============================================================ online without a server: one player's game is the room, the others talk straight to it
+// The rest of the game does not know the difference: P2Socket looks like the WebSocket to coos_relay.py and speaks the same frames.
+// How they find each other: a tiny note on a public message board (MQTT over a web socket). Only random numbers and sealed envelopes go there;
+// names, chat and driving go from game to game. When the player who holds the room leaves, the next in line takes it over with everything in it
+const P2 = { boards: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ice: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], me: '', keys: null, pub: '', mq: null, room: null, bad: new Map(), way: '', at: 0 };
+const P2MAX = { world: 16, br: 16, duel: 2 }, P2WORD = /^[\w#:.\-]{0,24}$/, P2CODE = 'BCDFGHJKLMNPQRSTVWXZ';
+
+// ------------------------------------------------------------ small tools: sha-256 (at once, no waiting), text and bytes
+const SHAK = (() => { const K = [], H = []; let n = 2; const fr = x => (x - Math.floor(x)) * 4294967296 | 0; while (K.length < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) { if (H.length < 8) H.push(fr(Math.sqrt(n))); K.push(fr(Math.cbrt(n))); } n++; } return { K, H }; })();
+const TXE = new TextEncoder(), TXD = new TextDecoder(), bytesOf = s => typeof s === 'string' ? TXE.encode(s) : s;
+function sha256(m) {
+  m = bytesOf(m); const L = m.length, N_ = ((L + 8 >> 6) + 1) * 64, b = new Uint8Array(N_), v = new DataView(b.buffer), h = SHAK.H.slice(), w = new Int32Array(64), K = SHAK.K; b.set(m); b[L] = 128; v.setUint32(N_ - 4, L * 8 >>> 0); v.setUint32(N_ - 8, Math.floor(L / 536870912)); const R = (x, k) => x >>> k | x << 32 - k;
+  for (let o = 0; o < N_; o += 64) { for (let i = 0; i < 16; i++) w[i] = v.getInt32(o + i * 4); for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = w[i - 16] + (R(x, 7) ^ R(x, 18) ^ x >>> 3) + w[i - 7] + (R(y, 17) ^ R(y, 19) ^ y >>> 10) | 0; }
+    let [A, B, C, D, E, F, G_, H] = h; for (let i = 0; i < 64; i++) { const t = H + (R(E, 6) ^ R(E, 11) ^ R(E, 25)) + (E & F ^ ~E & G_) + K[i] + w[i] | 0, u = (R(A, 2) ^ R(A, 13) ^ R(A, 22)) + (A & B ^ A & C ^ B & C) | 0; H = G_; G_ = F; F = E; E = D + t | 0; D = C; C = B; B = A; A = t + u | 0; } [A, B, C, D, E, F, G_, H].forEach((q, i) => { h[i] = h[i] + q | 0; }); }
+  const o = new Uint8Array(32), q = new DataView(o.buffer); h.forEach((x, i) => q.setInt32(i * 4, x)); return o;
+}
+const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), b64 = b => { let s = ''; b = new Uint8Array(b); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function hmac(key, m) { let k = bytesOf(key); if (k.length > 64) k = sha256(k); const a = new Uint8Array(64).fill(0x36), b = new Uint8Array(64).fill(0x5c); k.forEach((x, i) => { a[i] ^= x; b[i] ^= x; }); m = bytesOf(m); const p = new Uint8Array(64 + m.length); p.set(a); p.set(m, 64); const q = new Uint8Array(96); q.set(b); q.set(sha256(p), 64); return sha256(q); }
+const rndHex = n => hexOf(crypto.getRandomValues(new Uint8Array(n))), topicOf = s => hexOf(sha256('cd' + s)).slice(0, 26);
+
+// ------------------------------------------------------------ the message board: just enough MQTT 3.1.1 to listen and to pin a note
+class Mq {
+  constructor(urls) { this.on = new Map(); this.up = 0; this.seen = new Set(); this.L = urls.map(u => ({ u, q: new Uint8Array(0) })); this.wait = new Promise(r => { this.ok = r; }); for (const c of this.L) this.dial(c); this.ping = setInterval(() => { for (const c of this.L) if (c.live) c.ws.send(new Uint8Array([192, 0])); }, 40000); }
+  dial(c) {
+    if (this.shut) return; let ws; try { ws = new WebSocket(c.u, 'mqtt'); } catch (e) { return; } c.ws = ws; ws.binaryType = 'arraybuffer'; c.live = false; c.q = new Uint8Array(0); const T = setTimeout(() => ws.close(), 9000);
+    ws.onopen = () => { const id = bytesOf('c' + rndHex(9)); ws.send(new Uint8Array([16, 12 + id.length, 0, 4, 77, 81, 84, 84, 4, 2, 0, 90, 0, id.length, ...id])); };
+    ws.onmessage = m => { const a = new Uint8Array(m.data), q = new Uint8Array(c.q.length + a.length); q.set(c.q); q.set(a, c.q.length); let o = 0; while (o + 2 <= q.length) { let n = 0, k = 0, p = o + 1, x; do { x = q[p++]; n |= (x & 127) << 7 * k++; } while (x & 128 && p < q.length && k < 4); if (x & 128 || p + n > q.length) break; const t = q[o] >> 4; if (t === 2) { clearTimeout(T); if (q[p + 1] === 0) { c.live = true; c.tries = 0; this.up++; for (const s of this.on.keys()) this.subs(c, s); this.ok(true); } } else if (t === 3) this.got(q.subarray(p, p + n), q[o]); o = p + n; } c.q = q.slice(o); };
+    ws.onclose = () => { clearTimeout(T); if (c.live) this.up--; c.live = false; if (!this.shut) { c.tries = (c.tries || 0) + 1; if (c.tries < 9) setTimeout(() => this.dial(c), Math.min(60000, 1500 * 2 ** c.tries)); } }; ws.onerror = () => {};
+  }
+  len(n) { const o = []; do { let b = n & 127; n >>= 7; if (n) b |= 128; o.push(b); } while (n); return o; }
+  subs(c, t, off) { const b = bytesOf(t), n = 4 + b.length + (off ? 0 : 1); c.ws.send(new Uint8Array([off ? 162 : 130, ...this.len(n), 0, 1 + (Math.random() * 60000 | 0) & 255 || 1, b.length >> 8, b.length & 255, ...b, ...(off ? [] : [0])])); }
+  sub(t, f) { this.on.set(t, f); for (const c of this.L) if (c.live) this.subs(c, t); }
+  unsub(t) { if (this.on.delete(t)) for (const c of this.L) if (c.live) this.subs(c, t, 1); }
+  pub(t, o) { o.i = rndHex(5); this.seen.add(o.i); const b = bytesOf(t), m = bytesOf(JSON.stringify(o)), h = this.len(2 + b.length + m.length), p = new Uint8Array(1 + h.length + 2 + b.length + m.length); p[0] = 48; p.set(h, 1); let k = 1 + h.length; p[k++] = b.length >> 8; p[k++] = b.length & 255; p.set(b, k); p.set(m, k + b.length); for (const c of this.L) if (c.live) try { c.ws.send(p); } catch (e) {} }
+  got(b, h) { const n = b[0] << 8 | b[1], t = TXD.decode(b.subarray(2, 2 + n)), f = this.on.get(t); if (!f || b.length > 90000) return; let o; try { o = JSON.parse(TXD.decode(b.subarray(2 + n + (h & 6 ? 2 : 0)))); } catch (e) { return; } if (!o || typeof o !== 'object' || typeof o.i !== 'string' || this.seen.has(o.i)) return; this.seen.add(o.i); if (this.seen.size > 600) this.seen = new Set([...this.seen].slice(-300)); f(o); }
+  close() { this.shut = true; clearInterval(this.ping); for (const c of this.L) if (c.ws) c.ws.close(); }
+}
+async function p2Up() {
+  if (!window.RTCPeerConnection || !crypto.subtle) throw new Error('no way to connect'); if (!P2.keys) { P2.me = rndHex(8); P2.keys = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']); P2.pub = b64(await crypto.subtle.exportKey('raw', P2.keys.publicKey)); }
+  if (!P2.mq) { P2.mq = new Mq(window.COOS_MQ || P2.boards); P2.mq.sub(topicOf('p' + P2.me), p2Mail); } if (!await Promise.race([P2.mq.wait, new Promise(r => setTimeout(() => r(P2.mq.up > 0), 9000))])) { P2.mq.close(); P2.mq = null; throw new Error('no message board answers'); } await new Promise(r => setTimeout(r, P2.at ? 0 : 350)); P2.at = 1;
+}
+// an envelope only one player can open
+async function p2Key(pk) { return crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', unb64(pk), { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, P2.keys.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function p2Post(to, pk, o) { const iv = crypto.getRandomValues(new Uint8Array(12)), d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await p2Key(pk), bytesOf(JSON.stringify(o))); P2.mq && P2.mq.pub(topicOf('p' + to), { f: P2.me, k: P2.pub, v: b64(iv), d: b64(d) }); }
+const p2Wait = new Map();
+async function p2Mail(m) {
+  if (!/^[0-9a-f]{16}$/.test(m.f) || typeof m.k !== 'string' || m.k.length > 120 || typeof m.d !== 'string') return; let o; try { o = JSON.parse(TXD.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(m.v) }, await p2Key(m.k), unb64(m.d)))); } catch (e) { return; }
+  if (o.t === 'o' && P2.room) P2.room.offer(m.f, m.k, o); else if (o.t === 'mv' && p2Wait.has(o.n)) p2Wait.get(o.n)(o); else if (p2Wait.has(m.f + o.n)) p2Wait.get(m.f + o.n)(o);
+}
+const p2Gather = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const T = setTimeout(r, 1800); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(T); r(); } }); });
+
+// ------------------------------------------------------------ only plain data goes on from here, whoever sent it (the same rule as on the server)
+function p2Safe(v, d = 0) {
+  if (v == null || typeof v === 'boolean') return v ?? null; if (typeof v === 'number') return isFinite(v) && Math.abs(v) < 1e13 ? Math.round(v * 1000) / 1000 : 0; if (typeof v === 'string') return P2WORD.test(v) ? v : '';
+  if (d < 5 && Array.isArray(v)) return v.slice(0, 400).map(x => p2Safe(x, d + 1)); if (d < 5 && typeof v === 'object') { const o = {}; for (const k of Object.keys(v).slice(0, 60)) if (P2WORD.test(k) && k !== '__proto__') o[k] = p2Safe(v[k], d + 1); return o; } return null;
+}
+const p2Name = s => { s = String(s == null ? '' : s).replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); return s && cleanWords(s) === s ? s : ''; };
+const p2Text = s => cleanWords(String(s == null ? '' : s).replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 140));
+const p2Roster = v => ({ h: v.h | 0, m: (Array.isArray(v.m) ? v.m : []).slice(0, 16).map(q => [q[0] | 0, p2Name(q[1]) || 'Player', p2Safe(q[2]) || {}]) });
+function p2Wash(s) {      // a frame from another player's game, checked before ours reads it
+  const k = s[0]; if (k === 'P') return /^P[\d.]{1,20}$/.test(s) ? s : null; let v; try { v = JSON.parse(s.slice(1)); } catch (e) { return null; } if (!v || typeof v !== 'object') return null;
+  if (k === 'B') return k + JSON.stringify({ t: +v.t || 0, s: (Array.isArray(v.s) ? v.s : []).slice(0, 16).map(q => [q[0] | 0, p2Safe(q[1])]), ...(v.g != null ? { g: p2Safe(v.g) } : {}) });
+  if (k === 'E') return k + JSON.stringify({ i: v.i | 0, e: p2Safe(v.e) }); if (k === 'M') return k + JSON.stringify(p2Roster(v)); if (k === 'C') { const x = p2Text(v.x); return x ? k + JSON.stringify({ i: v.i | 0, n: p2Name(v.n) || 'Player', x }) : null; }
+  if (k === 'W') return k + JSON.stringify({ ...p2Roster(v), id: v.id | 0, k: P2MAX[v.k] ? v.k : 'world', c: /^[A-Z]{0,8}$/.test(v.c) ? v.c : '', k0: p2Safe(v.k0), t: +v.t || 0 }); if (k === 'X') return 'X' + JSON.stringify({ why: v.why === 'nocode' ? 'nocode' : 'full' }); return null;
+}
+
+// ------------------------------------------------------------ the room, on the machine of whoever holds it
+class P2Room {
+  constructor(o) {
+    Object.assign(this, { id: rndHex(6), kind: 'world', code: '', ver: 0, locked: false, k: null, g: null, peers: [], host: null, next: 1, born: Date.now() }, o); this.off = this.off ?? Date.now() % 1e9 - performance.now(); this.topic = p2Lobby(this.kind, this.ver, this.code); P2.mq.sub(this.topic, m => this.note(m)); this.count = 0;
+    const src = 'let n=0;setInterval(()=>postMessage(++n),100)'; try { this.clock = new Worker(URL.createObjectURL(new Blob([src]))); this.clock.onmessage = () => this.tick(); } catch (e) { this.iv = setInterval(() => this.tick(), 100); } this.advert();      // (a worker keeps time even when the window is in the background)
+  }
+  now() { return (Math.round(performance.now() + this.off) % 1e9 + 1e9) % 1e9; }
+  advert() { if (!this.dead) P2.mq.pub(this.topic, { a: 1, r: this.id, h: P2.me, k: P2.pub, n: this.peers.length, m: P2MAX[this.kind], l: this.locked ? 1 : 0, kd: this.kind }); }
+  note(m) {
+    if (this.dead || m.h === P2.me) return; if (m.q) { if (!m.r || m.r === this.id) setTimeout(() => this.advert(), 40 + Math.random() * 160); return; }
+    if (!m.a || this.code || m.l || this.locked || typeof m.r !== 'string' || !(m.n >= 1) || m.n + this.peers.length > P2MAX[this.kind] || P2.bad.get(m.h) > Date.now() || this.busy()) return; const twin = m.r === this.id;      // two public rooms: the smaller one moves over
+    if (m.n > this.peers.length || m.n === this.peers.length && (twin ? m.h < P2.me : m.r < this.id)) { if (!twin && this.peers.length > 4 || performance.now() < (this.calm || 0)) return; this.calm = performance.now() + 30000; for (const p of this.peers) if (p.conn) p.conn.send('~' + JSON.stringify({ go: 1 })); }
+  }
+  busy() { return !!(NET.race || NET.chase) || this.kind !== 'world' && this.k != null && this.k.stage && this.k.stage !== 'wait'; }
+  async offer(f, k, o) {
+    if (this.dead || this.dials > 12) return; const no = why => p2Post(f, k, { t: 'x', n: o.n, why }); if (this.peers.filter(p => p.p2 !== f).length >= P2MAX[this.kind] || this.locked && !this.peers.some(p => p.p2 === f)) return no('full'); this.dials = (this.dials || 0) + 1; setTimeout(() => this.dials--, 15000);
+    const pc = new RTCPeerConnection({ iceServers: window.COOS_ICE || P2.ice }), c = new P2Link(pc); c.p2 = f; c.pk = k; pc.ondatachannel = e => c.take(e.channel); c.onframe = s => this.hear(c, s); c.ongone = () => this.drop(c.peer, c); setTimeout(() => { if (!c.peer) c.close(); }, 15000);
+    try { await pc.setRemoteDescription({ type: 'offer', sdp: String(o.s).slice(0, 12000) }); await pc.setLocalDescription(await pc.createAnswer()); await p2Gather(pc); await p2Post(f, k, { t: 'a', n: o.n, s: pc.localDescription.sdp }); } catch (e) { c.close(); }
+  }
+  roster() { return { h: this.host ? this.host.id : 0, m: this.peers.map(p => [p.id, p.name, p.dress]) }; }
+  pick() { if (this.peers.includes(this.host) && !this.host.away && this.host.conn) return; const up = this.peers.filter(p => p.conn); this.host = up.find(p => !p.away) || up[0] || null; }
+  tell() { const t = 'M' + JSON.stringify(this.roster()); for (const p of this.peers) if (p.conn) p.conn.send(t); this.line(); }
+  line() { const t = '~' + JSON.stringify({ r: { id: this.id, kind: this.kind, code: this.code, ver: this.ver, locked: this.locked, k: this.k, next: this.next }, o: this.peers.map(p => [p.p2, p.id]) }); for (const p of this.peers) if (p.conn && p.p2 !== P2.me) p.conn.send(t); }      // who is next if this player leaves
+  join(c, j) {
+    const was = c.p2 && this.peers.find(p => p.p2 === c.p2); if (was) { if (was.conn && was.conn !== c) was.conn.close(); was.conn = c; c.peer = was; was.last = performance.now(); was.dress = p2Safe(j.d) || {}; this.pick(); c.send('W' + JSON.stringify({ ...this.roster(), id: was.id, k: this.kind, c: this.code, k0: this.k, t: this.now() })); this.tell(); return; }
+    if (this.peers.length >= P2MAX[this.kind]) { c.send('X{"why":"full"}'); return; } const base = p2Name(j.n) || 'Player', names = new Set(this.peers.map(p => p.name)); let name = base, n = 2; while (names.has(name)) name = `${base.slice(0, 13)} ${n++}`;
+    const p = c.peer = { id: this.next++, p2: c.p2, name, dress: p2Safe(j.d) || {}, state: null, conn: c, away: false, last: performance.now(), tok: 80, at: performance.now(), said: [] }; this.peers.push(p); this.pick(); c.send('W' + JSON.stringify({ ...this.roster(), id: p.id, k: this.kind, c: this.code, k0: this.k, t: this.now() })); this.tell(); this.advert();
+  }
+  drop(p, c) { if (!p || c && p.conn !== c) return; const i = this.peers.indexOf(p); if (i < 0) return; this.peers.splice(i, 1); if (p.conn) p.conn.close(); p.conn = null; this.pick(); this.tell(); this.advert(); }
+  tick() {
+    if (this.dead) return; const t = performance.now(); if (++this.count % 100 === 0) this.advert(); for (const p of this.peers.slice()) if (p.p2 !== P2.me && t - p.last > (p.conn ? 25000 : 9000)) this.drop(p); if (this.peers.length < 2) return;
+    const b = { t: this.now(), s: this.peers.filter(p => p.state).map(p => [p.id, p.state]) }; if (this.g != null) { b.g = this.g; this.g = null; } const s = 'B' + JSON.stringify(b); for (const p of this.peers) if (p.conn) p.conn.send(s, true);
+  }
+  hear(c, s) {
+    const p = c.peer; if (typeof s !== 'string' || !s || s.length > 8192) return; const k = s[0], body = s.slice(1); if (p) { const t = performance.now(); p.last = t; p.tok = Math.min(80, p.tok + (t - p.at) * 0.045); p.at = t; if (p.tok < 1) return; p.tok--; } if (k === 'P') { c.send('P' + body.slice(0, 24)); return; }
+    if (k === 'C') { if (p) this.say(p, body); return; } let v; try { v = body ? JSON.parse(body) : null; } catch (e) { return; } if (k === 'J') { if (!p && v && typeof v === 'object') this.join(c, v); return; } if (!p) return;
+    if (k === 'S' && Array.isArray(v) && v.length <= 32) p.state = p2Safe(v).filter(x => typeof x !== 'object'); else if (k === 'E' && v && body.length <= 2048) { const t = 'E' + JSON.stringify({ i: p.id, e: p2Safe(v) }); for (const q of this.peers) if (q !== p && q.conn) q.conn.send(t); }
+    else if (k === 'T' && v && body.length <= 2048) { const q = this.peers.find(q => q.id === v.to); if (q && q.conn) q.conn.send('E' + JSON.stringify({ i: p.id, e: p2Safe(v.e) })); } else if (k === 'D' && v && body.length <= 1500) { p.dress = p2Safe(v); this.tell(); }
+    else if (k === 'A') { p.away = !!v; const h = this.host; this.pick(); if (h !== this.host) this.tell(); } else if (this.host === p) { if (k === 'G') this.g = p2Safe(v); else if (k === 'K') { this.k = p2Safe(v); this.line(); } else if (k === 'L') { this.locked = !!v; this.line(); this.advert(); } }
+  }
+  say(p, x) { x = p2Text(x); const t = performance.now(); if (!x || x === p.lastSaid || p.said.length === 6 && t - p.said[0] < 12000) return; p.said.push(t); if (p.said.length > 6) p.said.shift(); p.lastSaid = x; const s = 'C' + JSON.stringify({ i: p.id, n: p.name, x }); for (const q of this.peers) if (q.conn) q.conn.send(s); }
+  close() { if (this.dead) return; this.dead = true; if (this.clock) this.clock.terminate(); clearInterval(this.iv); P2.mq && P2.mq.unsub(this.topic); for (const p of this.peers) if (p.conn && p.p2 !== P2.me) { p.conn.send('~{"bye":1}'); const c = p.conn; setTimeout(() => c.close(), 250); } if (P2.room === this) P2.room = null; }
+}
+const p2Lobby = (kind, ver, code) => topicOf(code ? 'c' + code : 'r' + kind + (kind === 'world' ? 0 : ver));
+// one line between two games: a sure one for what must arrive, a quick one for where everybody is
+class P2Link {
+  constructor(pc) { this.pc = pc; pc.addEventListener('connectionstatechange', () => { if (/failed|closed/.test(pc.connectionState)) this.gone(); else if (pc.connectionState === 'disconnected') setTimeout(() => { if (pc.connectionState === 'disconnected') this.gone(); }, 4000); }); }
+  take(c) { if (c.label === 'u') this.u = c; else { this.r = c; c.onclose = () => this.gone(); c.onopen = () => this.onopen && this.onopen(); } c.onmessage = m => { if (typeof m.data === 'string' && m.data.length < 200000 && this.onframe) this.onframe(m.data); }; }
+  send(s, quick) { const c = quick && this.u && this.u.readyState === 'open' ? this.u : this.r; if (!c || c.readyState !== 'open' || quick && c.bufferedAmount > 60000) return; try { c.send(s); } catch (e) {} }
+  gone() { if (this.over) return; this.over = true; try { this.pc.close(); } catch (e) {} if (this.ongone) this.ongone(); }
+  close() { if (this.over) return; this.over = true; try { this.pc.close(); } catch (e) {} }
+}
+
+// ------------------------------------------------------------ what the game sees: a socket like any other
+class P2Socket {
+  constructor() { this.readyState = 0; this.id = 0; p2Up().then(() => { if (this.readyState > 1) return; this.readyState = 1; this.onopen && this.onopen(); }, e => { console.warn('p2p:', e.message); this.end(); }); }
+  end() { if (this.readyState === 3) return; this.readyState = 3; clearInterval(this.iv); if (this.link) { this.link.ongone = null; this.link.close(); this.link = null; } if (this.room) { this.room.close(); this.room = null; } setTimeout(() => this.onclose && this.onclose({}), 0); }
+  close() { this.end(); }
+  out(s) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: s }); }
+  send(s) { if (this.readyState !== 1) return; if (s[0] === 'J') { this.j = JSON.parse(s.slice(1)); this.find().catch(e => { console.warn('p2p:', e); this.end(); }); return; } if (this.room) this.room.hear(this.self, s); else if (this.link) this.link.send(s, s[0] === 'S'); }
+  // who is out there? every room answers within a moment
+  look(topic, ms, room, early) { return new Promise(r => { const L = new Map(), done = () => { clearInterval(iv); clearTimeout(T); if (!P2.room || P2.room.topic !== topic) P2.mq && P2.mq.unsub(topic); r([...L.values()]); }, ask = () => P2.mq && P2.mq.pub(topic, { q: 1, h: P2.me, ...(room ? { r: room } : {}) }), T = setTimeout(done, ms), iv = setInterval(ask, 900); P2.mq.sub(topic, m => { if (!m.a || m.h === P2.me || !/^[0-9a-f]{16}$/.test(m.h) || typeof m.k !== 'string' || typeof m.r !== 'string') return; L.set(m.h, m); if (early && early(m)) done(); }); ask(); }); }
+  async find() {
+    const j = this.j, kind = P2MAX[j.k] ? j.k : 'world', ver = kind === 'world' ? 0 : j.v | 0; let code = String(j.c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
+    if (code === 'NEW') { code = Array.from(crypto.getRandomValues(new Uint8Array(4)), x => P2CODE[x % 20]).join(''); return this.hold({ kind, ver, code }); }
+    for (let k = 0; k < 4 && this.readyState === 1; k++) {
+      const T = Date.now(), L = (await this.look(p2Lobby(kind, ver, code), code ? 3200 : 1500, null, code ? () => true : null)).filter(m => !(P2.bad.get(m.h) > T)).sort((a, b) => b.n - a.n || (a.r < b.r ? -1 : 1)), O = L.filter(m => m.n < m.m && (!m.l || code)); if (this.readyState !== 1) return;
+      if (!O.length) { if (code) return this.out('X' + JSON.stringify({ why: L.length ? 'full' : 'nocode' })); return this.hold({ kind, ver }); } if (await this.reach(O[0])) return; P2.bad.set(O[0].h, Date.now() + 120000);
+    } if (this.readyState === 1) code ? this.out('X{"why":"nocode"}') : this.hold({ kind, ver });
+  }
+  hold(o, ghosts) {      // our own game is the room now
+    const c = this.self = { p2: P2.me, send: s => { if (s[0] === '~') { if (/"go"/.test(s)) setTimeout(() => this.end(), 300); return; } setTimeout(() => this.out(s), 0); }, close: () => {} }, R = P2.room = this.room = new P2Room(o); if (ghosts) { R.peers = ghosts; const me = ghosts.find(p => p.p2 === P2.me); me.conn = c; c.peer = me; R.pick(); R.tell(); } else R.join(c, this.j);
+  }
+  // knock on the door of the player who holds the room
+  async reach(m, again) {
+    const pc = new RTCPeerConnection({ iceServers: window.COOS_ICE || P2.ice }), l = new P2Link(pc), n = rndHex(4); l.take(pc.createDataChannel('r')); l.take(pc.createDataChannel('u', { ordered: false, maxRetransmits: 0 })); let done; const open = new Promise(r => { done = r; }), T = setTimeout(() => done(false), 12000); l.onopen = () => done(true); l.ongone = () => done(false); p2Wait.set(m.h + n, async o => { if (o.t === 'a') try { await pc.setRemoteDescription({ type: 'answer', sdp: String(o.s).slice(0, 12000) }); } catch (e) { done(false); } else done(false); });
+    try { await pc.setLocalDescription(await pc.createOffer()); await p2Gather(pc); await p2Post(m.h, m.k, { t: 'o', n, s: pc.localDescription.sdp }); } catch (e) { done(false); } const ok = await open; clearTimeout(T); p2Wait.delete(m.h + n); if (!ok || this.readyState !== 1) { l.close(); return false; }
+    this.link = l; this.holder = m.h; this.heard = performance.now(); l.onframe = s => this.frame(s); l.ongone = () => this.lost(); l.send('J' + JSON.stringify(this.j)); clearInterval(this.iv); this.iv = setInterval(() => { if (this.link === l && performance.now() - this.heard > 4000) { l.close(); this.lost(); } }, 700); return true;
+  }
+  frame(s) {
+    this.heard = performance.now(); if (s[0] === '~') { let v; try { v = JSON.parse(s.slice(1)); } catch (e) { return; } if (v.go) return this.end(); if (v.bye) { this.link.ongone = null; this.link.close(); return this.lost(true); } if (v.r && Array.isArray(v.o)) this.after = v; return; }
+    s = p2Wash(s); if (!s) return; const k = s[0]; if (k === 'M' || k === 'W') { const v = JSON.parse(s.slice(1)); this.last = v; if (k === 'W') { const same = this.id && this.id === v.id; this.id = v.id; if (same) { this.out('M' + JSON.stringify({ h: v.h, m: v.m })); return; } } } if (k === 'B') { const v = JSON.parse(s.slice(1)); this.pos = v.s; } this.out(s);
+  }
+  // the room's holder is gone: the next in line opens the same room again, the others knock there. Nobody notices more than a hiccup
+  async lost(bye) {
+    if (this.readyState !== 1 || this.moving) return; const A = this.after, L = this.last, old = this.holder; this.link = null; clearInterval(this.iv); if (!A || !L || !this.id) return this.end(); this.moving = true;
+    const line = A.o.filter(q => Array.isArray(q) && q[0] !== old), me = line.findIndex(q => q[0] === P2.me), r = A.r || {}, kind = P2MAX[r.kind] ? r.kind : 'world', ver = r.ver | 0, code = /^[A-Z]{0,8}$/.test(r.code) ? r.code : '', id = String(r.id).slice(0, 12), topic = p2Lobby(kind, ver, code); let ok = false; if (!bye && me === 0) { const F = (await this.look(topic, 1300, id, m => m.r === id)).find(m => m.r === id); if (F) ok = await this.reach(F); }      // (was it only our own line that broke?)
+    for (let k = 0; k <= me && !ok && this.readyState === 1; k++) {
+      if (k === me) { const T = performance.now(), names = new Map(L.m.map(q => [q[0], q])), pos = new Map((this.pos || []).map(q => [q[0], q[1]])); this.hold({ id, kind, ver, code, locked: !!r.locked, k: p2Safe(r.k), next: Math.max(r.next | 0, ...line.map(q => q[1] | 0)) + 1, off: NET.off ?? undefined }, line.filter(q => names.has(q[1])).map(q => ({ id: q[1], p2: q[0], name: names.get(q[1])[1], dress: names.get(q[1])[2], state: pos.get(q[1]) || null, conn: null, away: false, last: T, tok: 80, at: T, said: [] }))); ok = true; }
+      else { const L2 = await this.look(topic, 4200, id, m => m.r === id && m.h !== old), F = L2.find(m => m.r === id && m.h !== old) || (bye ? null : L2.find(m => m.r === id)); if (F) ok = await this.reach(F); }
+    } this.moving = false; if (!ok) this.end();
+  }
+}
+
+// ------------------------------------------------------------ which way online goes: the server as long as it answers, else from game to game
+// coos-app/net.json in the public repository can say so for good: {"way": "p2p"}
+const NETSRC = 'https://raw.githubusercontent.com/BeeCoolBro/ns2-coop/main/coos-app/net.json';
+const p2Can = () => !!(window.RTCPeerConnection && window.crypto && crypto.subtle);
+async function netAsk() { if (P2.asked) return; P2.asked = true; if (window.COOS_APP || location.protocol === 'file:') try { const r = await fetch(NETSRC, { cache: 'no-cache' }); if (r.ok) { const v = await r.json(); if (v && v.way === 'p2p') P2.way = 'p2p'; } } catch (e) { /* no answer: the server it is */ } }
+const netWay = () => window.COOS_NET === 'p2p' || P2.way === 'p2p' && p2Can() ? 'p2p' : 'server';
+// the server did not answer a few times in a row: go direct from now on, and look now and then whether it is back
+function netFell() { if (window.COOS_NET && window.COOS_NET !== 'p2p' || P2.way === 'p2p' || !p2Can()) return false; P2.way = 'p2p'; P2.fell = true; NET.tries = 0; clearInterval(P2.back); P2.back = setInterval(() => { if (!P2.fell || NET.peers.size || NET.race || GAME.br) return; const w = new WebSocket(NET.url); w.onopen = () => { w.onclose = null; w.close(); if (NET.peers.size) return; P2.fell = false; P2.way = ''; clearInterval(P2.back); const q = NET.want; if (q && q.kind === 'world' && !NET.code) goOnline('world', '', true); }; }, 240000); return true; }
+const netDial = () => netWay() === 'p2p' ? new P2Socket() : new WebSocket(window.COOS_NET || NET.url);
+addEventListener('pagehide', () => { if (P2.room) P2.room.close(); });
+
+// ============================================================ the word filter for names and chat when no server stands in between (made by D:/coosbay-data/mkwords.py from the server's own)
+const WORDS = { L: JSON.parse(atob('eyJhbnkiOlsiZnVjayIsImZ1ayIsImZ1cSIsImZjayIsImZjdWsiLCJwaHVjayIsInBodWsiLCJmYXdrIiwibW90aGVyZiIsInNoaXQiLCJzaHl0IiwiY3VudCIsIm5pZ2ciLCJuaWdhIiwibmlnciIsImJpdGNoIiwiYmlhdGNoIiwiYmlvdGNoIiwiYmVvdGNoIiwid2hvcmUiLCJzbHV0IiwidHdhdCIsIndhbmsiLCJkaWxkbyIsInBvcm4iLCJqaXp6IiwiYmFzdGFyZCIsImZhZ2ciLCJmYWdvdCIsInBlbmlzIiwidmFnaW5hIiwib3JnYXNtIiwibWFzdHVyYmF0IiwiYmxvd2pvYiIsImhhbmRqb2IiLCJyaW1qb2IiLCJoZW50YWkiLCJyZXRhcmQiLCJwZWRvcGhpbCIsInBhZWRvcGhpbCIsImNvY2tzdWNrIiwib25seWZhbnMiLCJqYWNrb2ZmIiwiamVya29mZiIsImNsaXRvcmlzIiwia2trIiwiZG91Y2hlYmFnIl0sIm9rIjpbImNvY2thdG9vIiwibWF0c3VzaGl0YSIsIm5pZ2dsZSIsIm5pZ2dsZWQiLCJuaWdnbGVzIiwibmlnZ2xpbmciLCJwZW5pc3RvbmUiLCJyZXRhcmRhbnQiLCJyZXRhcmRhbnRzIiwicmV0YXJkYXRpb24iLCJzY3VudGhvcnBlIiwic2hpaXRha2UiLCJzaGlpdGFrZXMiLCJzaGl0YWtlIiwic25pZ2dlciIsInNuaWdnZXJlZCIsInNuaWdnZXJpbmciLCJzbmlnZ2VycyJdLCJ3aG9sZSI6eyJhc3MiOlsiIiwiZXMiLCJob2xlIiwiaG9sZXMiLCJoYXQiLCJoYXRzIiwid2lwZSIsIndpcGVzIiwiZmFjZSIsImNsb3duIiwibGljayIsImxpY2tlciIsImtpc3NlciIsImVkIl0sImR1bWJhc3MiOlsiIiwiZXMiXSwiamFja2FzcyI6WyIiLCJlcyJdLCJiYWRhc3MiOlsiIiwiZXMiXSwic21hcnRhc3MiOlsiIiwiZXMiXSwiZmF0YXNzIjpbIiIsImVzIl0sImxhcmRhc3MiOlsiIiwiZXMiXSwia2lja2FzcyI6WyIiXSwiYXJzZSI6WyIiLCJzIiwiaG9sZSIsImhvbGVzIl0sImRhbW4iOlsiIiwicyIsImVkIiwiaXQiLCJuIl0sImRhbW1pdCI6WyIiXSwiZ29kZGFtbiI6WyIiLCJpdCIsImVkIl0sImdvZGRhbSI6WyIiXSwiaGVsbCI6WyIiLCJob2xlIl0sImNyYXAiOlsiIiwicyIsInB5IiwicGllciIsInBlZCIsInBpbmciXSwicGlzcyI6WyIiLCJlZCIsImVzIiwiaW5nIiwiZXIiLCJ5Iiwib2ZmIl0sImRpY2siOlsiIiwicyIsImhlYWQiLCJoZWFkcyIsImhvbGUiLCJpc2giLCJ3YWQiLCJ3ZWVkIl0sImNvY2siOlsiIiwicyIsImhlYWQiLCJoZWFkcyJdLCJwdXNzeSI6WyIiLCJjYXQiXSwicHVzc2llcyI6WyIiXSwidGl0IjpbIiIsInMiLCJ0eSIsInRpZXMiXSwiYm9vYiI6WyIiLCJzIiwiaWVzIiwieSJdLCJjdW0iOlsiIiwicyIsInNob3QiLCJtaW5nIiwibWVkIl0sInNleCI6WyIiLCJ5IiwidCIsInRzIiwidGluZyIsInVhbCIsInVhbGx5Il0sImFuYWwiOlsiIl0sImFudXMiOlsiIl0sImhvcm55IjpbIiJdLCJudWRlIjpbIiIsInMiXSwibnVkZXMiOlsiIl0sImhvZSI6WyIiLCJzIl0sInRob3QiOlsiIiwicyJdLCJtaWxmIjpbIiIsInMiXSwiZGlsZiI6WyIiLCJzIl0sInh4eCI6WyIiXSwiY2xpdCI6WyIiLCJzIl0sImJvbmVyIjpbIiIsInMiXSwic2hhdCI6WyIiXSwic2h0IjpbIiJdLCJwcmljayI6WyIiLCJzIl0sImRvdWNoZSI6WyIiLCJzIl0sInNrYW5rIjpbIiIsInMiLCJ5Il0sImJvbGxvY2siOlsiIiwicyJdLCJidWdnZXIiOlsiIiwicyIsImVkIl0sInRvc3NlciI6WyIiLCJzIl0sImJlbGxlbmQiOlsiIiwicyJdLCJ3dGYiOlsiIl0sInN0ZnUiOlsiIl0sImd0Zm8iOlsiIl0sIm9tZmciOlsiIl0sImxtZmFvIjpbIiJdLCJmZnMiOlsiIl0sImZtbCI6WyIiXSwibW9mbyI6WyIiLCJzIl0sImt5cyI6WyIiXSwia21zIjpbIiJdLCJyYXBlIjpbIiIsInMiLCJkIiwiciIsInJzIl0sInJhcGluZyI6WyIiXSwicmFwaXN0IjpbIiIsInMiXSwicGVkbyI6WyIiLCJzIiwicGhpbGUiLCJwaGlsZXMiXSwibmF6aSI6WyIiLCJzIl0sInRhcmQiOlsiIiwicyJdLCJjb29uIjpbIiIsInMiXSwiY2hpbmsiOlsiIiwicyJdLCJnb29rIjpbIiIsInMiXSwic3BpYyI6WyIiLCJzIiwiayIsImtzIl0sImtpa2UiOlsiIiwicyJdLCJ3ZXRiYWNrIjpbIiIsInMiXSwiYmVhbmVyIjpbIiIsInMiXSwidG93ZWxoZWFkIjpbIiIsInMiXSwicmFnaGVhZCI6WyIiLCJzIl0sInRyYW5ueSI6WyIiXSwidHJhbm5pZXMiOlsiIl0sImR5a2UiOlsiIiwicyJdLCJmYWciOlsiIiwicyJdLCJob21vIjpbIiIsInMiXSwicGFraSI6WyIiLCJzIl0sImphcCI6WyIiLCJzIl0sIm5lZ3JvIjpbIiIsImVzIiwicyJdLCJob25reSI6WyIiXSwiZ3lwbyI6WyIiLCJzIl19LCJzYXkiOltbImtpbGwiLCJ5b3Vyc2VsZiJdLFsia2lsbCIsInVyc2VsZiJdLFsia2lsbCIsInVyIiwic2VsZiJdLFsia2lsbCIsInlvc2VsZiJdLFsiZ28iLCJkaWUiXSxbIm5lY2siLCJ5b3Vyc2VsZiJdLFsic3VjayIsIm15Il0sWyJibG93IiwibWUiXV19')), same: {"\u0430":"a","\u0432":"b","\u0435":"e","\u0451":"e","\u043a":"k","\u043c":"m","\u043d":"h","\u043e":"o","\u0440":"p","\u0441":"c","\u0442":"t","\u0443":"y","\u0445":"x","\u0455":"s","\u0456":"i","\u0457":"i","\u0458":"j","\u0501":"d","\u0261":"g","\u04bb":"h","\u04cf":"l","\u0578":"n","\u057d":"u","\u0581":"g","\u03c5":"u","\u03b1":"a","\u03b2":"b","\u03b5":"e","\u03b7":"n","\u03b9":"i","\u03ba":"k","\u03bd":"v","\u03bf":"o","\u03c1":"p","\u03c4":"t","\u03c7":"x","\u03c9":"w","\u0192":"f","\u00df":"s","\u00e6":"a","\u00f8":"o","\u0142":"l","\u0111":"d","\u0127":"h","\u0131":"i","0":"o","1":"i","2":"z","3":"e","4":"a","5":"s","6":"g","7":"t","8":"b","9":"g","@":"a","$":"s","!":"i","|":"i","+":"t","\u20ac":"e","\u00a3":"l","\u00a2":"c","\u00a7":"s","*":"?","#":"?"}, also: {"s": "sz", "l": "li", "u": "uv", "c": "ck", "g": "gq", "i": "iy"} };
+function wordsUp() {
+  if (WORDS.P) return WORDS.P; const S = '[^a-z?\\s]{0,3}', E = w => [...w].map(c => `[${WORDS.also[c] || c}?]{1,2}`).join(S), P = []; for (const w of WORDS.L.any) P.push([1, new RegExp(E(w), 'g')]);
+  for (const w in WORDS.L.whole) { const e = [...new Set(WORDS.L.whole[w])].filter(Boolean).sort((a, b) => b.length - a.length); P.push([0, new RegExp('(?<![a-z?])' + E(w) + (e.length ? `(?:${e.join('|')})?` : '') + '(?![a-z?])', 'g')]); } for (const q of WORDS.L.say) P.push([0, new RegExp('(?<![a-z?])' + q.map(E).join('[^a-z?]+') + '(?![a-z?])', 'g')]); return WORDS.P = P;
+}
+// the text as others may see it
+function cleanWords(text) {
+  let T; try { T = wordsUp(); } catch (e) { return ''; } let s = text.replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi, '[removed]').replace(/(?:https?:\/\/|www\.)\S+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|gg|me|co|xyz|app|dev|tv|ly|link|site|online|info|us|uk|ru|cc|to|be|gl|shop|store|live|club|fun|top|lol|gay|sex|porn|xxx)\b(?:\/\S*)?/gi, '[link removed]');
+  const O = [...s], n = [], x = []; O.forEach((ch, i) => { if (/[\p{Cf}\u034f\u115f\u1160\u3164\uffa0]/u.test(ch)) return; const b = ch.normalize('NFKD').replace(/\p{M}/gu, '') || ch; let c = [...b.toLowerCase()][0] || ' '; c = WORDS.same[c] || c; if (WORDS.same[c]) c = WORDS.same[c]; if (n.length > 1 && n[n.length - 1] === c && n[n.length - 2] === c) { x[x.length - 1] = i; return; } n.push(c); x.push(i); });
+  const N1 = n.map(c => c.length === 1 ? c : ' ').join(''), hits = [], run = (v, at) => { for (const [any, re] of T) { re.lastIndex = 0; let m; while ((m = re.exec(v))) { if (!m[0]) { re.lastIndex++; continue; } let a = m.index, b = a + m[0].length; if ((m[0].match(/[a-z]/g) || []).length < 2 || /^\d+$/.test(O.slice(at(a), at(b - 1) + 1).join(''))) continue; if (any) { let p = a, q = b; while (p > 0 && /[a-z?]/.test(v[p - 1])) p--; while (q < v.length && /[a-z?]/.test(v[q])) q++; if (WORDS.L.ok.includes(v.slice(p, q))) continue; } hits.push([at(a), at(b - 1)]); } } };
+  run(N1, k => x[k]); for (const m of N1.matchAll(/(?<![a-z?])[a-z?](?:[^a-z?]{1,3}[a-z?](?![a-z?])){2,}/g)) { const pos = []; [...m[0]].forEach((c, i) => { if (/[a-z?]/.test(c)) pos.push(m.index + i); }); run(pos.map(p => N1[p]).join(''), k => x[pos[k]]); }
+  for (const [a, b] of hits) for (let k = a; k <= b; k++) if (/\S/.test(O[k])) O[k] = '*'; return O.join('');
+}
+
+// ============================================================ the saved game, the Windows app, and moving your game from one to the other
+// In the app (app/CoosDrive.cs) the game is kept by the app itself, in a file only that Windows account can open. In a browser it stays in the browser with a seal on it:
+// a save somebody changed by hand no longer fits its seal, and the last good one comes back
+const APPH = (() => { const w = window.chrome && window.chrome.webview; return window.COOS_APP && w && w.postMessage ? w : null; })();
+const BOX = { s: null, old: null, up: false, wait: new Map(), n: 0, okT: 0, undone: false };
+if (APPH) APPH.addEventListener('message', e => { const m = e.data; if (!m || typeof m !== 'object') return; const f = BOX.wait.get(m.n); if (f) { BOX.wait.delete(m.n); f(m); } });
+const appTell = o => APPH.postMessage(o), appAsk = o => new Promise(r => { o.n = ++BOX.n; BOX.wait.set(o.n, r); appTell(o); setTimeout(() => { if (BOX.wait.delete(o.n)) r(null); }, 9000); });
+async function saveUp() { if (!APPH) return; const r = await appAsk({ t: 'load' }); if (!r) return; BOX.up = true; BOX.s = r.s || null; BOX.old = r.old || null; }
+const sealOf = (id, s) => hexOf(hmac('coos-drive/' + SAVE_KEY + '/' + id, s)).slice(0, 32), inBox = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function sealUp(o) { let id = inBox('coosdrive.id'); if (!/^[0-9a-f]{12}$/.test(id)) { id = rndHex(6); localStorage.setItem('coosdrive.id', id); } o.id = id; const s = JSON.stringify(o); return `${s.slice(0, -1)},"sg":"${sealOf(id, s)}"}`; }
+// true: untouched. false: changed by hand. null: from before there were seals
+function sealOk(raw) { const m = /^([\s\S]*),"sg":"([0-9a-f]{32})"\}$/.exec(raw); if (!m) return /"sg":"/.test(raw) ? false : null; try { const s = m[1] + '}', o = JSON.parse(s); return typeof o.id === 'string' && sealOf(o.id, s) === m[2]; } catch (e) { return false; } }
+function saveRead() {
+  if (APPH) return BOX.s; const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const k = sealOk(raw); if (k || k === null && !inBox('coosdrive.sealed')) return raw;
+  const ok = inBox(SAVE_KEY + '.ok'); localStorage.setItem(SAVE_KEY + '.bad', raw); BOX.undone = true; return ok && sealOk(ok) ? ok : null;
+}
+function saveWrite(o) {
+  if (APPH) { if (!BOX.up) { GAME.noStore = true; return; } const s = JSON.stringify(o); if (s !== BOX.s) { BOX.s = s; appTell({ t: 'save', s }); } return; }
+  const s = sealUp(o); localStorage.setItem(SAVE_KEY, s); const t = Date.now(); if (t - BOX.okT > 45000) { BOX.okT = t; localStorage.setItem('coosdrive.sealed', '1'); localStorage.setItem(SAVE_KEY + '.ok', s); }
+}
+// the game from before you started over
+function oldPut() { if (APPH) { if (BOX.s) { BOX.old = BOX.s; appTell({ t: 'save', slot: 'old', s: BOX.s }); } } else { const s = localStorage.getItem(SAVE_KEY); if (s) localStorage.setItem(SAVE_KEY + '.old', s); } }
+function oldTake() { if (APPH) { const s = BOX.old; if (!s) return false; BOX.s = s; BOX.old = null; appTell({ t: 'save', s }); appTell({ t: 'save', slot: 'old', s: '' }); return true; } const s = localStorage.getItem(SAVE_KEY + '.old'); if (!s) return false; localStorage.setItem(SAVE_KEY, s); localStorage.removeItem(SAVE_KEY + '.old'); return true; }
+const oldThere = () => APPH ? !!BOX.old : !!inBox(SAVE_KEY + '.old');
+
+// ------------------------------------------------------------ what playing in the app is worth
+const APPGIFT = 5000, APPMORE = 0.1, APPSIZE = '1 MB', APPFILE = 'coos-app/CoosDrive.exe';
+const appExtra = pay => APPH && pay > 0 ? Math.max(1, Math.round(pay * APPMORE)) : 0;
+function appGift() { if (!APPH || GAME.app || !BOX.up) return false; GAME.app = 1; GAME.money += APPGIFT; save(); return true; }
+let goldM = null;
+function goldCap(g, r, H) {
+  const m = goldM || (goldM = new THREE.MeshStandardMaterial({ color: '#ffc22e', roughness: 0.3, metalness: 0.4 })), add = (geo, mat) => { const q = new THREE.Mesh(geo, mat || m); q.castShadow = true; g.add(q); };
+  add(new THREE.SphereGeometry(r * 1.06, 28, 14, 0, TAU, 0, Math.PI / 2).scale(1, 0.85, 1).translate(0, H * 0.52, 0)); add(new THREE.CylinderGeometry(r * 0.98, r * 0.98, 0.022, 28, 1, false, Math.PI / 2 + 0.2, Math.PI - 0.4).scale(0.95, 1, 1.25).translate(0, H * 0.56, -r * 0.62)); add(new THREE.SphereGeometry(0.022, 12, 8).translate(0, H * 0.52 + r * 0.905, 0));
+  // the shield of the game's sign, on the front
+  const S = new THREE.Shape(); S.moveTo(0, 0.05); S.quadraticCurveTo(-0.03, 0.062, -0.05, 0.045); S.quadraticCurveTo(-0.045, 0.01, -0.05, -0.01); S.quadraticCurveTo(-0.045, -0.04, 0, -0.058); S.quadraticCurveTo(0.045, -0.04, 0.05, -0.01); S.quadraticCurveTo(0.045, 0.01, 0.05, 0.045); S.quadraticCurveTo(0.03, 0.062, 0, 0.05);
+  add(new THREE.ExtrudeGeometry(S, { depth: 0.012, bevelEnabled: false }).rotateY(Math.PI).rotateX(0.32).translate(0, H * 0.52 + r * 0.42, -r * 0.985), plastic('#101112')); add(new THREE.BoxGeometry(0.05, 0.012, 0.006).rotateX(0.32).translate(0, H * 0.52 + r * 0.42, -r * 0.985 - 0.013), plastic('#f4f2ec'));
+}
+HATS.gold = 'Gold cap';
+
+// ------------------------------------------------------------ moving your game: a code on the old side, typed in on the new one. The save goes over sealed and locked, nobody gets to see or change it on the way
+const MOVE = { code: '', end: 0, iv: 0, say: '', got: null, topic: '' };
+const moveSum = o => { const n = k => Array.isArray(o[k]) ? o[k].length : 0, L = [`$${Math.round(+o.money || 0).toLocaleString()}`, `${n('owned')} vehicle${n('owned') === 1 ? '' : 's'}`]; const h = Object.keys(o.homes || {}).length; if (h) L.push(`${h} home${h === 1 ? '' : 's'}`); L.push(`${o.jobs | 0} job${(o.jobs | 0) === 1 ? '' : 's'} done`); if (n('tour')) L.push(`${n('tour')} of ${TOURSTOPS.length} stamps`); return L.join(', '); };
+const packT = async (s, d) => new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(d ? new DecompressionStream('deflate') : new CompressionStream('deflate'))).arrayBuffer());
+function moveStop() { clearInterval(MOVE.iv); if (MOVE.topic && P2.mq) { P2.mq.unsub(MOVE.topic); if (!P2.room && NET.state !== 'on' && netWay() !== 'p2p') { P2.mq.close(); P2.mq = null; } } MOVE.topic = MOVE.code = ''; }
+async function moveGive(show) {
+  moveStop(); MOVE.say = 'One moment'; show(); try { save(); await p2Up(); } catch (e) { MOVE.say = 'Could not get a code. Check your internet, or that nothing blocks the page, and try again'; show(); return; }
+  const code = MOVE.code = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => P2CODE[x % 20]).join(''), T = MOVE.topic = topicOf('mv' + code); MOVE.end = Date.now() + 600000; MOVE.say = ''; let busy = false;
+  P2.mq.sub(T, async m => {
+    if (m.ok === 1 && m.p === hexOf(hmac(code, 'ok' + m.q)) && MOVE.code === code) { moveStop(); MOVE.say = 'Done. Your game is in the app now'; show(); return; } if (!m.mv || busy || typeof m.k !== 'string' || !/^[0-9a-f]{16}$/.test(m.f) || m.p !== hexOf(hmac(code, m.k + m.q))) return; busy = true; setTimeout(() => { busy = false; }, 1500);
+    const raw = APPH ? sealUp(JSON.parse(BOX.s)) : localStorage.getItem(SAVE_KEY); let z; try { z = 'z' + b64(await packT(raw)); } catch (e) { z = 'r' + b64(bytesOf(raw)); } await p2Post(m.f, m.k, { t: 'mv', n: 'mv' + m.q, z, p: hexOf(hmac(code, 'give' + m.q)) });
+  });
+  MOVE.iv = setInterval(() => { if (Date.now() > MOVE.end) { moveStop(); MOVE.say = 'That code has run out. Get a new one'; } show(); }, 1000); show();
+}
+async function moveTake(code, say) {
+  code = code.toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 8) return say('A code has eight letters'); say('Looking for your game'); try { await p2Up(); } catch (e) { return say('No answer. Check your internet and try again'); }
+  const q = rndHex(5), T = topicOf('mv' + code); let iv, to; const o = await new Promise(r => { p2Wait.set('mv' + q, r); const ask = () => P2.mq && P2.mq.pub(T, { mv: 1, f: P2.me, k: P2.pub, q, p: hexOf(hmac(code, P2.pub + q)) }); ask(); iv = setInterval(ask, 3000); to = setTimeout(() => r(null), 14000); }); clearInterval(iv); clearTimeout(to); p2Wait.delete('mv' + q);
+  if (!o || o.p !== hexOf(hmac(code, 'give' + q))) return say('Nobody is showing that code. Leave the page with the code open, and check the letters'); let raw, s; try { const b = unb64(o.z.slice(1)); raw = TXD.decode(o.z[0] === 'z' ? await packT(b, true) : b); if (raw.length > 400000 || sealOk(raw) !== true) throw 0; s = JSON.parse(raw); if (s.v !== 2 || !Array.isArray(s.owned) || !(s.money >= 0 && s.money < 1e9)) throw 0; } catch (e) { return say('That game was changed by hand, so it cannot come over'); }
+  MOVE.got = { s, done: () => { for (let i = 0; i < 3; i++) setTimeout(() => P2.mq && P2.mq.pub(T, { ok: 1, q, p: hexOf(hmac(code, 'ok' + q)) }), i * 700); } }; say('');
+}
+function moveIn() {      // the game from the other side takes over; the one from here is kept for "Bring my old game back"
+  const g = MOVE.got; if (!g) return; MOVE.got = null; const s = g.s; delete s.id; delete s.sg; const gift = APPH && !s.app; if (gift) { s.app = 1; s.money += APPGIFT; } save(); oldPut(); if (APPH) { BOX.s = JSON.stringify(s); appTell({ t: 'save', s: BOX.s }); } else localStorage.setItem(SAVE_KEY, sealUp(s)); g.done();
+  MOVE.said = gift ? `Your game is here, with $${APPGIFT.toLocaleString()} on top` : 'Your game is here'; cancelMission(); loadSave(); homesFresh(); if (!atMenu()) toMenu(); else { menuCar(); buildMenu(); } openPause('app');
+}
+
+// ------------------------------------------------------------ the page about it
+const appLink = () => /^https?:$/.test(location.protocol) && /^\/coos-drive\/?$/.test(location.pathname) ? '/' + APPFILE : 'https://github.com/BeeCoolBro/ns2-coop/raw/main/' + APPFILE;
+const appCan = () => !APPH && !LITE && !/Android|iPhone|iPad|Mac OS X|CrOS/.test(navigator.userAgent);
+const APPGETS = () => [[`$${APPGIFT.toLocaleString()}`, 'the first time you play in it'], ['Gold cap', 'nobody gets it anywhere else'], [`${APPMORE * 100}% more`, 'for every job you finish in it']];
+function appTab(list) {
+  list.className = 'apptab'; list.innerHTML = ''; const btn = (t, f, c = 'go') => { const b = uiEl('button', c, t); b.onclick = f; return b; }, sect = (h, ...x) => list.append(uiEl('section', '', uiEl('h3', 'ghead', h), ...x)), P = t => uiEl('p', 'note', t), alive = () => list.isConnected;
+  if (!APPH) {
+    const s = uiEl('div', 'bsign'); s.append(uiEl('b', '', 'Coos Drive for Windows'), uiEl('p', '', 'The same game in its own window. It updates itself, runs smoother than in most browsers, and keeps your save where nobody can change it'), uiEl('ul', '', ...APPGETS().map(([a, b]) => uiEl('li', '', uiEl('b', '', a), uiEl('span', '', b))))); list.append(s);
+    if (appCan()) { const a = uiEl('a', 'go dl', 'Download the app'); a.href = appLink(); a.download = 'CoosDrive.exe'; a.append(uiEl('span', '', APPSIZE)); a.onclick = () => { try { localStorage.setItem('coosdrive.app', '1'); } catch (e) {} }; s.append(a); list.append(P('Windows does not know the app yet, so it may stop it the first time. Choose More info, then Run anyway')); } else s.append(uiEl('p', 'pc', 'Open this page on a Windows computer to download it'));
+  } else {
+    const box = uiEl('div'), draw = () => { box.innerHTML = ''; if (MOVE.said) box.append(uiEl('p', 'lede', MOVE.said)); if (MOVE.got) { box.append(uiEl('div', 'cmp', uiEl('div', '', uiEl('small', '', 'Coming over'), uiEl('b', '', MOVE.got.s.name || 'Player'), uiEl('span', '', moveSum(MOVE.got.s))), uiEl('div', '', uiEl('small', '', 'In the app now'), uiEl('b', '', GAME.name || 'Player'), uiEl('span', '', moveSum(JSON.parse(BOX.s || '{}'))))), uiEl('div', 'row', btn('Use the game coming over', moveIn), btn('Keep the one in the app', () => { MOVE.got = null; draw(); }, 'ghost')), P('The one you do not use is kept. Settings, Start over brings it back')); return; }
+      const i = uiEl('input', 'inp code wide'), say = uiEl('p', 'note', MOVE.msg || ''), go = async () => { b.disabled = true; MOVE.said = ''; await moveTake(i.value, t => { MOVE.msg = t; say.textContent = t; }); b.disabled = false; if (alive()) draw(); MOVE.msg = ''; }, b = btn('Bring it over', go); i.maxLength = 9; i.placeholder = 'ABCD EFGH'; i.setAttribute('aria-label', 'Code'); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); }; box.append(uiEl('div', 'row', i, b), say); };
+    draw(); sect('Bring your game from the website', P('On the website open Coos Drive, choose Windows app, then Get my code. Type that code here'), box);
+  }
+  const give = uiEl('div'), show = () => { if (!alive()) return; give.innerHTML = ''; if (MOVE.code) { const s = Math.max(0, Math.round((MOVE.end - Date.now()) / 1000)); give.append(uiEl('output', 'mvcode', MOVE.code.slice(0, 4) + ' ' + MOVE.code.slice(4)), P(`Type this in the app. Keep this page open. ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`)); } else give.append(btn('Get my code', () => moveGive(show), APPH ? 'ghost' : 'go')); if (MOVE.say) give.append(P(MOVE.say)); }; show();
+  setTimeout(show, 0); sect(APPH ? 'Move it to another computer' : 'Take your game with you', P(APPH ? 'Get a code here and type it into the app on the other computer' : 'Your money, vehicles, homes and stamps come over to the app. Nothing is lost here'), give);
+}
+
+// ------------------------------------------------------------ the front page: the sign for the app, or the way back to the app's own page
+function appMenu() {
+  if (APPH) { const a = $('toBeeside'); a.hidden = false; a.title = 'Back to the app\u2019s own page'; a.lastChild.data = 'App home'; a.onclick = e => { e.preventDefault(); save(); appTell({ t: 'home' }); }; }
+  const s = $('appsign'); s.hidden = !appCan() || inBox('coosdrive.app') === '1'; if (!s.hidden && !s.firstChild) { s.append(uiEl('span', '', uiEl('b', '', 'Coos Drive for Windows'), uiEl('small', '', `$${APPGIFT.toLocaleString()}, a gold cap and ${APPMORE * 100}% more for every job`)), uiEl('span', 'get', 'Get the app')); s.onclick = () => openPause('app'); }
+}
+// once the game is up: what the app's own page asked for, and the welcome present
+function appStart() {
+  if (BOX.undone) { BOX.undone = false; toast('Last good save', 'The newest one had been changed'); } const h = location.hash, j = /[#&]join=([A-Za-z]{4})\b/.exec(h), o = /[#&]open=(\w+)/.exec(h), gift = appGift(); if (j || o) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (gift) { GAME.look = myLook(); GAME.look.hat = 'gold'; save(); menuCar(); buildMenu(); MOVE.said = `Welcome to the app. $${APPGIFT.toLocaleString()} is yours, and the gold cap is on your head`; } if (o && PTABS.some(t => t[0] === o[1])) openPause(o[1]); else if (gift) openPause('app'); if (j) { goOnline('world', j[1].toUpperCase()); openPause('online'); }
+}
+addEventListener('pagehide', () => { if (MOVE.code) moveStop(); });
 
 </script>
 </body>

@@ -96,7 +96,7 @@ PLACES = {   # name in CLOSED: its address, then every file that is that place
     'neon-siege-1': ('/neon-siege-1', NEONSIEGE1),
     'bounce-brawl': ('/bounce-brawl', BRAWL),
     'scrapyard-skirmish': ('/scrapyard-skirmish', YARD),
-    'coos-drive': ('/coos-drive', COOSDRIVE),
+    'coos-drive': ('/coos-drive', COOSDRIVE, 'coos-app/index.html'),     # and the page about its Windows app
     'projects': ('/projects', PROJECTS),
     'chess': ('/chess', CHESS_PAGE),          # part of the vault: closes with it, or on its own
 }
@@ -107,6 +107,7 @@ for _name, (_route, *_files) in PLACES.items():
         ROUTE_PLACE['/' + _f] = _name
 for _r in ISOLATED:
     ROUTE_PLACE[_r] = 'vault'                         # part of the vault: closes with it
+ROUTE_PLACE['/coos-app'] = ROUTE_PLACE['/coos-app/'] = 'coos-drive'
 ROUTE_PLACE['/'] = ROUTE_PLACE['/' + HOME] = 'all'   # the front page closes only with everything
 ROUTE_PLACE['/' + CLOSED_PAGE] = 'all'               # and with 'fake', the closed page itself hides too
 

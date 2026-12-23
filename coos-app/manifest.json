@@ -1,0 +1,97 @@
+{
+"v": 1798047373,
+"files": {
+"coos-drive.html": [
+3402384,
+"39595980cfd5044160824e5519583b7621538fb7534ddd550149f32b3b6a6a1a"
+],
+"coos-data/big.8cb6ee9da6.bin": [
+7578178,
+"8cb6ee9da60a7d3baea4ab7dccde9fbd14f0228edae793dc29dd535d40468b55"
+],
+"coos-data/cops.f570d45af8.bin": [
+4864567,
+"f570d45af860e2e721ef4eb0bc509c4c6883e723760447e9d4a3dad03e4f48c5"
+],
+"coos-data/dreams.10d1e0b000.bin": [
+1144730,
+"10d1e0b000539170c95169f57364c189581c3d468ffa7e1ffafb8d1a3efc0dbd"
+],
+"coos-data/far.8cb653a4b1.bin": [
+1929880,
+"8cb653a4b1a46b0de9efd8301d549b5e8cfedc60e5f6e36bbd69b5148a056f42"
+],
+"coos-data/flora.206cb8cb5e.bin": [
+1021358,
+"206cb8cb5eb981c4d65e1fe1a0ef54b99a8ceeec8d494ee857ffb02d960822ab"
+],
+"coos-data/gamble.8241273ee5.bin": [
+1794169,
+"8241273ee54062cf7c7a6a809a3733e885929798d168fdef29ceab2b67943b3c"
+],
+"coos-data/ground.a715ff7542.bin": [
+748440,
+"a715ff7542c52a3d81f8b1cb1e649831af03b8875ad4f032d05f952366d72a51"
+],
+"coos-data/photo-core.1cc67325e0.bin": [
+2992480,
+"1cc67325e0cd644d8ec746c90fbfae7acd50c101741b40bce32f0b7a131f33d0"
+],
+"coos-data/photo-detail.a7c74337cc.bin": [
+674394,
+"a7c74337cc5e38a0f6d44641f04c3cb93c10bd936c11c9ff625d4dfad83b24ff"
+],
+"coos-data/photo.89071c67c9.bin": [
+1871656,
+"89071c67c91f4f50ee40f720f551d99cf1be9702efb80d81ba4d2899ad652c54"
+],
+"coos-data/rain.220553e7c9.bin": [
+280845,
+"220553e7c983bbcd6c6bf7afe05026fdb0c6adbd2e296326e9c1978f66e34953"
+],
+"coos-data/roof.d3ea85cff5.bin": [
+160749,
+"d3ea85cff525433e7ef02c62849429f04d536d77c37b1902fa07fac825b2f74a"
+],
+"coos-data/three.958fa175ab.js": [
+616440,
+"958fa175aba382bfc563cff6133ac63cf37f50738ee68274dbfcfebc244b4a38"
+],
+"coos-data/tiles.1e6033f21a.bin": [
+14504900,
+"1e6033f21aa23ee9b630e57fe93c49172b71ce5ea73f31e8887ae19d01cbc564"
+],
+"coos-data/world.09b0595e30.bin": [
+2249247,
+"09b0595e3008198f4a0acd86d9d300f64b63f57a352e894c3633b6b533897847"
+],
+"coos-app/afternoon.webp": [
+125140,
+"3faaad0d4eef5cf18aeab331ca9ec5bb5d1117b86a5d0c0f2673e384cfeefca3"
+],
+"coos-app/home.html": [
+15545,
+"07172ff5acd78084855047dd17a496b52d44c2ecbb59eeb746508c4bfd40bcfc"
+],
+"coos-app/morning.webp": [
+112160,
+"054deb69bac25d7bfeb44c5a5a66a357f90169cd2f0cce576e869a529a0366c1"
+],
+"coos-app/net.json": [
+16,
+"cfed343345c655b54878575bac63ed5a4bfe72ccc10867ef48e6c1877f55b8f1"
+],
+"coos-app/news.json": [
+1092,
+"b898698589d945ec1584c719fb42e9610a8aaeeeefc75c4e33ace4914d294ea7"
+],
+"coos-app/night.webp": [
+87738,
+"0c9e9684656817768623547a0d1a15fad4ee68386e98b702be6bef46c85b4c29"
+],
+"coos-app/sunset.webp": [
+116946,
+"f97dd55047c127c276a0969fd3b94797c804222ea8a7a58e19e46b2df5a9e93e"
+]
+}
+}
