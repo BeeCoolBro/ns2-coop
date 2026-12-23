@@ -151,6 +151,7 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #obja{width:38px;height:38px;flex:none;margin-top:-3px}#obja svg{width:100%;height:100%;display:block;fill:#fff;transition:transform .2s var(--ease)}#obja:empty{display:none}
 #obj b{display:block;font-size:20px;line-height:25px;font-weight:700}#obj small{display:block;font-size:16px;line-height:21px;font-weight:600}
 #obj .t{order:3;margin-left:auto;padding-left:14px;font-weight:700;font-size:28px;line-height:32px;font-variant-numeric:tabular-nums}#obj .t:empty{display:none}
+#sldot{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--paint);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4);pointer-events:none;z-index:4}#sldot[hidden]{display:none}
 #tips{position:absolute;right:24px;top:20px;display:grid;gap:6px;justify-items:end;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;transition:opacity .5s var(--ease)}#tips.dim{opacity:0}
 #tips span{display:flex;align-items:center;gap:4px}#tips kbd{text-shadow:none}#tips em{font-style:normal;margin-right:6px;padding-top:2px}
 #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:var(--plate);border:0;border-radius:10px;padding:10px 20px 10px 10px;font-weight:700;font-size:18px;pointer-events:auto;cursor:pointer;display:flex;gap:12px;align-items:center}#prompt kbd{font-size:18px;min-width:34px;height:34px;border-radius:6px}
@@ -420,6 +421,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 </div>
 
 <div id="pad" hidden><div id="padw"><svg viewBox="0 0 124 124" aria-hidden="true"><path class="u" d="M54 19l8-8 8 8"/><path class="d" d="M54 105l8 8 8-8"/><path d="M19 54l-8 8 8 8M105 54l8 8-8 8"/></svg><i></i></div></div>
+<i id="sldot" hidden></i>
 <div id="hud" hidden>
   <div id="stats"><span id="money">$0</span><span id="buoys">0<small> of 30 buoys</small></span><span id="netn" hidden></span></div>
   <div id="obj" hidden><div id="obja"></div><span class="t" id="objt"></span><div><b id="objh"></b><small id="objs"></small></div></div>
@@ -3234,6 +3236,8 @@ function resetToRoad() {
 // where tyres grip best (radians of slip), and how sharply they get there
 const TYRE = { front: 0.105, kF: Math.tan(Math.PI / 3) / 0.115, kR: Math.tan(Math.PI / 2.64) / 0.125 };
 const _wh = [0, 0, 0, 0], _wk = [0, 0, 0, 0];
+// a hop falls as a hop does. Past that, every second in the air weighs one more g, so no jump hangs up there for ever
+const FALL = 46, airG = t => G * (1 + Math.max(0, t - 0.7));
 function carStep(dt) {
   const c = car, sp = c.spec;
   const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
@@ -3262,13 +3266,13 @@ function carStep(dt) {
   // vertical: a soft suspension riding the 4-wheel ground plane. The springs can push hard but
   // only gravity pulls the car down, so it stays planted over bumps and dips and only leaves
   // the ground where the road falls away faster than gravity (real crests, ramps, jumps).
-  const vf0 = c.vx * fx + c.vz * fz, vl0 = c.vx * rx + c.vz * rz;
+  const vf0 = c.vx * fx + c.vz * fz, vl0 = c.vx * rx + c.vz * rz, gA = c.onGround ? G : airG(c.air);
   // the ground's vertical speed under the car (half on, half off a roof edge there is no slope to ride up)
   const gRate = onRoof % 4 ? 0 : clamp(slopeF * vf0 + slopeR * vl0, -30, 30);
   if (c.y - gy < 0.3) {
     const k = 320, d = 36;
-    c.vy += Math.max(-G, k * (gy - c.y) + d * (gRate - c.vy)) * dt;
-  } else c.vy -= G * dt;
+    c.vy += Math.max(-gA, k * (gy - c.y) + d * (gRate - c.vy)) * dt;
+  } else c.vy = Math.max(Math.min(c.vy, -FALL), c.vy - gA * dt);
   c.y += c.vy * dt;
   if (c.y < gy - 0.12) {                       // bottomed out
     if (c.vy < gRate) { c.impact = Math.max(c.impact, (gRate - c.vy) * 0.5); c.vy = gRate; }
@@ -4447,7 +4451,7 @@ function tick(dt) {
     updateDetail(); updateSigns(); updateLots(); updateRoadside(camera.position.x, camera.position.z);
     if (playing) updateBuildings(camera.position.x, camera.position.z); else updateBuildings(MENU_CAM.x, MENU_CAM.z);
   }
-  netTick(dt); rideLate(dt); if (GAME.br && !playing) brTick(dt); brLobbyTick(dt); updateBuoys(GAME.t); rampTick(dt); holyTick(dt); roomLife(dt); bagTick(dt); fishTick(dt); lampTick();
+  netTick(dt); rideLate(dt); if (GAME.br && !playing) brTick(dt); brLobbyTick(dt); updateBuoys(GAME.t); rampTick(dt); holyTick(dt); roomLife(dt); bagTick(dt); fishTick(dt); lampTick(); mouseTick();
   updateRain(dt);
   updateAudio(dt, playing); casMusic(dt);
   // light, sky and water follow the camera
@@ -6988,15 +6992,15 @@ function updateFoot(dt) {
   const M = W.M; F.x = clamp(F.x, M.minx + 12, M.minx + M.w - 12); F.z = clamp(F.z, M.minz + 12, M.minz + M.h - 12);
   const gy = footGround(F.x, F.z, F.y, F.room), wet = gy < -0.75 && F.y < -0.35; F.wet = wet;
   if (wet) { F.vy = 0; F.y = lerp(F.y, -0.85 + 0.06 * Math.sin(GAME.t * 2), Math.min(1, dt * 6)); F.ground = false; if (input.hb && mv) { F.vy = 7; F.y += 0.4; } } else if (F.ground) { if (gy < F.y - 0.55) { F.ground = false; F.vy = 0; } else F.y = lerp(F.y, gy, Math.min(1, dt * 24)); if (input.hb && mv && !F.jumpHeld) { F.vy = 12.6; F.ground = false; F.y += 0.05; blip((ctx, t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(420, t + 0.09); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.13); }); } } else { F.vy -= (F.float && F.vy < 0 ? 8 : 42) * dt; if (F.float) F.vy = Math.max(F.vy, -3.2); F.y += F.vy * dt; if (F.room && F.y + 1.9 > F.room.fy + F.room.h && F.vy > 0) F.vy = 0; if (F.y <= gy) { if (F.vy < -26 && !F.soft) knockOut(0, 0, 'That was a long way down'); F.y = gy; F.vy = 0; F.ground = true; } }
-  F.jumpHeld = input.hb && F.ground; F.speed = Math.hypot(F.vx, F.vz); if (F.lock) F.yaw = F.cam.yaw; else if (l) F.yaw += wrapAng(Math.atan2(-tx, -tz) - F.yaw) * (1 - Math.exp(-dt * 16)); if (F.face != null) F.yaw += wrapAng(F.face - F.yaw) * (1 - Math.exp(-dt * 12));
+  F.jumpHeld = input.hb && F.ground; F.speed = Math.hypot(F.vx, F.vz); if (faceView()) F.yaw = F.cam.yaw; else if (l) F.yaw += wrapAng(Math.atan2(-tx, -tz) - F.yaw) * (1 - Math.exp(-dt * 16)); if (F.face != null) F.yaw += wrapAng(F.face - F.yaw) * (1 - Math.exp(-dt * 12));
   F.st = wet ? 'swim' : !F.ground ? 'air' : F.speed > 0.6 && !F.skate ? 'walk' : F.act || 'idle'; av.group.position.set(F.x, F.y - (F.lean || 0) * 0.2, F.z); av.group.rotation.set(wet ? -0.9 : F.lean || 0, F.yaw, 0, 'YXZ'); av.pose(F.leap > 0 ? 'cheer' : F.downT > 0 ? 'idle' : F.st, F.speed, dt); syncFoot(); footCamera(dt); footPrompts(dt);
 }
 function footCamera(dt) {
   if (FOOT.view) { FOOT.view(dt); return; }
-  const F = FOOT, C = F.cam, R = F.room, hx = F.x, hy = F.y + 1.62, hz = F.z; if (!R && !camState.lock && F.speed > 1 && !F.lock && C.t > 1.5) C.yaw += wrapAng(F.yaw - C.yaw) * Math.min(1, dt * 0.55) * (Math.abs(wrapAng(F.yaw - C.yaw)) < 2.2 ? 1 : 0); C.t = (C.t || 0) + dt;
-  const cp = Math.cos(C.pitch), sp = Math.sin(C.pitch), sh = F.lock ? 0.95 : 0, D = Math.min(C.d, R ? R.hall ? 7 : 4.0 : 99), dx = Math.sin(C.yaw) * cp * D + Math.cos(C.yaw) * sh, dy = sp * D, dz = Math.cos(C.yaw) * cp * D - Math.sin(C.yaw) * sh; let t = 1; const st = Math.max(6, Math.ceil(D / 0.22)), far = R ? lerp(-2.6, -0.1, smoothstep(0.5, 2, toRoom(R, hx, hz)[1])) : 0;      // just inside the door the camera may still hang back in the street
+  const F = FOOT, C = F.cam, R = F.room, hx = F.x, hy = F.y + 1.62, hz = F.z; if (!R && !camState.lock && F.speed > 1 && !faceView() && C.t > 1.5) C.yaw += wrapAng(F.yaw - C.yaw) * Math.min(1, dt * 0.55) * (Math.abs(wrapAng(F.yaw - C.yaw)) < 2.2 ? 1 : 0); C.t = (C.t || 0) + dt;
+  const cp = Math.cos(C.pitch), sp = Math.sin(C.pitch), sh = C.sh = Math.abs((faceView() ? 0.95 : 0) - (C.sh || 0)) < 0.004 ? faceView() ? 0.95 : 0 : lerp(C.sh || 0, faceView() ? 0.95 : 0, 1 - Math.exp(-dt * 13)), D = Math.min(C.d, R ? R.hall ? 7 : 4.0 : 99), dx = Math.sin(C.yaw) * cp * D + Math.cos(C.yaw) * sh, dy = sp * D, dz = Math.cos(C.yaw) * cp * D - Math.sin(C.yaw) * sh; let t = 1; const st = Math.max(6, Math.ceil(D / 0.22)), far = R ? lerp(-2.6, -0.1, smoothstep(0.5, 2, toRoom(R, hx, hz)[1])) : 0;      // just inside the door the camera may still hang back in the street
     for (let i = 1; i <= st; i++) { const u = i / st, x = hx + dx * u, y = hy + dy * u, z = hz + dz * u; let bad = false; if (R) { const [a, d] = toRoom(R, x, z); if (a < R.a + 0.15 || a > R.z - 0.15 || d > R.D - 0.15 || y > R.fy + R.h - 0.12 || y < R.fy + 0.15) bad = true; if (d < 0.1) bad = bad || d < far || y > R.fy + R.gt - 0.12 || a < R.fa + 0.15 || a > R.fz - 0.15; } else { if (y < surfaceAt(x, z, y + 1).h + 0.18 || blockAt(x, y, z) || trainSolid(x, y, z)) bad = true; else if (insideBuilding(x, z) && y < roofUnder(x, z, y + 30) + 0.1 && !roomAt(x, z, y - 1)) bad = true; } if (bad) { t = Math.max(0.08, (i - 1.4) / st); break; } }
-  C.k = t < (C.k ?? 1) ? t : lerp(C.k ?? 1, t, Math.min(1, dt * 5)); camera.position.set(hx + dx * C.k, hy + dy * C.k, hz + dz * C.k); camera.lookAt(hx + (F.lock ? Math.cos(C.yaw) * sh : 0), hy + (F.lock ? sp * 0 : 0), hz - (F.lock ? Math.sin(C.yaw) * sh : 0)); if (camState.shake > 0) { camState.shake = Math.max(0, camState.shake - dt * 2.5); camera.position.y += (Math.random() - 0.5) * camState.shake * 0.2; } F.av.group.visible = C.k * D > 0.55; const fov = F.zoom || 66; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 12)); camera.updateProjectionMatrix(); }
+  C.k = t < (C.k ?? 1) ? t : lerp(C.k ?? 1, t, Math.min(1, dt * 5)); camera.position.set(hx + dx * C.k, hy + dy * C.k, hz + dz * C.k); camera.lookAt(hx + Math.cos(C.yaw) * sh, hy, hz - Math.sin(C.yaw) * sh); if (camState.shake > 0) { camState.shake = Math.max(0, camState.shake - dt * 2.5); camera.position.y += (Math.random() - 0.5) * camState.shake * 0.2; } F.av.group.visible = C.k * D > 0.55; const fov = F.zoom || 66; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 12)); camera.updateProjectionMatrix(); }
   const want = R ? 1 : 0; F.in = lerp(F.in || 0, want, Math.min(1, dt * 4)); hemi.intensity = (ENV.hemi0 || hemi.intensity) + F.in * 1.1;
 }
 const ACTS = [];      // things to use on foot: { x, z, y, r, txt, fn, on }
@@ -8264,8 +8268,8 @@ function card(title, sub, onclick) { const b = uiEl('button', 'card', uiEl('b', 
 // a line of the job board
 function jobRow(k, title, sub, dist, pay, note, fn) { const c = document.createElement('canvas'); c.width = c.height = 72; c.getContext('2d').drawImage(blipImg(k), 0, 0, 72, 72); const p = uiEl('i', '', pay); if (note) p.append(uiEl('em', '', note)); const b = uiEl('button', 'jr', c, uiEl('div', '', uiEl('b', '', title), uiEl('small', '', sub)), uiEl('span', '', dist || ''), p); b.onclick = fn; return b; }
 const KEYLIST = [
-  ['Driving', [['W A S D', 'Drive and steer'], ['Space', 'Drift: hold it and steer. Handbrake when you go straight'], ['Shift', 'Nitrous, if it is fitted'], ['Drag', 'Look round'], ['Wheel', 'Zoom, all the way in for the seat'], ['C', 'Next view'], ['V', 'Camera stays put, on or off'], ['H', 'Horn'], ['L', 'Lights'], ['R', 'Back on the road'], ['F', 'Get out and walk']]],
-  ['On foot', [['W A S D', 'Walk'], ['Shift', 'Run'], ['Space', 'Jump'], ['E', 'Use, talk, start work'], ['B', 'Buy, at a shop counter'], ['H', 'Next thing in your hand'], ['X', 'Eat it, play it, ride it'], ['F', 'Get in, yours or a friend’s, or out'], ['G', 'Call a taxi'], ['R', 'Bring the car']]],
+  ['Driving', [['W A S D', 'Drive and steer'], ['Space', 'Drift: hold it and steer. Handbrake when you go straight'], ['Shift', 'Nitrous, if it is fitted'], ['Drag', 'Look round'], ['Ctrl', 'Shift lock: look round without holding a button'], ['Wheel', 'Zoom, all the way in for the seat'], ['C', 'Next view'], ['V', 'Camera stays put, on or off'], ['H', 'Horn'], ['L', 'Lights'], ['R', 'Back on the road'], ['F', 'Get out and walk']]],
+  ['On foot', [['W A S D', 'Walk'], ['Shift', 'Run'], ['Ctrl', 'Shift lock: the mouse turns you'], ['Space', 'Jump'], ['E', 'Use, talk, start work'], ['B', 'Buy, at a shop counter'], ['H', 'Next thing in your hand'], ['X', 'Eat it, play it, ride it'], ['F', 'Get in, yours or a friend’s, or out'], ['G', 'Call a taxi'], ['R', 'Bring the car']]],
   ['Fishing', [['X', 'Cast, with a rod in your hand by any water'], ['Space', 'Hold to cast. Press when the float goes under. Hold to reel'], ['A D', 'Turn. Lean against a big one while it runs'], ['E', 'Keep it'], ['X', 'Let it go'], ['F', 'Stop, or walk off holding your catch']]],
   ['Fists and guns', [['Q', 'Draw, next weapon, put away'], ['1 9', 'Pick a weapon'], ['Click', 'Hit or shoot'], ['Right click', 'Aim'], ['R', 'Reload'], ['E', 'Rob a till, take cash, take a car']]],
   ['On police duty', [['1 7', 'Your tools: spikes, grappler and the rest'], ['0', 'Swap cars before a chase starts'], ['E', 'On foot, tackle them'], ['Y N', 'Take a call, or leave it']]],
@@ -8305,7 +8309,7 @@ function fillTab(id) {
 // ------------------------------------------------------------ the keys in the corner: there when you need them, then out of the way
 let tipT = 0;
 function updateTips() {
-  const k = kindOf(), L = RIDE.id != null ? [['F', 'Get out'], ['C', 'Camera'], ['T', 'Chat'], ['M', 'Map'], ['Esc', 'Menu']] : FOOT.on ? [['E', 'Use'], ...(FOOT.park ? [['F', 'Get in']] : []), ['G', 'Taxi'], ...(bagList().length ? [['H', 'Hold something']] : []), ['Q', 'Fists, guns'], ['Shift', 'Run'], ['M', 'Map'], ['J', 'Jobs']] : k === 'plane' ? [['W', 'S', 'Throttle'], ['A', 'D', 'Bank'], ['↑', '↓', 'Climb, dive'], ['R', 'Back to base'], ['M', 'Map']] : k === 'boat' ? [['W', 'S', 'Throttle'], ['A', 'D', 'Steer'], ['R', 'Back to deep water'], ['M', 'Map'], ['J', 'Jobs']] : [['F', 'Get out'], ['Space', 'Drift'], ['M', 'Map'], ['J', 'Jobs'], ['C', 'Camera'], ['R', 'Reset'], ['Esc', 'Menu']];
+  const k = kindOf(), L = RIDE.id != null ? [['F', 'Get out'], ['C', 'Camera'], ['T', 'Chat'], ['M', 'Map'], ['Esc', 'Menu']] : FOOT.on ? [['E', 'Use'], ...(FOOT.park ? [['F', 'Get in']] : []), ['G', 'Taxi'], ...(bagList().length ? [['H', 'Hold something']] : []), ['Q', 'Fists, guns'], ['Shift', 'Run'], ['Ctrl', 'Shift lock'], ['M', 'Map'], ['J', 'Jobs']] : k === 'plane' ? [['W', 'S', 'Throttle'], ['A', 'D', 'Bank'], ['↑', '↓', 'Climb, dive'], ['R', 'Back to base'], ['M', 'Map']] : k === 'boat' ? [['W', 'S', 'Throttle'], ['A', 'D', 'Steer'], ['R', 'Back to deep water'], ['M', 'Map'], ['J', 'Jobs']] : [['F', 'Get out'], ['Space', 'Drift'], ['Ctrl', 'Shift lock'], ['M', 'Map'], ['J', 'Jobs'], ['C', 'Camera'], ['R', 'Reset'], ['Esc', 'Menu']];
   { const b = document.querySelector('#touch .jmp'), dr = !FOOT.on && k === 'car'; b.textContent = dr ? 'Drift' : 'Jump'; } const t = $('tips'); t.innerHTML = ''; for (const r of L) t.append(uiEl('span', '', uiEl('em', '', r[r.length - 1]), ...r.slice(0, -1).map(q => uiEl('kbd', '', q)))); t.classList.remove('dim'); tipT = 22;
 }
 // the arrow on the guide sign: which way the route goes from here
@@ -8436,27 +8440,56 @@ function updateCamera(dt) {
 }
 // what the browser does with the mouse on its own, and must not do here: its menu on right click, and dragging off a picture of the page.
 // Turning the camera takes hold of the mouse until you let go of the button, so it cannot slide out of the game and click on something else.
-// (Firefox opens its menu whatever the page says while Shift is down, and Shift is the run key. Not while the page holds the mouse, so there the right button takes hold at once.
-// It also shows a note each time the mouse is taken: keep it a moment after a turn, in case another follows)
-const MOUSE = { hold: 0, dn: false, far: 0, tm: 0, ff: /firefox/i.test(navigator.userAgent) };
+// Ctrl is shift lock: the mouse is held for good and turns the view without a button, and on foot you face where you look.
+// Firefox (and Zen) only hands over the mouse during a real press: a button, or a key that is not Ctrl, Shift or Esc. So there a drag asks for it at the press, and shift lock
+// follows the loose mouse until the next press of anything. It also shows a note each time: keep hold a moment after a turn, in case another follows
+const MOUSE = { hold: 0, dn: false, far: 0, tm: 0, ff: /firefox/i.test(navigator.userAgent), lock: false, own: 0, ct: -1e9, cd: false };
+const mouseMine = () => document.pointerLockElement === canvas;
+const faceView = () => FOOT.lock || MOUSE.lock && !FOOT.ride;      // on foot: turned the way you look, seen over the shoulder
+const mouseWanted = () => MOUSE.lock && GAME.state === 'drive' && !GAME.br && !FSH.on && !MG.on && !WATCH.id && $('chatin').hidden;
+function mouseAsk(no) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(no || (() => {})); } catch (x) { if (no) no(); } }
+function mouseDrop() { if (document.pointerLockElement) { MOUSE.own = 1; document.exitPointerLock(); } }
+function shiftLock(on) {
+  if (on === MOUSE.lock) return; MOUSE.lock = on; MOUSE.hold = 0; clearTimeout(MOUSE.tm); toast(on ? 'Shift lock on' : 'Shift lock off', on ? 'The mouse turns the view. Ctrl lets it go' : '');
+  if (on) { if (!mouseMine() && mouseWanted()) mouseAsk(); } else if (!CR.arm && !GAME.br) mouseDrop(); mouseTick();
+}
+// each frame: a menu that opens gets the mouse, whatever opened it. The pointer stays hidden while shift lock waits for its press
+function mouseTick() {
+  const w = mouseWanted(); if (MOUSE.lock && !w && !GAME.br && mouseMine()) mouseDrop();
+  const h = w && !mouseMine(); if (h !== !!MOUSE.hid) { MOUSE.hid = h; canvas.style.cursor = h ? 'none' : ''; } const d = w && FOOT.on && !CR.arm && !FOOT.ride; if (d !== !!MOUSE.dot) { MOUSE.dot = d; $('sldot').hidden = !d; }
+}
 function holdMouse() {      // MOUSE.pt: what the last press was made with. A tap also sends mousedown, and must not count as a mouse button
   addEventListener('pointerdown', e => { MOUSE.pt = e.pointerType || 'mouse'; }, true);
   addEventListener('contextmenu', e => e.preventDefault()); const typing = e => /^(INPUT|TEXTAREA)$/.test(e.target.tagName || ''); for (const k of ['dragstart', 'selectstart']) addEventListener(k, e => { if (!typing(e)) e.preventDefault(); });
   canvas.draggable = false; canvas.addEventListener('mousedown', e => { e.preventDefault(); const s = getSelection(), a = document.activeElement; if (s && s.rangeCount) s.removeAllRanges(); window.focus(); if (a && a !== canvas && a !== document.body) a.blur(); canvas.focus({ preventScroll: true }); });
-  const mine = () => document.pointerLockElement === canvas, spare = () => !GAME.br && !CR.arm, no = () => { MOUSE.hold = 0; };      // hold 1: ours, 2: asked for but no longer wanted
-  const take = () => { clearTimeout(MOUSE.tm); if (MOUSE.hold === 2) MOUSE.hold = 1; if (MOUSE.hold || document.pointerLockElement || !spare() || GAME.state !== 'drive' || FSH.on || MG.on) return; MOUSE.hold = 1; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(no); } catch (x) { no(); } };
-  const give = () => { clearTimeout(MOUSE.tm); if (!MOUSE.hold || MOUSE.dn) return; if (!mine()) { MOUSE.hold = 2; return; } MOUSE.hold = 0; if (spare()) document.exitPointerLock(); };
-  canvas.addEventListener('mousedown', e => { if (MOUSE.pt !== 'mouse') return; MOUSE.dn = true; MOUSE.far = 0; if (MOUSE.hold || MOUSE.ff && e.button === 2) take(); });
-  addEventListener('mousemove', e => { if (MOUSE.pt !== 'mouse') return; const d = Math.abs(e.movementX) + Math.abs(e.movementY); if (MOUSE.dn && !e.buttons) up(); if (MOUSE.dn) { MOUSE.far += d; if (!MOUSE.hold && MOUSE.far > 4) take(); } else if (MOUSE.hold === 1 && (MOUSE.far += d) > 24) give(); });
+  const mine = mouseMine, spare = () => !GAME.br && !CR.arm && !MOUSE.lock, no = () => { MOUSE.hold = 0; };      // hold 1: ours, 2: asked for but no longer wanted
+  const take = () => { clearTimeout(MOUSE.tm); if (MOUSE.hold === 2) MOUSE.hold = 1; if (MOUSE.hold || document.pointerLockElement || !spare() || GAME.state !== 'drive' || FSH.on || MG.on) return; MOUSE.hold = 1; mouseAsk(no); };
+  const give = () => { clearTimeout(MOUSE.tm); if (!MOUSE.hold || MOUSE.dn) return; if (!mine()) { MOUSE.hold = 2; return; } MOUSE.hold = 0; if (spare()) mouseDrop(); };
+  canvas.addEventListener('mousedown', e => { if (MOUSE.pt !== 'mouse') return; MOUSE.dn = true; MOUSE.far = 0; if (MOUSE.hold || MOUSE.ff && e.button !== 1) take(); });
+  addEventListener('mousemove', e => { if (MOUSE.pt === 'touch') return; const d = Math.abs(e.movementX) + Math.abs(e.movementY); if (MOUSE.dn && !e.buttons) up(); if (MOUSE.dn) { MOUSE.far += d; if (!MOUSE.hold && MOUSE.far > 4) take(); } else if (MOUSE.hold === 1 && (MOUSE.far += d) > 24) give();
+    if (e.target === canvas && !mine() && !CR.arm && mouseWanted()) { const k = lookK(false), x = -e.movementX * k, y = e.movementY * k * 0.81; if (FOOT.on) { const C = FOOT.cam; C.yaw = wrapAng(C.yaw + x); C.pitch = clamp(C.pitch + y, -1.1, 1.25); C.t = 0; } else camTurn(x, y); } });
   const up = () => { MOUSE.dn = false; MOUSE.far = 0; if (MOUSE.hold) { clearTimeout(MOUSE.tm); MOUSE.tm = setTimeout(give, MOUSE.ff ? 900 : 60); } };
-  addEventListener('mouseup', e => { if (MOUSE.dn && !e.buttons) up(); }); addEventListener('blur', () => { MOUSE.dn = false; give(); });
-  document.addEventListener('pointerlockchange', () => { if (!mine()) MOUSE.hold = 0; else if (MOUSE.hold === 2) { MOUSE.hold = 0; if (spare()) document.exitPointerLock(); } });
+  addEventListener('mouseup', e => { if (MOUSE.dn && !e.buttons) up(); }); addEventListener('blur', () => { MOUSE.dn = MOUSE.cd = false; give(); });
+  document.addEventListener('pointerlockchange', () => {
+    if (mine()) { if (MOUSE.hold === 2) { MOUSE.hold = 0; if (spare()) mouseDrop(); } else if (!spare()) MOUSE.hold = 0; mouseTick(); return; }
+    const own = MOUSE.own; MOUSE.own = MOUSE.hold = 0; mouseTick(); if (!own && !CR.arm && mouseWanted() && document.hasFocus()) openPause();      // Esc took it away
+  });
+  // shift lock
+  const again = () => { if (!mine() && mouseWanted()) mouseAsk(); };
+  addEventListener('keydown', e => {
+    if (e.key === 'Control') { if (!e.repeat) { MOUSE.ct = performance.now(); MOUSE.cd = true; if (GAME.state === 'drive' && !GAME.br && !CR.arm && !typing(e) && !e.altKey) shiftLock(!MOUSE.lock); } return; }
+    if (e.ctrlKey && !e.altKey && GAME.state === 'drive' && !typing(e) && /^(Key|Digit|Arrow|Space)/.test(e.code)) e.preventDefault();      // Ctrl and S must not save the page, nor Ctrl and R load it again
+    if (e.key !== 'Escape') again();
+  });
+  addEventListener('keyup', e => { if (e.key === 'Control') MOUSE.cd = false; else if (e.key !== 'Escape') again(); }); canvas.addEventListener('mousedown', again); addEventListener('click', again);
+  // W is the pedal, and Ctrl and W closes the tab: the browser asks first
+  addEventListener('beforeunload', e => { if (GAME.state === 'drive' && (MOUSE.cd || performance.now() - MOUSE.ct < 1200)) { e.preventDefault(); e.returnValue = ''; } });
 }
 function bindCamera() {
   const pts = new Map(); let pinch = 0;
   canvas.addEventListener('pointerdown', e => { if (GAME.state !== 'drive') return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (!FOOT.on) try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* the pointer is already gone */ } });
   canvas.addEventListener('pointermove', e => {
-    if (document.pointerLockElement === canvas) { if (!FOOT.on && e.buttons) { const k = lookK(false); camTurn(-e.movementX * k, e.movementY * k * 0.81); } return; }
+    if (document.pointerLockElement === canvas) { if (!FOOT.on && (e.buttons || MOUSE.lock)) { const k = lookK(false); camTurn(-e.movementX * k, e.movementY * k * 0.81); } return; }
     const p = pts.get(e.pointerId); if (!p) return; if (!e.buttons) { pts.delete(e.pointerId); return; } const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) camZoom(Math.log(pinch / Math.max(20, d)) * 7); pinch = Math.max(20, d); return; }
     pinch = 0; if (!FOOT.on) { const k = lookK(e.pointerType === 'touch'); camTurn(-dx * k, dy * k * 0.81); }
@@ -8748,7 +8781,7 @@ function buildGTRamp() {
   for (let u = -34; u < G.L + 3; u += 1.5) for (let v = -G.hw - 25; v < G.hw + 3; v += 1.5) { if (v < -G.hw - 3 && u > 9) continue; LOTS.clear.add(clearKey(...gtrAt(u, v))); }
 }
 // the red arrows are boost strips: anyone who drives up it leaves fast enough to land on the far bank, 280 m away
-Object.assign(GTR, { go: 43.5, aim: 330, from: null });
+Object.assign(GTR, { go: 75.5, aim: 330, from: null });
 function gtrTick(dt) {
   const G = GTR, c = car; if (c.spec.kind || !G.up) return; const a = c.x - G.x, b = c.z - G.z, u = a * G.dx + b * G.dz, v = b * G.dx - a * G.dz;
   if (u > 1 && u < G.L + 1.5 && Math.abs(v) < G.hw + 0.4 && c.y > G.y - 0.5 && c.y < G.y + G.H + 6) {
@@ -9746,7 +9779,7 @@ function crWreck(c) { if (c.dead) return; c.dead = true; c.hp = 0; const y = c.y
 const crList = () => ['fist', ...(GAME.guns.crowbar ? ['crowbar'] : []), ...GKEY.filter(k => GAME.guns[k]), ...TKEY.filter(k => GAME.guns[k] && GAME.guns[k].m > 0)], crName = k => k === 'fist' ? 'Fists' : k === 'crowbar' ? 'Crowbar' : GUNS[k] ? GUNS[k].n : THROWS[k].n;
 function crArm(k, quiet) {
   if (k === CR.arm) return; if (k && (!CR.live || !FOOT.on || GAME.br || CR.out || SHIFT.on || MG.on || driven() || WATCH.id || FOOT.wet)) return; const F = FOOT, av = F.av; CR.arm = k; BR.fire = BR.zoomed = false; if (BR.on) return;
-  if (!k) { F.lock = false; F.zoom = 0; F.fast = F.slow = 1; F.cam.d = 5.4; BR.rel = 0; BR.cook = false; brArc(false); BR.inv = [null, null, null, null, null]; BR.sel = -1; BR.fist = false; BR.use = null; BR.spin = 0; if (av) { av.give(null); av.two = false; av.aim = null; av.load = -1; } const m = BR.men.get('me'); if (m) m.held = null; if (document.pointerLockElement && GAME.state === 'drive') { CR.unl = 1; document.exitPointerLock(); } if (!quiet) hiss(0.05, 0.09, 1100); }
+  if (!k) { F.lock = false; F.zoom = 0; F.fast = F.slow = 1; F.cam.d = 5.4; BR.rel = 0; BR.cook = false; brArc(false); BR.inv = [null, null, null, null, null]; BR.sel = -1; BR.fist = false; BR.use = null; BR.spin = 0; if (av) { av.give(null); av.two = false; av.aim = null; av.load = -1; } const m = BR.men.get('me'); if (m) m.held = null; if (document.pointerLockElement && GAME.state === 'drive' && !MOUSE.lock) { CR.unl = 1; MOUSE.own = 1; document.exitPointerLock(); } if (!quiet) hiss(0.05, 0.09, 1100); }
   else { bagAway(); fxInit(); BR.ammo = GAME.ammo; BR.fist = k === 'fist'; BR.sel = k === 'fist' || k === 'crowbar' ? -1 : 0; BR.inv = [GUNS[k] ? ['g', k, 0, GAME.guns[k].m] : THROWS[k] ? ['t', k, GAME.guns[k].m] : null, null, null, null, null]; BR.rel = 0; BR.bq = 0; BR.cool = 0.2; BR.spin = 0; BR.bloom = 0; BR.cook = false; brArc(false); const m = crMe(); m.held = null; F.lock = true; if (!quiet) hiss(0.06, 0.08, 1500); if (GUNS[k]) gunClicks && blip((c, t) => sTone(c, t, AU.master, { v: 0.08, d: 0.04, f0: 1800, f1: 900, type: 'square' })); if (!GAME.touch && !document.pointerLockElement && document.hasFocus()) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { BR.noLock = true; }); } catch (e) { BR.noLock = true; } } } crGun();
 }
 function crNext(s = 1) { const L = [null, ...crList()], i = L.indexOf(CR.arm); crArm(L[(i + s + L.length) % L.length]); }
