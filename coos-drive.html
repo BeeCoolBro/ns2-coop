@@ -319,8 +319,8 @@ body:has(#pause:not([hidden])) #tmenu,body:has(#menu:not([hidden])) #tmenu,body:
 
 @media(max-width:560px){#crend b{font-size:38px;line-height:46px}#crend .gsign{padding:22px 28px 16px;text-align:center}}
 /* ---------- phones: a screen of their own. Sizes are for a screen 380 high on its side, or 390 wide upright; --z stretches the lot to the real one ---------- */
-#pad{position:fixed;left:0;bottom:0;width:44%;height:60%;z-index:5;touch-action:none}#pad[hidden]{display:none}.port #pad{width:56%;height:42%}
-#padw{--px:88px;--py:86px;position:absolute;left:var(--px);bottom:var(--py);width:124px;height:124px;margin:0 0 -62px -62px;border-radius:50%;background:rgba(12,14,15,.34);border:2px solid rgba(241,244,240,.5);transform:translate(var(--dx,0),var(--dy,0));opacity:.8;transition:transform .16s var(--ease),opacity .16s var(--ease)}.port #padw{--px:90px;--py:112px}#padw.on{opacity:1;transition:none}
+#pad{position:fixed;left:0;bottom:0;width:178px;height:176px;z-index:5;touch-action:none}#pad[hidden]{display:none}.port #pad{width:180px;height:202px}
+#padw{--px:88px;--py:86px;position:absolute;left:var(--px);bottom:var(--py);width:124px;height:124px;margin:0 0 -62px -62px;border-radius:50%;background:rgba(12,14,15,.34);border:2px solid rgba(241,244,240,.5);opacity:.8;transition:opacity .16s var(--ease)}.port #padw{--px:90px;--py:112px}#padw.on{opacity:1;transition:none}
 #padw i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(241,244,240,.86);transform:translate(var(--kx,0),var(--ky,0));transition:transform .12s var(--ease)}#padw.on i{transition:none;background:var(--t1)}
 #padw svg{position:absolute;inset:-2px;width:124px;height:124px;fill:none;stroke:rgba(241,244,240,.7);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#padw[data-g=go] .u{stroke:#5fe39f;stroke-width:4.5}#padw[data-g=stop] .d{stroke:#ff7b6b;stroke-width:4.5}
 #touch,#brtouch{position:fixed;inset:0;z-index:12;pointer-events:none}#brtouch{z-index:13}
@@ -365,7 +365,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 /* phones: the match */
 .mob #brinfo{right:62px;top:12px;font-size:12px;line-height:16px;gap:0}.mob #brinfo b{font-size:17px}.mob #hud.br #stats{display:none}.mob #brkeys,.mob #brammo small{display:none}.mob #brcomp{top:10px;width:32%;height:34px}.mob #brfeed{left:130px;top:52px;font-size:12px}.mob #brright{position:static;display:block}.mob #brslots{right:auto;left:50%;transform:translateX(-50%);bottom:8px;gap:4px}.mob .sl{width:42px;height:42px;border-radius:7px}.mob .sl img{height:27px;inset:7px 2px 0;width:calc(100% - 4px)}.mob .sl kbd{display:none}.mob .sl b{font-size:12px;right:4px;bottom:3px}.mob .sl.on{transform:translateY(-4px)}
 .mob #brbars{bottom:62px;width:220px;gap:3px}.mob .brbar{height:17px}.mob .brbar b{font-size:12px;line-height:18px;top:1px;right:7px}.mob #brsh{height:13px}.mob #brsh b{font-size:11px;line-height:14px;top:0}.mob #brammo{position:absolute;right:auto;left:50%;transform:translateX(-50%);bottom:102px;text-align:center}.mob #brammo b{font-size:20px;line-height:22px}.mob #brammo span{font-size:13px}.mob #brout{top:21%;font-size:14px;padding:8px 14px 4px}.mob #hud.br #prompt{bottom:128px!important}.mob #brspec{bottom:66px;padding:5px}.mob #brspec kbd{display:none}.mob #brspec button:after{content:"";width:9px;height:9px;border:solid var(--t1);border-width:2.5px 0 0 2.5px;rotate:-45deg;display:inline-block}.mob #brspec #brsn:after{rotate:135deg}.mob #brspec #brsl:after{display:none}.mob #brspec>div{min-width:140px}.mob #brspec b{font-size:15px;line-height:19px}.mob #brspec span{font-size:12px}.mob:has(#hud.br) #toast{top:27%;font-size:16px;line-height:20px;padding:8px 14px 5px;max-width:44%}
-.port #brcomp{top:128px;width:70%}.port #brslots{bottom:238px;left:12px;transform:none}.port #brbars{bottom:290px;left:12px;transform:none}.port #brammo{bottom:330px;left:12px;transform:none}.port #hud.br #prompt{bottom:350px!important}.port:has(#hud.br) #toast{top:32%;max-width:80%}.port #brspec{bottom:120px}.port #pad:has(+ #hud.br){height:26%}
+.port #brcomp{top:128px;width:70%}.port #brslots{bottom:238px;left:12px;transform:none}.port #brbars{bottom:290px;left:12px;transform:none}.port #brammo{bottom:330px;left:12px;transform:none}.port #hud.br #prompt{bottom:350px!important}.port:has(#hud.br) #toast{top:32%;max-width:80%}.port #brspec{bottom:120px}
 
 /* phones: fishing */
 #fshgo,#fshout{display:none;position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:2px solid rgba(241,244,240,.6);background:rgba(12,14,15,.6);font-weight:700;place-items:center;padding:3px 0 0}#fshgo{right:18px;bottom:20px;width:104px;height:104px;font-size:19px}#fshgo.hot{background:var(--paint);color:var(--a0)}#fshgo:active{background:rgba(241,244,240,.35)}#fshout{right:134px;bottom:22px;width:56px;height:56px;font-size:14px}.mob :is(#fshgo:not([hidden]),#fshout){display:grid}.mob:has(#hud.fishing) #touch .gun{display:none}#hud[data-lean=l]~#touch .l,#hud[data-lean=r]~#touch .r{background:var(--paint);color:var(--a0)}
@@ -8499,14 +8499,12 @@ const byHand = s => !GAME.touch || typeof s !== 'string' ? s : s.replace(/Press 
 const lookK = touch => 0.0052 * sens('sens') * (touch ? 1.45 / clamp(Math.min(innerWidth, innerHeight) / 390, 0.7, 1.6) : 1) * (FOOT.on && FOOT.zoom ? 0.5 * sens('aim') : 1);
 const sideBySide = () => innerWidth > 820 || innerWidth > innerHeight * 1.05;      // a shop's panel stands beside the car, or under it on an upright phone
 // In a car or a boat up is go, the sides steer and down brakes and backs up. In a plane it banks, climbs and dives
-// Put a thumb down anywhere in the lower left corner and the stick is under it. On foot it walks you, the further you push the faster.
-const PAD = { id: null, x: 0, y: 0, x0: 0, y0: 0, R: 54, b: {}, was: false, m: '' };
+// The ring stays where it is drawn: only the knob follows the thumb, and it stops at the ring however far the thumb goes. On foot it walks you, the further you push the faster.
+const PAD = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 54, b: {}, was: false, m: '' };
 const padMode = () => GAME.state !== 'drive' || WATCH.id || TAXI.ride || MG.on ? 'none' : FSH.on ? 'fish' : RIDE.id != null ? 'ride' : FOOT.on ? 'foot' : car.spec.kind || 'car';
-function padDrop() { PAD.id = null; PAD.x = PAD.y = 0; const w = $('padw'); w.classList.remove('on'); w.style.removeProperty('--dx'); w.style.removeProperty('--dy'); w.style.removeProperty('--kx'); w.style.removeProperty('--ky'); }
+function padDrop() { PAD.id = null; PAD.x = PAD.y = 0; const w = $('padw'); w.classList.remove('on'); w.style.removeProperty('--kx'); w.style.removeProperty('--ky'); }
 function padMove(x, y) {
-  let dx = x - PAD.x0, dy = y - PAD.y0; const l = Math.hypot(dx, dy), far = PAD.R * 1.5, w = $('padw').style;
-  if (l > far) { const k = (l - far) / l; PAD.x0 += dx * k; PAD.y0 += dy * k; dx -= dx * k; dy -= dy * k; w.setProperty('--dx', `${PAD.x0 - PAD.cx}px`); w.setProperty('--dy', `${PAD.y0 - PAD.cy}px`); }      // the stick comes along if the thumb wanders off
-  const k = Math.min(1, PAD.R / (Math.hypot(dx, dy) || 1)); dx *= k; dy *= k; PAD.x = dx / PAD.R; PAD.y = -dy / PAD.R; w.setProperty('--kx', `${dx}px`); w.setProperty('--ky', `${dy}px`);
+  let dx = x - PAD.cx, dy = y - PAD.cy; const w = $('padw').style, k = Math.min(1, PAD.R / (Math.hypot(dx, dy) || 1)); dx *= k; dy *= k; PAD.x = dx / PAD.R; PAD.y = -dy / PAD.R; w.setProperty('--kx', `${dx}px`); w.setProperty('--ky', `${dy}px`);
 }
 function padTick() {
   const T = $('touch'); if (T.hidden) { if (!$('pad').hidden) { $('pad').hidden = true; padDrop(); } return; }
@@ -8538,8 +8536,8 @@ function bindPad() {
   bindTaps();
   const z = $('pad'); z.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   z.addEventListener('pointerdown', e => {
-    if (PAD.id != null || GAME.state !== 'drive') return; e.preventDefault(); const w = $('padw'), c = getComputedStyle(w), q = PAD.R + 6, X = e.clientX / UI.z, Y = e.clientY / UI.z; PAD.id = e.pointerId; PAD.cx = parseFloat(c.getPropertyValue('--px')); PAD.cy = innerHeight / UI.z - parseFloat(c.getPropertyValue('--py'));      // all in the screen's own units, before it is stretched
-    PAD.x0 = clamp(X, q, innerWidth / UI.z - q); PAD.y0 = clamp(Y, q, innerHeight / UI.z - q); w.classList.add('on'); w.style.setProperty('--dx', `${PAD.x0 - PAD.cx}px`); w.style.setProperty('--dy', `${PAD.y0 - PAD.cy}px`); padMove(X, Y); try { z.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ }
+    if (PAD.id != null || GAME.state !== 'drive') return; e.preventDefault(); const w = $('padw'), c = getComputedStyle(w), X = e.clientX / UI.z, Y = e.clientY / UI.z; PAD.id = e.pointerId; PAD.cx = parseFloat(c.getPropertyValue('--px')); PAD.cy = innerHeight / UI.z - parseFloat(c.getPropertyValue('--py'));      // all in the screen's own units, before it is stretched
+    w.classList.add('on'); padMove(X, Y); try { z.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ }
   });
   z.addEventListener('pointermove', e => { if (e.pointerId === PAD.id) padMove(e.clientX / UI.z, e.clientY / UI.z); });
   for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(v, e => { if (e.pointerId === PAD.id) padDrop(); });
