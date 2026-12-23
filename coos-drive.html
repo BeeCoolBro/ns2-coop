@@ -516,7 +516,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798047372</script>
+<script>window.COOS_BUILT = 1798055596</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -947,7 +947,7 @@ function postInit() {
       if (aoOn > 0.5) { float d = texture2D(tD, vUv).x; if (d < 1.0 && t.a > 0.004) {      // the four half size spots round this one, those at its own distance counting most
         float z = 2.0 * nf.x * nf.y / (nf.y + nf.x - (d * 2.0 - 1.0) * (nf.y - nf.x)); vec2 hs = vec2(textureSize(tZ, 0)), q = vUv * hs - 0.5; ivec2 b = ivec2(floor(q)); vec2 f = q - floor(q); vec4 s = vec4(0.0); float w = 0.0;
         for (int i = 0; i < 4; i++) { ivec2 o = ivec2(i & 1, i >> 1), e = clamp(b + o, ivec2(0), ivec2(hs) - 1); float k = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) + 0.02; k /= 0.004 + abs(texelFetch(tZ, e, 0).x - z) / z; s += texelFetch(tAO, e, 0) * k; w += k; }
-        s /= w; c += t.rgb * ((mix(1.0, s.a, aoK) - 1.0) * min(t.a, 1.0) + s.rgb * (t.a > 0.97 ? 0.45 : t.a)); } }
+        s /= w; c += t.rgb * ((mix(1.0, s.a, aoK) - 1.0) * min(t.a, 1.0) + s.rgb * mix(t.a, 0.45, smoothstep(0.90, 1.0, t.a))); } }
       c = max(c, vec3(0.0)) * expo + texture2D(tB, vUv).rgb * 0.085;
       c = film(c); { float gk = clamp((c.g - max(c.r, c.b)) * 7.0, 0.0, 1.0) * smoothstep(-0.03, 0.06, c.r - c.b); c = mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))) * vec3(1.02, 1.0, 0.90), gk * 0.36); float lo = min(c.g, c.b), rk = smoothstep(0.14, 0.46, c.r - max(c.g, c.b)) * (1.0 - smoothstep(0.08, 0.36, abs(c.g - c.b) / max(c.r - lo, 1e-3))); c.gb -= lo * 0.42 * rk; }
       vec2 v = vUv - 0.5; c *= 1.0 - dot(v, v) * 0.22;
@@ -1461,12 +1461,13 @@ const HEADT = 0.78, HEADN = 0.3, HEADF = 95;      // the shadow map of your head
   }
   #ifdef RICH
   float slab(vec3 o, vec3 v, vec3 h, float far) { vec3 m = 1.0 / v, n = m * o, k = abs(m) * h, a = -n - k, b = k - n; return min(min(b.x, b.y), min(b.z, far)) - max(max(a.x, a.y), max(a.z, 0.0)); }      // how many metres of a box lie between here and the lamp
-  float boxShade(int i, vec3 p, vec3 l, float far) {
+  // N: the way the spot faces. The road under a car lies in its shadow like any other road; a spot on the car itself is only dark where the light would have to come through the body
+  float boxShade(int i, vec3 p, vec3 l, float far, vec3 N) {
     vec4 A = texelFetch(tLD, ivec2(i, 0), 0), B = texelFetch(tLD, ivec2(i, 1), 0), C = texelFetch(tLD, ivec2(i, 2), 0); vec3 f = B.xyz, r = normalize(vec3(-f.z, 0.0, f.x)), u = cross(r, f), d = p - A.xyz, o = vec3(dot(d, r), dot(d, u), dot(d, f)), v = vec3(dot(l, r), dot(l, u), dot(l, f)), h = vec3(C.w, A.w, B.w);
-    if (abs(o.x) < h.x + 0.05 && abs(o.y) < h.y + 0.05 && abs(o.z) < h.z + 0.05) return 0.0;      // that is the thing itself
-    v += vec3(lessThan(abs(v), vec3(1e-4))) * 1e-4; float w = min(h.x, 0.5) * 0.9, s;
+    v += vec3(lessThan(abs(v), vec3(1e-4))) * 1e-4; float a = 0.0, w = min(h.x, 0.5) * 0.9, s; vec3 e = abs(o) - h;
+    if (max(e.x, max(e.y, e.z)) < 0.12 && (o.y > 0.24 - h.y || dot(N, u) < 0.6)) { if (C.x < -0.5) return 0.0; h -= 0.12; a = 0.30; w = 1.0; }
     if (C.x > 0.5) { s = max(slab(o + vec3(0.0, h.y * 0.36, 0.0), v, vec3(h.x, h.y * 0.64, h.z), far), slab(o + vec3(0.0, 0.0, h.z * 0.10), v, vec3(h.x * 0.8, h.y, h.z * 0.44), far)); } else s = slab(o, v, h, far);
-    return smoothstep(0.0, w, s);
+    return smoothstep(a, w, s);
   }
   #endif
 #endif
@@ -1506,9 +1507,11 @@ const HEADT = 0.78, HEADN = 0.3, HEADF = 95;      // the shadow map of your head
             if (receiveShadow && uL[16].x > 0.5 && (B.w > 2.5 && B.w < 3.5 || B.w > 4.5)) w *= headShade(lp - A.xyz, wn, r, u, C.xyz);
           #endif
           #if LAMPN > 4 && defined( RICH )
-            float hid = 0.0; for (int j = 0; j < nx; j++) hid = max(hid, boxShade(int(bx[j]), lp, l, d - 0.7)); w *= 1.0 - hid;
+            float hid = 0.0; for (int j = 0; j < nx; j++) hid = max(hid, boxShade(int(bx[j]), lp, l, d - 0.7, wn)); w *= 1.0 - hid;
           #endif
-          directLight.direction = normalize((viewMatrix * vec4(l + vec3(0.0, B.w < 1.5 ? 0.0 : 0.16, 0.0), 0.0)).xyz);      // a road throws light back toward the lamps it comes from: it looks lit further out than a smooth floor would
+          // a road throws light back toward the lamps it comes from: it looks lit further out than a smooth floor would. And its grains hide each other from a beam that skims it: with every one lit by itself it would glitter like sand as you drive
+          float up = B.w < 1.5 ? 0.0 : mix(0.16, 0.50, smoothstep(0.6, 0.95, wn.y)), ly = max(l.y, 0.0); if (up > 0.16) w *= (ly + 0.16) / (ly + up) * sqrt(1.0 + up * up + 2.0 * ly * up) / sqrt(1.0 + 0.0256 + 0.32 * ly);
+          directLight.direction = normalize((viewMatrix * vec4(l + vec3(0.0, up, 0.0), 0.0)).xyz);
           directLight.color = B.rgb * w; directLight.visible = true; RE_Direct( directLight, geometry, material, reflectedLight );
         }
       }
@@ -1645,8 +1648,10 @@ const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sf = new THREE.Vect
 const FAR_SUN = { x: 1e9, z: 1e9, n: 0, d: new THREE.Vector3() };
 function aimSun(x, y, z, fx, fz) {      // (fx, fz): the way the camera looks, so little of the map is wasted behind it
   _sx.set(SUN_DIR.z, 0, -SUN_DIR.x).normalize(); _sy.crossVectors(SUN_DIR, _sx).normalize();
+  // the sharp one goes out to your own car when the eye is far behind it: one that runs out of it is shaded by where it was a picture ago, and flickers
+  let own = 0; if (GAME.state === 'drive' && !FOOT.on) { const dx = car.x - x, dz = car.z - z, d = dx * fx + dz * fz; if (d < 90 && Math.abs(dx * fz - dz * fx) < 8) own = d; }
   suns.forEach((l, i) => {
-    const [r, px] = SUN_CAS[i], fw = [0.45, 0.6, 0.6, 0.5][i] * r, t = 2 * r / px;
+    const [r, px] = SUN_CAS[i], fw = i ? [0, 0.6, 0.6, 0.5][i] * r : Math.max(0.45 * r, own), t = 2 * r / px;
     _sf.set(x + fx * fw, y, z + fz * fw);
     if (i === 3) {
       if (NT.was) return;      // (it belongs to your headlights now)
@@ -4071,8 +4076,8 @@ function buildTraffic() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  TRAFFIC.lights = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.0, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    map: canvasTex(32, 32, (gg) => { const gr = gg.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gg.fillStyle = gr; gg.fillRect(0, 0, 32, 32); }, false) }));
+  TRAFFIC.lights = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    map: canvasTex(32, 32, (gg) => { const gr = gg.createRadialGradient(16, 16, 0, 16, 16, 16); for (const [at, a] of [[0, 1], [0.08, 0.62], [0.18, 0.28], [0.34, 0.10], [0.6, 0.028], [1, 0]]) gr.addColorStop(at, `rgba(255,255,255,${a})`); gg.fillStyle = gr; gg.fillRect(0, 0, 32, 32); }, false) }));      // (bright only in the very middle: anything flatter looks like a ball)
   TRAFFIC.lights.frustumCulled = false;
   scene.add(TRAFFIC.lights);
 }
@@ -4231,6 +4236,7 @@ function collideTraffic(tc) {
   }
 }
 
+const _tlp = new THREE.Vector3(), _tld = new THREE.Vector3();
 function updateTrafficLights() {
   const L = TRAFFIC.lights, on = ENV.lampsOn;
   L.visible = on;
@@ -4239,11 +4245,10 @@ function updateTrafficLights() {
   let n = 0;
   for (const tc of TRAFFIC.cars) {
     if (n >= 64 * 4 - 4) break;
-    const fx = -Math.sin(tc.yaw), fz = -Math.cos(tc.yaw), rx = Math.cos(tc.yaw), rz = -Math.sin(tc.yaw), hl = tc.len / 2;
-    for (const sd of [-1, 1]) {
-      const w = tc.wid * 0.32 * sd;
-      p.set([tc.x + fx * hl + rx * w, tc.y + 0.75, tc.z + fz * hl + rz * w], n * 3); col.set([1, 0.95, 0.8], n * 3); n++;
-      p.set([tc.x - fx * hl + rx * w, tc.y + 0.85, tc.z - fz * hl + rz * w], n * 3); col.set([0.9, 0.08, 0.05], n * 3); n++;
+    const m = tc.mesh; if (!m || !m.visible) continue; const hl = tc.len / 2;      // (on the car as it stands, uphill too, and a hand's breadth toward the eye so its own bonnet does not cut them in half)
+    for (const sd of [-1, 1]) for (const e of [-1, 1]) {
+      _tlp.set(tc.wid * 0.34 * sd, e < 0 ? 0.70 : 0.82, e * (hl - 0.08)).applyQuaternion(m.quaternion).add(m.position); _tld.copy(camera.position).sub(_tlp); _tlp.addScaledVector(_tld, Math.min(0.3 / Math.max(_tld.length(), 0.1), 0.5));
+      p.set([_tlp.x, _tlp.y, _tlp.z], n * 3); if (e < 0) col.set([1, 0.95, 0.8], n * 3); else col.set([0.9, 0.08, 0.05], n * 3); n++;
     }
   }
   for (let i = n; i < 64 * 4; i++) p[i * 3 + 1] = -9999;
@@ -4325,13 +4330,17 @@ function buildRouteRibbon() {
     if (prev) { b.tri(prev[0], prev[1], L); b.tri(prev[1], R, L); b.tri(prev[0], L, prev[1]); b.tri(prev[1], L, R); }
     prev = [L, R];
   }
-  const tex = canvasTex(32, 64, (g) => { g.fillStyle = 'rgba(255,106,26,0.25)'; g.fillRect(0, 0, 32, 64); g.fillStyle = 'rgba(255,140,60,0.95)'; g.beginPath(); g.moveTo(4, 44); g.lineTo(16, 20); g.lineTo(28, 44); g.lineTo(22, 44); g.lineTo(16, 32); g.lineTo(10, 44); g.fill(); });
-  NAV.ribbon = new THREE.Mesh(b.geometry(), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+  if (!NAV.mat) {      // it fades in a few metres ahead of you: right beside the car it was only a flat orange patch on the road
+    const tex = canvasTex(32, 64, (g) => { g.fillStyle = 'rgba(255,106,26,0.22)'; g.fillRect(2, 0, 28, 64); g.fillStyle = 'rgba(255,140,60,0.95)'; g.beginPath(); g.moveTo(4, 44); g.lineTo(16, 20); g.lineTo(28, 44); g.lineTo(22, 44); g.lineTo(16, 32); g.lineTo(10, 44); g.fill(); });
+    NAV.mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }); NAV.near = { value: new THREE.Vector2() };
+    NAV.mat.onBeforeCompile = sh => { sh.uniforms.near = NAV.near; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOn = position.xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vOn; uniform vec2 near;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= smoothstep(6.0, 16.0, distance(vOn, near));'); };
+  }
+  NAV.ribbon = new THREE.Mesh(b.geometry(), NAV.mat);
   NAV.ribbon.renderOrder = 3;
   scene.add(NAV.ribbon);
 }
 function updateNav(dt) {
-  if (!NAV.dest || !NAV.route) return;
+  if (!NAV.dest || !NAV.route) return; if (NAV.near) NAV.near.value.set(car.x, car.z);
   const r = NAV.route;
   // progress along the route
   let best = NAV.prog, bd = 1e9;
@@ -11859,7 +11868,7 @@ function rideHud(now) {
 
 // ============================================================ speed: do not work out, or draw, what makes no difference to the picture
 // 1. An object that has not moved keeps its matrix, and nothing under a hidden object is worked out until it is shown.
-// 2. The shadow maps further out are drawn less often: 0 every frame, 1 every second, 2 every fourth, 3 when you have driven on.
+// 2. The shadow maps further out are drawn less often: 0 every frame, 1 every second (or after 12 thousandths of a second: in between, a moving car is shaded by where it was), 2 every fourth, 3 when you have driven on.
 // 3. Things smaller than a pixel, or smaller than a shadow map can show, are left out.
 // o.ws: a sphere in the world round everything an InstancedMesh shows (put there by whoever fills it), o.sr: the size of one of them, o.gap: how far away the nearest is.
 const FAST = { on: false, n: 0, k: 0, at: suns.map(() => new THREE.Vector3(1e9, 0, 0)), eye: new THREE.Vector3() };
@@ -11895,8 +11904,8 @@ function sphereRound(m, L) {
 }
 // just before the world is drawn: which shadow maps are due
 function drawPlan() {
-  const F = FAST, n = ++F.n, h = Math.max(300, POST.h || 900); F.on = true; F.eye.copy(camera.position); const tn = Math.tan(camera.fov * Math.PI / 360) / camera.zoom, px = 1.3 * 2 * tn / h; F.k = px * px;
-  for (const i of [1, 2]) { const l = suns[i], t = l.target.position, a = F.at[i]; l.shadow.autoUpdate = false; if (l.shadow.needsUpdate || !l.shadow.map || (i === 1 ? n % 2 === 0 : n % 4 === 1) || a.distanceTo(t) > SUN_CAS[i][0] * 0.14) { l.shadow.needsUpdate = true; a.copy(t); } }
+  const F = FAST, n = ++F.n, now = performance.now(), slow = now - (F.t1 || 0) > 11.5 && !(PACE.k < 1), h = Math.max(300, POST.h || 900); F.on = true; F.eye.copy(camera.position); const tn = Math.tan(camera.fov * Math.PI / 360) / camera.zoom, px = 1.3 * 2 * tn / h; F.k = px * px;
+  for (const i of [1, 2]) { const l = suns[i], t = l.target.position, a = F.at[i]; l.shadow.autoUpdate = false; if (l.shadow.needsUpdate || !l.shadow.map || (i === 1 ? slow || n % 2 === 0 : n % 4 === 1) || a.distanceTo(t) > SUN_CAS[i][0] * 0.14) { l.shadow.needsUpdate = true; a.copy(t); if (i === 1) F.t1 = now; } }
 }
 // 4. When the graphics card cannot keep up, the world is drawn a little smaller and stretched (the writing on top stays sharp). If that wins nothing,
 //    the card is not what is slow, and the size goes back. Still under 33 frames a second after that: Graphics to medium, then the fast shaders, then Graphics to low, unless you picked it yourself.
