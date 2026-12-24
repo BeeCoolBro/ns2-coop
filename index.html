@@ -2707,6 +2707,24 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     return el;
   }
 
+  // Coos Drive has an address of its own now. Saves stay with the address they were made on, so the
+  // first time over, the saved game from this site goes along (taken there only if it has none yet).
+  var COOS_HOME = 'https://coosbaydrive.jo3.org/';
+  function coosAway() {
+    try {
+      if (!localStorage.getItem('coosdrive.carried') && localStorage.getItem('coosbaydrive.v1')) {
+        var o = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (/^coos(bay)?drive\./.test(k) && !/\.bad$/.test(k)) o[k] = localStorage.getItem(k);
+        }
+        var s = JSON.stringify(o);
+        if (s.length < 1500000) { localStorage.setItem('coosdrive.carried', '1'); return COOS_HOME + '#carry=' + encodeURIComponent(s); }
+      }
+    } catch (e) {}
+    return COOS_HOME;
+  }
+
   function enter(el, x, y) {
     if (leaving) return;
     if (Closed.door(el)) { Closed.deny(el.classList.contains('art-link') && playBtn ? playBtn : zoneOf(el)); return; }
@@ -2714,6 +2732,8 @@ body.leaving .page { opacity: .6; transform: scale(.99); transition: opacity .3s
     setMenu(false);
     Sound.go(el);
     var href = el.getAttribute('href');
+    // the real site only: not the single-file copies (BS_ROUTE) or the one framing it (BS_TOP is false there)
+    if (href === '/coos-drive' && window.BS_TOP && !window.BS_ROUTE && /^https?:$/.test(location.protocol)) href = coosAway();
     if (calm) { if (Shell.open(href, true)) return; location.href = href; return; }
     wipe.style.setProperty('--x', clamp(x, 0, window.innerWidth) + 'px');
     wipe.style.setProperty('--y', clamp(y, 0, window.innerHeight) + 'px');

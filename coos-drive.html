@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Coming over from BeeSide's site: its landing page brings your saved game along in the address, once.
+// Taken only when this address has no game of its own yet. The address is tidied straight away.
+(function () { try {
+  var m = /(?:^#|&)carry=([^&]*)/.exec(location.hash); if (!m) return;
+  var rest = location.hash.slice(1).split('&').filter(function (p) { return p.indexOf('carry=') !== 0; }).join('&');
+  history.replaceState(null, '', location.pathname + location.search + (rest ? '#' + rest : ''));
+  if (localStorage.getItem('coosbaydrive.v1')) return;
+  var o = JSON.parse(decodeURIComponent(m[1]));
+  for (var k in o) if (/^coos(bay)?drive\./.test(k) && typeof o[k] === 'string') localStorage.setItem(k, o[k]);
+} catch (e) {} })();
+</script>
 <title>Coos Drive: Coos Bay Driving Game, GTA-style and Free</title>
 <meta name="description" content="Free GTA-style open-world driving game of the real Coos Bay and North Bend, Oregon. Real streets and bridges, jobs, police chases and online play in your browser.">
 <link rel="canonical" href="https://coosbaydrive.jo3.org/">
