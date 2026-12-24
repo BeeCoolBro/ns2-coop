@@ -261,6 +261,9 @@ body:has(#hud.br) #toast{top:17%}#hud.drv #brslots,#hud.drv #brammo,#hud.drv #br
 #give{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:12px;background:rgba(12,14,15,.45)}#give .win{width:min(460px,100%);background:var(--a1);border:1px solid var(--ln);border-radius:14px;padding:20px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .3s var(--ease)}#give header{display:grid;gap:2px}#give header b{font-size:24px;line-height:30px;font-weight:700;overflow-wrap:anywhere}#give header span{color:var(--t2);font-variant-numeric:tabular-nums}#give .amt{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}#give .inp{flex:1;min-width:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}#give .note{margin:0;min-height:20px;font-size:14px;line-height:20px;color:var(--t2)}#give .row{display:flex;gap:10px}#give .go{flex:1}#give .go:disabled{opacity:.45}#give .ghost{min-width:120px}
 .brs{position:fixed;inset:0;z-index:36;display:grid;place-items:center;background:rgba(12,14,15,.8)}.brs .win{background:var(--a1);border:1px solid var(--ln);border-radius:16px;padding:24px 28px;max-width:min(1060px,calc(96*var(--vw)));max-height:calc(96*var(--vh));overflow:auto}.brs h2{margin:0 0 8px;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}.brs p{margin:0 0 16px;color:var(--t2);max-width:52ch}.brs p b{color:var(--t1);font-weight:600}
 #brpick{background:var(--a0)}#brpick .win{display:grid;grid-template-columns:min(calc(74*var(--vh)),calc(54*var(--vw))) minmax(280px,380px);gap:36px;align-items:center;background:none;border:0}#brchart{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden}#brpickc{width:100%;height:100%;display:block}#brpins .pin{position:absolute;transform:translate(-50%,-50%);background:var(--a1);border:0;border-radius:6px;padding:7px 10px 4px;font-weight:600;font-size:14px;line-height:1.2;min-height:30px;white-space:nowrap}#brpins .pin:hover{background:var(--a3)}#brpins .pin[aria-pressed=true]{background:var(--green);box-shadow:inset 0 0 0 1px var(--green),inset 0 0 0 2.5px #fff;padding:9px 14px 6px;font-weight:700;z-index:2}#brpins em{color:var(--blue);font-style:normal;margin-left:6px}#brpins [aria-pressed=true] em{color:#fff}
+/* the owner's panel */
+#ownsure{position:fixed;inset:0;z-index:41;display:grid;place-items:center;padding:12px;background:rgba(12,14,15,.6)}#ownsure[hidden]{display:none}#ownsure .win{width:min(480px,100%);background:var(--a1);border:1px solid var(--ln);border-radius:14px;padding:20px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}#ownsure header b{font-size:24px;line-height:30px;font-weight:700;overflow-wrap:anywhere}#ownsure .note{margin:0;font-size:16px;line-height:23px;color:var(--t1);overflow-wrap:anywhere}#ownsure .row{display:flex;flex-wrap:wrap;gap:10px}#ownsure .row button{flex:1;white-space:nowrap}
+.ghost.red{background:var(--red);border-color:var(--red);color:#fff}.ghost.red:hover{background:#b92f27}.ghost.red:disabled{opacity:.45}.ownin{display:flex;gap:8px;flex-wrap:wrap}.ownin .inp{flex:1;min-width:180px;max-width:320px}.own .osay:empty{display:none}.own .osay{color:var(--t1);font-weight:600}.own>.pl{margin-top:16px}.own .pl b{overflow-wrap:anywhere}.own .pl .ghost{flex:none}@media(max-width:560px){.own .pl:has(.ghost){grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.own .pl:has(.ghost) .dimt{grid-column:1;text-align:left}.own .pl .ghost{grid-area:1/2/3/3;align-self:center;padding:9px 14px 6px}}
 /* hide and seek */
 #hud.hn :is(#tips,#sign,#area,#stats,#streets,#speedo,#crgun,#crwant,#crcall,#bag,#ptools,#ptmsg){display:none!important}
 #hnblack{position:fixed;inset:0;background:#040506;display:grid;place-content:center;justify-items:center;gap:4px;opacity:0;visibility:hidden}#hnblack b{font-size:168px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--paint)}#hnblack span{font-size:20px;color:var(--t2)}
@@ -438,7 +441,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 /* everything over the picture grows and shrinks with the screen */
 /* the big map on a phone: the list of places opens over it when asked for */
 .mob #map .hdr .gsign{padding:9px 14px 6px 13px}.mob #map .hdr b{font-size:15px;line-height:18px}.mob #mapzoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.mob #mapzoom button{width:46px;height:46px;border-radius:9px;border:0;background:var(--plate);display:grid;place-items:center;padding:0}.mob #mapzoom svg{width:24px;height:24px;stroke-width:2.200}.mob #mapme svg{width:21px;height:21px}.mob #mapplaces{position:absolute;display:block;left:12px;bottom:12px;min-height:46px;padding:11px 20px 8px;background:var(--plate);z-index:1}.mob #map.places #mapplaces{background:var(--t1);color:var(--a0)}.mob #map:not(.places) #legend{display:none}.mob #map #legend{left:12px;right:auto;top:62px;bottom:66px;width:230px;height:auto}.mob #map #legend button{min-height:38px;font-size:14px}.port #map #legend{top:auto;height:52%;width:260px}
-:is(#mapzoom,#mapplaces,#load .box,#menu,#hud,#pad,#touch,#brtouch,#tmenu,#toast,#map .hdr,#legend,#shop,#wear,#give,#crend,#pause,.brs){zoom:var(--z)}:is(#cas,#pc){zoom:var(--zc)}body:has(:is(#pc,#pno):not([hidden])) #toast{visibility:hidden}
+:is(#mapzoom,#mapplaces,#load .box,#menu,#hud,#pad,#touch,#brtouch,#tmenu,#toast,#map .hdr,#legend,#shop,#wear,#give,#ownsure,#crend,#pause,.brs){zoom:var(--z)}:is(#cas,#pc){zoom:var(--zc)}body:has(:is(#pc,#pno):not([hidden])) #toast{visibility:hidden}
 #mg,#brpickc,#hnmapc,#brmapc,#brscope{zoom:var(--iz)}#mg,#brscope,#brmapc{--vw:1vw;--vh:1vh}
 /* the viewfinder of the paper's camera, and the front page */
 #vf{position:absolute;z-index:1;left:50%;top:50%;height:calc(80*var(--vh));aspect-ratio:3/2;max-width:calc(96*var(--vw));transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,10,11,.62)}#vf[hidden]{display:none}#vf i{position:absolute;width:44px;height:44px;border:3px solid #f3efe2}#vf i:nth-child(1){left:14px;top:14px;border-right:0;border-bottom:0}#vf i:nth-child(2){right:14px;top:14px;border-left:0;border-bottom:0}#vf i:nth-child(3){left:14px;bottom:14px;border-right:0;border-top:0}#vf i:nth-child(4){right:14px;bottom:14px;border-left:0;border-top:0}#vf.ok i{border-color:var(--paint)}#vf u{position:absolute;left:0;bottom:-10px;height:5px;background:var(--paint);max-width:100%}#vf b{position:absolute;right:72px;top:20px;color:#f3efe2;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}#vf span{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);color:#f3efe2;font-weight:700;font-size:18px;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.8)}#vf.flash{background:#fff}.mob #vf span,.mob #vf b{font-size:14px}.mob #vf b{top:12px}.mob #vf i{width:28px;height:28px}
@@ -534,6 +537,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <div id="cas" hidden><div class="pan" role="dialog" aria-labelledby="cash"><header><b id="cash"></b><small id="casn"></small><span id="casmoney"></span><button class="ghost" id="casx">Leave</button></header><canvas id="casc" tabindex="-1"></canvas><div id="casmsg" role="status"></div><div id="casbar"></div><p id="casfair">Fair odds: over time, these games give back everything that goes in</p></div></div>
 
 <div id="give" role="dialog" aria-label="Give money" hidden></div>
+<div id="ownsure" hidden></div>
 
 <div id="brpick" class="brs" hidden><div class="win"><div id="brchart"><canvas id="brpickc"></canvas><div id="brpins"></div></div><div>
   <h2 id="brtitle">Coos Bay Battle Royale</h2><p id="brrules"></p><div id="brmode" class="seg"></div><p style="margin:20px 0 0">Landing at</p><b id="brspot"></b><p id="brblurb"></p>
@@ -567,7 +571,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798096475</script>
+<script>window.COOS_BUILT = 1798096843</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -4601,7 +4605,7 @@ function setQuality(level) {
 
 const SAVE_KEY = 'coosbaydrive.v1';
 // December 2026: prices went up and everybody began again. A save from before keeps its buoys, its name and its settings, nothing else. The old one stays in the browser as .before
-const SEASON = 1, SAVEKEEP = ['v', 'buoys', 'name', 'tod', 'wx', 'units', 'quality', 'qset', 'fx', 'auto', 'sens', 'aim', 'steer', 'ui', 'sound', 'music', 'sl', 'cam', 'clk', 'skip'];
+const SEASON = 1, SAVEKEEP = ['v', 'buoys', 'name', 'tod', 'wx', 'units', 'quality', 'qset', 'fx', 'auto', 'sens', 'aim', 'steer', 'ui', 'sound', 'music', 'sl', 'cam', 'clk', 'skip', 'pid', 'rs'];
 function freshStart(s, raw) {
   const o = {}; for (const k of SAVEKEEP) if (s[k] != null) o[k] = s[k]; try { if (!APPH && raw) { localStorage.setItem(SAVE_KEY + '.before', raw); localStorage.removeItem(SAVE_KEY + '.old'); } } catch (e) { /* storage blocked */ } if (APPH && BOX.old) { BOX.old = null; appTell({ t: 'save', slot: 'old', s: '' }); }
   GAME.fresh = 1; GAME.look = s.look && typeof s.look === 'object' ? s.look : null; return Object.assign(o, { v: 2, rst: SEASON, money: 60, owned: [], tut: 0, car: 'hatch', look: bareLook() });
@@ -4612,7 +4616,7 @@ const GAME = {
 };
 function loadSave() {
   try {
-    const raw = saveRead(); if (!raw) { Object.assign(GAME, { money: 60, owned: new Set(), tut: 0, car: 'hatch', jobs: 0, mods: {}, homes: {}, deco: new Set() }); return; }      // somebody new: a few dollars and no car
+    const raw = saveRead(); if (!raw) { Object.assign(GAME, { money: 60, owned: new Set(), tut: 0, car: 'hatch', jobs: 0, mods: {}, homes: {}, deco: new Set() }); idSave(null); return; }      // somebody new: a few dollars and no car
     let s = JSON.parse(raw); if (!(s.rst >= SEASON)) s = freshStart(s, raw);
     GAME.money = s.money ?? 250; GAME.homes = homesSafe(s.homes); GAME.arc = arcSafe(s.arc); GAME.bankHit = bankSafe(s.bankHit); GAME.deco = new Set(Array.isArray(s.deco) ? s.deco.filter(q => /^[wflstkx]\d{1,3}$/.test(q)) : []); GAME.look = s.look || null; GAME.wear = new Set(Array.isArray(s.wear) ? s.wear : []); GAME.bag = s.bag && typeof s.bag === 'object' ? s.bag : {}; GAME.cooler = coolerSafe(s.cooler); GAME.flog = flogSafe(s.flog); GAME.name = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; GAME.buoys = new Set(s.buoys || []); GAME.best = s.best || {};
     for (const k of ['car', 'paint', 'spawn', 'tod', 'wx', 'units', 'quality', 'qset', 'fx', 'auto']) if (s[k] != null) GAME[k] = s[k]; if (!s.clk) GAME.tod = GAME.wx = 'auto'; CLK.skip = clamp(+s.skip || 0, 0, 4e9); for (const k of ['sens', 'aim', 'steer', 'ui']) if (+s[k] > 0) GAME[k] = clamp(+s[k], 0.2, 4); uiFit();
@@ -4620,12 +4624,14 @@ function loadSave() {
     GAME.mods = s.mods || {}; GAME.jobs = s.jobs || 0; GAME.rNet = !!(s.rc && s.rc[0]); GAME.rOval = !!(s.rc && s.rc[1]); GAME.owned = new Set((s.v >= 2 ? s.owned || [] : ['hatch', ...(s.owned || [GAME.car])]).filter(k => CARS[k])); if (!GAME.owned.has(GAME.car)) GAME.car = [...GAME.owned][0] || 'hatch'; GAME.tut = s.tut ?? -1; GAME.guns = gunsSafe(s.guns); GAME.ammo = ammoSafe(s.ammo); GAME.vest = clamp(+s.vest || 0, 0, 100); GAME.gear = gearSafe(s.gear); GAME.cop = s.cop === 'own' ? 'own' : ''; GAME.trn = trnSafe(s.trn); GAME.app = s.app ? 1 : 0; tourSave(s); if (GAME.fresh) save();
     // saves from before version 2 dropped most bought vehicles when the game was reopened: give the money back
     if (s.jobs && !(s.v >= 2)) { const spent = [...GAME.owned].reduce((t, k) => t + (k === 'hatch' ? 0 : CARS[k].price || 0), 0), back = Math.max(0, Math.round((GAME.jobs * 260 - GAME.money - spent) / 50) * 50); if (back) { GAME.money += back; GAME.refund = back; } save(); }
+    idSave(s);
   } catch (e) { /* storage blocked */ }
 }
 function save() {
+  if (GAME.wiped) return;      // the owner reset this game and the page is about to open again
   try {
     saveWrite({ v: 2, rst: SEASON, homes: GAME.homes, arc: GAME.arc || {}, bankHit: GAME.bankHit || null, deco: [...GAME.deco], tut: GAME.tut, money: Math.max(0, GAME.money - (CR.loot || 0)), buoys: [...GAME.buoys], best: GAME.best, car: GAME.car, paint: GAME.paint,
-      spawn: GAME.spawn, clk: 1, skip: CLK.skip, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, music: musicOn(), mvol: GAME.mvol ?? 1, sl: GAME.sl, quality: GAME.quality, qset: GAME.qset, fx: GAME.fx, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, cooler: GAME.cooler, flog: GAME.flog, name: GAME.name, auto: GAME.auto, sens: GAME.sens, aim: GAME.aim, steer: GAME.steer, ui: GAME.ui, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0), gear: GAME.gear || {}, cop: GAME.cop || '', rc: [GAME.rNet ? 1 : 0, GAME.rOval ? 1 : 0], trn: GAME.trn || null, tour: [...TOUR.got], held: GAME.held ? 1 : 0, touring: TOUR.on ? 1 : 0, app: GAME.app ? 1 : 0 });
+      spawn: GAME.spawn, clk: 1, skip: CLK.skip, tod: GAME.tod, wx: GAME.wx, units: GAME.units, sound: GAME.sound, music: musicOn(), mvol: GAME.mvol ?? 1, sl: GAME.sl, quality: GAME.quality, qset: GAME.qset, fx: GAME.fx, owned: [...GAME.owned], mods: GAME.mods, jobs: GAME.jobs, look: GAME.look, wear: [...GAME.wear], bag: GAME.bag, cooler: GAME.cooler, flog: GAME.flog, name: GAME.name, auto: GAME.auto, sens: GAME.sens, aim: GAME.aim, steer: GAME.steer, ui: GAME.ui, cam: [+camState.zoom.toFixed(2), camState.lock ? 1 : 0], guns: GAME.guns, ammo: GAME.ammo, vest: Math.round(GAME.vest || 0), gear: GAME.gear || {}, cop: GAME.cop || '', rc: [GAME.rNet ? 1 : 0, GAME.rOval ? 1 : 0], trn: GAME.trn || null, tour: [...TOUR.got], held: GAME.held ? 1 : 0, touring: TOUR.on ? 1 : 0, app: GAME.app ? 1 : 0, pid: GAME.pid, rs: GAME.rs });
   } catch (e) { GAME.noStore = true; }
 }
 
@@ -5251,7 +5257,7 @@ async function boot() {
     GAME.state = 'menu'; autoOnline();
     $('load').hidden = true; $('menu').hidden = false;
     addEventListener('resize', onResize); onResize();
-    requestAnimationFrame(frame); backToPlace(); appStart(); prepRest();
+    requestAnimationFrame(frame); backToPlace(); appStart(); resetWatch(); prepRest();
     // a new version of the page reloads it: put the driver back where they were
     const hot = window.claude && window.claude.hot;
     if (hot && hot.snapshot) {
@@ -8179,7 +8185,7 @@ function autoOnline() { if (GAME.auto === false || NET.blocked || NET.state !== 
 function goOnline(kind = 'world', code = '', quiet = false) { goOffline(true); NET.quiet = quiet; NET.want = { kind, code }; NET.tries = 0; dial(); }
 function dial() {
   const w = NET.want; if (!w) return; NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : NET.tries ? 'Waking the server. This can take a minute' : 'Connecting'; netAsk(); let ws; try { ws = netDial(); } catch (e) { NET.state = 'off'; NET.want = null; NET.note = 'This page is not allowed to connect. Online play works in the downloaded game file'; netUI(); return; }
-  NET.ws = ws; const T = setTimeout(() => ws.close(), 25000); ws.onopen = () => { clearTimeout(T); NET.off = null; NET.sentName = netName(); netSend('J', { n: netName(), k: w.kind, c: w.code, v: NETV, d: myDress() }); }; ws.onmessage = m => { try { netHear(m.data); } catch (e) { console.error(e); } };
+  NET.ws = ws; const T = setTimeout(() => ws.close(), 25000); ws.onopen = () => { clearTimeout(T); NET.off = null; NET.sentName = netName(); netSend('J', { n: netName(), k: w.kind, c: w.code, v: NETV, p: GAME.pid, d: myDress() }); }; ws.onmessage = m => { try { netHear(m.data); } catch (e) { console.error(e); } };
   ws.onclose = () => { clearTimeout(T); if (NET.ws !== ws) return; NET.ws = null; const was = NET.state; dropPeers(); if (!NET.want) { NET.state = 'off'; netUI(); return; } if (was === 'on') NET.tries = 0; if (++NET.tries > 3) netFell(); if (NET.tries > 7) { NET.state = 'off'; NET.want = null; NET.hold = 40; NET.note = 'No answer from the server. Trying again in a moment'; netEnd(); netUI(); return; } NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : 'Waking the server. This can take a minute'; if (NET.code) NET.want.code = NET.code; setTimeout(() => { if (NET.want && !NET.ws) dial(); }, Math.min(9000, 1200 * NET.tries)); netUI(); }; netUI();
 }
 function goOffline(quiet) { NET.want = null; const w = NET.ws; NET.ws = null; if (w) w.close(); const was = NET.state; NET.state = 'off'; NET.code = ''; dropPeers(); netEnd(); if (was === 'on' && !quiet) { NET.note = ''; toast('Offline', 'You left the room'); } netUI(); }
@@ -8188,7 +8194,8 @@ function dropPeers() { for (const p of NET.peers.values()) p.gone(); NET.peers.c
 function netHear(s) {
   const k = s[0], v = JSON.parse(s.slice(1)); if (k === 'P') { NET.lat = lerp(NET.lat || 80, performance.now() - v, 0.3); return; }
   if (k === 'X') { NET.want = null; NET.state = 'off'; NET.hold = 6; NET.note = v.why === 'nocode' ? 'No room with that code' : 'That room is full'; const w = NET.ws; NET.ws = null; w.close(); netUI(); toast(NET.note, ''); return; }
-  if (k === 'W') { NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : netWay() === 'p2p' ? 'In the public world' : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
+  if (k === 'R') { resetHear(v); return; }
+  if (k === 'W') { if (v.rs) setTimeout(() => resetHear(v.rs), 0); else if (netWay() !== 'p2p') resetAsk(); NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : netWay() === 'p2p' ? 'In the public world' : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
   if (k === 'M') { roster(v); netUI(); return; }
   if (k === 'B') { const now = performance.now(), o = v.t - now; if (NET.off == null || Math.abs(o - NET.off) > 1500) { netShift(o - (NET.off || 0), NET.off == null); NET.off = o; } else if (o > NET.off) NET.off = o; else NET.off += (o - NET.off) * 0.01; for (const [id, st] of v.s) { const p = NET.peers.get(id); if (p) p.take(v.t, st); } if (v.g && NET.hear.g) NET.hear.g(v.g, v.t); return; }
   if (k === 'E') { const f = NET.hear[v.e && v.e.t]; if (f) f(v.e, v.i, NET.peers.get(v.i)); return; } if (k === 'C') { say(v.n, v.x, v.i === NET.id); const p = NET.peers.get(v.i); if (p) p.speak(v.x); }
@@ -8982,6 +8989,7 @@ function openBattle(mode) { BR.mode = mode || BR.mode || 'royale'; BR.net = fals
 
 // ============================================================ the menus: front page with your own car, the job board, settings, keys
 const ICONS = {
+  owner: 'M8 11a4 4 0 100 8 4 4 0 000-8zM11 12.200l8-8M16 7l3 3',
   jobs: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16', races: 'M6 21V4M6 5h12l-2.5 4L18 13H6', battle: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 5a7 7 0 100 14 7 7 0 000-14z', online: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3.5 9.5h17M3.5 14.5h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
   gear: 'M12 3l7.500 2.800v5.700c0 4.600-3.200 7.700-7.500 9.500-4.300-1.800-7.500-4.900-7.500-9.500V5.800zM8.500 11.500l2.500 2.500 4.500-4.800',
   fish: 'M2.500 12c2.800-4.200 7.200-5.600 11-4.200 1.700.6 3 1.700 4 2.900L21.500 7v10l-4-3.700c-1 1.200-2.300 2.300-4 2.900-3.800 1.400-8.200 0-11-4.200zM7.500 11h.01M11.500 9.500c.8 1.600.8 3.400 0 5',
@@ -9036,17 +9044,17 @@ addEventListener('keydown', e => {      // arrows and Enter work on the front pa
 });
 
 function startDriving() {
-  initAudio(); setVolume(GAME.sound); fixSpawn(); const n = spawnPoint(GAME.spawn); leaveMenuScene(); setPlayerCar(); const H = spawnHome(); if (H) parkHome(H); else berth(W.nx[n], W.nz[n]); updateTips(); updateBuildings(car.x, car.z, 350); car.lights = ENV.lampsOn; camState.init = false; save(); $('pause').hidden = true; $('menu').hidden = true; $('hud').hidden = false; touchUI(true); GAME.state = 'drive'; if (H) homeStart(H); if (GAME.refund) { toast(`+$${GAME.refund.toLocaleString()} back`, 'For the cars an old save bug lost'); GAME.refund = 0; } else if (GAME.fresh) { GAME.fresh = 0; toast('A fresh start for everybody', 'Everyone is back to $60 with this update. Your buoys are still yours'); } else toast(areaAt(car.x, car.z), 'Oregon'); if (online() && NET.kind === 'world' && NET.sentName !== netName()) goOnline('world', NET.code, NET.quiet); canvas.focus();
+  initAudio(); setVolume(GAME.sound); fixSpawn(); const n = spawnPoint(GAME.spawn); leaveMenuScene(); setPlayerCar(); const H = spawnHome(); if (H) parkHome(H); else berth(W.nx[n], W.nz[n]); updateTips(); updateBuildings(car.x, car.z, 350); car.lights = ENV.lampsOn; camState.init = false; save(); $('pause').hidden = true; $('menu').hidden = true; $('hud').hidden = false; touchUI(true); GAME.state = 'drive'; if (H) homeStart(H); if (GAME.refund) { toast(`+$${GAME.refund.toLocaleString()} back`, 'For the cars an old save bug lost'); GAME.refund = 0; } else if (GAME.fresh === 2) { GAME.fresh = 0; toast('A fresh start', 'The owner reset your game. You have $60'); } else if (GAME.fresh) { GAME.fresh = 0; toast('A fresh start for everybody', 'Everyone is back to $60 with this update. Your buoys are still yours'); } else toast(areaAt(car.x, car.z), 'Oregon'); if (online() && NET.kind === 'world' && NET.sentName !== netName()) goOnline('world', NET.code, NET.quiet); canvas.focus();
 }
 const touchUI = on => { const t = on && matchMedia('(pointer: coarse)').matches; GAME.touch = t; $('touch').hidden = $('tmenu').hidden = !t; };
 function toMenu() { closePause(); mechOff(); crOff(); cancelMission(); if (GAME.hot) hotDrop(); if (SHIFT.on) endShift(true); if (FOOT.on) footOff(); watchStop(); GAME.state = 'menu'; $('hud').hidden = true; $('menu').hidden = false; touchUI(false); menuCar(); buildMenu(); }
 
 // ------------------------------------------------------------ the menu over the game
-const PTABS = [['jobs', 'Jobs'], ['races', 'Races'], ['battle', 'Battle royale'], ['online', 'Online'], ['garage', 'Garage'], ['tour', 'Grand Tour'], ['homes', 'Homes'], ['gear', 'Police gear'], ['avatar', 'Character'], ['fish', 'Fishing'], ['travel', 'Travel'], ['app', window.COOS_APP ? 'Move your game' : 'Windows app'], ['settings', 'Settings'], ['keys', 'Controls']];
+const PTABS = [['jobs', 'Jobs'], ['races', 'Races'], ['battle', 'Battle royale'], ['online', 'Online'], ['garage', 'Garage'], ['tour', 'Grand Tour'], ['homes', 'Homes'], ['gear', 'Police gear'], ['avatar', 'Character'], ['fish', 'Fishing'], ['travel', 'Travel'], ['app', window.COOS_APP ? 'Move your game' : 'Windows app'], ['settings', 'Settings'], ['keys', 'Controls'], ['owner', 'Owner']];
 const atMenu = () => GAME.state === 'menu';
 function openPause(tab = 'jobs') {
   if (GAME.state !== 'drive' && !atMenu()) return; if (document.pointerLockElement) document.exitPointerLock(); toastT = 0; $('toast').style.opacity = 0; const front = atMenu(); if (!front) GAME.state = 'pause'; $('pause').hidden = false; $('pwho').textContent = netName(); $('pcash').textContent = `$${Math.round(GAME.money).toLocaleString()}`; $('resume').textContent = front ? 'Drive' : 'Keep driving'; $('tomenu').textContent = front ? 'Back' : 'Main menu'; $('tomenu').onclick = front ? closePause : toMenu; $('resume').onclick = front ? startDriving : closePause;
-  const tabs = $('ptabs'); tabs.innerHTML = ''; for (const [id, label] of PTABS) { if (front && !/online|garage|gear|avatar|settings|keys|app/.test(id)) continue; const b = uiEl('button', '', uiIcon(id), uiEl('span', '', label)); b.dataset.t = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === tab); b.onclick = () => { for (const x of tabs.children) x.setAttribute('aria-selected', x === b); fillTab(id); }; tabs.append(b); if (id === tab && innerWidth <= 820 || id === tab && innerHeight <= 500) setTimeout(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); } fillTab(tab);
+  const tabs = $('ptabs'); tabs.innerHTML = ''; for (const [id, label] of PTABS) { if (front && !/online|garage|gear|avatar|settings|keys|app|owner/.test(id) || id === 'owner' && !OWN.ok) continue; const b = uiEl('button', '', uiIcon(id), uiEl('span', '', label)); b.dataset.t = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === tab); b.onclick = () => { for (const x of tabs.children) x.setAttribute('aria-selected', x === b); fillTab(id); }; tabs.append(b); if (id === tab && innerWidth <= 820 || id === tab && innerHeight <= 500) setTimeout(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }), 0); } fillTab(tab);
 }
 function closePause() { const was = !$('pause').hidden; $('pause').hidden = true; if (GAME.state === 'pause') GAME.state = 'drive'; if (atMenu()) { if (was) buildMenu(); return; } canvas.focus(); }
 function card(title, sub, onclick) { const b = uiEl('button', 'card', uiEl('b', '', title), uiEl('small', '', sub)); b.onclick = onclick; return b; }
@@ -9077,7 +9085,7 @@ function fillTab(id) {
     hd('Food runs'); for (const o of foods) list.append(jobRow('food', o.p.n, `To ${o.dst.street}, ${o.dst.area}`, fmtDist(o.dst.d), $$(o.pay), !ownsRide() ? 'needs a bicycle' : aboutMin(o.est), () => startDelivery(o)));
   } else if (id === 'battle') {
     list.append(card('Everyone', 'Twenty drop into Coos Bay. Guns, building, cars, pizza. Last one standing wins $3,000', () => openBattle('royale')), card('1v1', 'You against one other, in one small part of town. Win $600', () => openBattle('duel')));
-  } else if (id === 'online') fillOnline(list); else if (id === 'gear') fillGear(list); else if (id === 'avatar') fillAvatar(list); else if (id === 'fish') fishTab(list); else if (id === 'homes') homesTab(list); else if (id === 'tour') tourTab(list); else if (id === 'app') appTab(list);
+  } else if (id === 'online') fillOnline(list); else if (id === 'gear') fillGear(list); else if (id === 'avatar') fillAvatar(list); else if (id === 'fish') fishTab(list); else if (id === 'homes') homesTab(list); else if (id === 'tour') tourTab(list); else if (id === 'app') appTab(list); else if (id === 'owner') ownTab(list);
   else if (id === 'garage') { if (atMenu()) fillGarage(list, null, () => { menuCar(); fillTab('garage'); }); else fillGarage(list); }
   else if (id === 'races') { list.className = 'jobs'; if (SPW.on && spClose()) spwRows(list, hd, $$); hd('Street races'); for (const r of RACES) { raceRoute(r); const best = GAME.best[r.id]; list.append(jobRow('race', r.name, `${r.blurb}. Gold pays ${$$(racePay(r))}`, fmtDist(r.len), best ? fmtTime(best) : fmtTime(r.medals[0]), best ? 'your best' : 'for gold', () => startRace(r))); } if (SPW.on && !spClose()) spwRows(list, hd, $$); }
   else if (id === 'travel') { if (FOOT.on && !noCar() && !driven() && !crBusy()) list.append(card('Call your mechanic', 'Brings your car to you, free', () => { closePause(); bringCar(); })); for (const H of homesOwned()) if (!crBusyNow()) list.append(card('Go home', H.n, () => { if (SHIFT.on || driven()) { closePause(); toast('Finish what you are doing first', ''); return; } goHome(H); })); list.append(card('Call a taxi', FOOT.on ? 'It comes to you and takes you anywhere. $8 and $4.50 a mile' : 'For when you are on foot. $8 and $4.50 a mile', callTaxi)); for (const s of SPAWNS) list.append(card(s[1], s[4] || 'Jump there now', () => { cancelMission(); const n = spawnPoint(s[0]); berth(W.nx[n], W.nz[n]); closePause(); toast(s[1], 'Oregon'); })); list.append(card('Back on the road', 'Nearest street, facing the way it runs', () => { berth(); closePause(); })); }
@@ -9091,6 +9099,7 @@ function fillTab(id) {
     row('Time of day', TODS, GAME.tod, v => { GAME.tod = v; env(); }); row('Weather', WXS, GAME.wx, v => { GAME.wx = v; env(); }); list.append(uiEl('p', 'note', 'Day and night and the changing weather are the same for everybody online. Go to bed in a house of yours and the game skips to the morning, or to the night'));
     row('Speed in', [['mph', 'mph'], ['kmh', 'km/h']], GAME.units, v => { GAME.units = v; save(); }); row('Sound', [['on', 'On'], ['off', 'Off']], GAME.sound ? 'on' : 'off', v => { GAME.sound = v === 'on'; setVolume(GAME.sound); save(); }); row('Camera', [['follow', 'Swings back behind you'], ['stay', 'Stays where you point it']], camState.lock ? 'stay' : 'follow', v => camLock(v === 'stay', true)); if (!UI.mob) row('Shift lock', [['on', 'On'], ['off', 'Off'], ['never', 'Off, and Ctrl does nothing']], GAME.sl === 'never' ? 'never' : MOUSE.lock ? 'on' : 'off', v => { shiftLock(v === 'on', true); GAME.sl = v; save(); updateTips(); }); row('Play online', [['on', 'Join the public server by itself'], ['off', 'Stay offline']], GAME.auto === false ? 'off' : 'on', v => { GAME.auto = v === 'on'; save(); if (v === 'on') { NET.hold = 0; autoOnline(); } else if (NET.state !== 'off' && !GAME.br) goOffline(); });
     { const e = uiEl('div', 'seg'), again = uiEl('button', '', 'Start from nothing'); let sure = 0; again.onclick = () => { if (!sure) { sure = 1; again.textContent = 'Sure? No car, $60'; return; } newGame(); }; e.append(again); if (hasOldGame()) { const b = uiEl('button', '', 'Bring my old game back'); b.onclick = oldGame; e.append(b); } list.append(uiEl('div', '', uiEl('p', 'lab', 'Start over'), e, uiEl('p', 'note', hasOldGame() ? 'Your old game is kept until you start over again' : 'Your game is kept, so you can bring it back'))); }
+    ownRow(list);
     if (window.COOS_BUILT) list.append(uiEl('p', 'note', `This version is from ${new Date(COOS_BUILT * 1000).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`));
   }
   p.append(list); uiStagger(list); uiAnim($('ptitle'), { transform: 'translateX(-12px)', opacity: 0 }, 300); const at = [...$('ptabs').children].find(b => b.getAttribute('aria-selected') === 'true'); if (at) $('ptabs').style.setProperty('--ty', at.offsetTop + 'px');
@@ -15556,7 +15565,7 @@ function rainSound(dt, playing) {
 // ============================================================ fair pay: every job pays by the minute, by how long it really takes and how hard it is
 // dollars a minute before the tip. A good tip is a quarter on top, the best is half
 // easy driving is the least, then heavy or awkward loads, then anything with a clock, a sea or a sky in it
-const RATE = { food: 270, taxi: 285, parcel: 300, air: 300, port: 320, crab: 330, valet: 340, bus: 345, civic: 345, hospital: 370, guard: 390, fish: 390, trail: 410, tour: 420, race: 430, flight: 510, drop: 570 };
+const RATE = { food: 420, taxi: 285, parcel: 300, air: 300, port: 320, crab: 330, valet: 340, bus: 345, civic: 345, hospital: 370, guard: 390, fish: 390, trail: 410, tour: 420, race: 430, flight: 510, drop: 570 };
 // a long job ties you up, so it pays up to a fifth more for each minute
 const longK = est => 1 + 0.2 * clamp((est - 300) / 900, 0, 1);
 // how fast each of them goes on average, metres a second, corners and traffic and all
@@ -16679,7 +16688,7 @@ class P2Socket {
   end() { if (this.readyState === 3) return; this.readyState = 3; clearInterval(this.iv); if (this.link) { this.link.ongone = null; this.link.close(); this.link = null; } if (this.room) { this.room.close(); this.room = null; } setTimeout(() => this.onclose && this.onclose({}), 0); }
   close() { this.end(); }
   out(s) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: s }); }
-  send(s) { if (this.readyState !== 1) return; if (s[0] === 'J') { this.j = JSON.parse(s.slice(1)); this.find().catch(e => { console.warn('p2p:', e); this.end(); }); return; } if (this.room) this.room.hear(this.self, s); else if (this.link) this.link.send(s, s[0] === 'S'); }
+  send(s) { if (this.readyState !== 1) return; if (s[0] === 'J') { this.j = JSON.parse(s.slice(1)); delete this.j.p; this.find().catch(e => { console.warn('p2p:', e); this.end(); }); return; } if (this.room) this.room.hear(this.self, s); else if (this.link) this.link.send(s, s[0] === 'S'); }
   // who is out there? every room answers within a moment
   look(topic, ms, room, early) { return new Promise(r => { const L = new Map(), done = () => { clearInterval(iv); clearTimeout(T); if (!P2.room || P2.room.topic !== topic) P2.mq && P2.mq.unsub(topic); r([...L.values()]); }, ask = () => P2.mq && P2.mq.pub(topic, { q: 1, h: P2.me, ...(room ? { r: room } : {}) }), T = setTimeout(done, ms), iv = setInterval(ask, 900); P2.mq.sub(topic, m => { if (!m.a || m.h === P2.me || !/^[0-9a-f]{16}$/.test(m.h) || typeof m.k !== 'string' || typeof m.r !== 'string') return; L.set(m.h, m); if (early && early(m)) done(); }); ask(); }); }
   async find() {
@@ -20101,6 +20110,88 @@ function backHall(K, R) {
   for (const [x, z] of [[8.7, 27.0], [8.7, 48.9], [25.4, 27.0], [37.9, 27.0], [50.8, 27.2], [26.2, 49.2], [37.2, 49.2], [50.8, 48.2], [50.8, 43.8], [24.9, 40.0], [38.4, 44.0]]) K.at(x, z, 0, () => K.plant(1.7, HC.rust));
   for (const [x, z] of [[9.0, 40.2], [24.6, 45.8], [38.6, 48.6], [50.6, 46.4], [dx, 48.6], [dx, 38.0]]) K.loot(x, 0.03, z); for (const [x, z, q] of [[dx - 1.6, 29.4, 1], [dx + 1.4, 40.8, 1], [24.6, 34.2, 1], [15.2, 40.2, 0], [36.9, 38.2, 0]]) K.spot(x, z, q);
 }
+
+// ============================================================ the owner: resets of players' games, and the panel that sends them
+// Saves live with the players, never on the server. So a reset is a note on the server saying when (Resets in coos_relay.py): for everybody, or for one player. GAME.rs is what
+// this game has obeyed so far, [everybody's, mine]. Anything newer wipes the game: at once when it is online, otherwise the next time it is opened with internet
+const RST = { r: null, t: 0, iv: 0 };
+const netHome = () => window.COOS_NET === 'off' ? '' : (/^wss?:/.test(window.COOS_NET || '') ? window.COOS_NET : NET.url).replace(/^ws/, 'http').replace(/\/ws-coos$/, '');
+// who a save belongs to, for resets only: a random number that says nothing about anybody. It moves along with the save
+function idSave(s) {
+  const now = Math.floor(Date.now() / 1000), good = v => Array.isArray(v) && v.length === 2 && v.every(x => x >= 0 && x < 1e11);
+  if (!s) { let k = inBox('coosdrive.pid'); if (!/^[0-9a-f]{12}$/.test(k)) { k = rndHex(6); try { localStorage.setItem('coosdrive.pid', k); } catch (e) { /* storage blocked */ } } GAME.pid = k; GAME.rs = [now, now]; return; }      // somebody new: resets from before today are not about them
+  const had = /^[0-9a-f]{12}$/.test(s.pid) && good(s.rs); GAME.pid = /^[0-9a-f]{12}$/.test(s.pid) ? s.pid : rndHex(6); GAME.rs = good(s.rs) ? s.rs.map(Math.floor) : [0, 0]; if (!had) save(); resetLook();
+}
+function resetHear(r) { if (!Array.isArray(r) || r.length !== 5 || !r.every(x => typeof x === 'number' && x >= 0)) return; RST.r = r; resetLook(); }
+function resetLook() {
+  const r = RST.r; if (!r || !GAME.rs || GAME.state === 'load' || RST.on) return; const [a, b] = GAME.rs.map(x => Math.min(x, r[4]));
+  if (r[0] > a || r[2] > b) resetMe(r[1] > a || r[3] > b, [Math.max(a, r[0]), Math.max(b, r[2])]);
+}
+function resetMe(buoys, rs) {
+  RST.on = true; const live = GAME.state !== 'menu';
+  try {
+    if (!live) closePause(); save(); const raw = APPH ? BOX.s : inBox(SAVE_KEY), o = freshStart(raw ? JSON.parse(raw) : {}, raw); if (buoys) o.buoys = []; o.pid = GAME.pid; o.rs = rs; if (GAME.app) o.app = 1; saveWrite(o);      // the app's welcome present comes once
+   
+    // in the middle of something: open the page again, so nothing that is still going on can write the old game back
+    if (live) { GAME.wiped = 1; try { sessionStorage.setItem('coosdrive.reset', '1'); sessionStorage.removeItem('coosdrive.back'); } catch (e) { /* storage blocked */ } $('load').hidden = false; $('loadmsg').textContent = 'The owner reset your game\u2026'; setTimeout(() => location.reload(), 500); return; }
+    loadSave(); homesFresh(); menuCar(); buildMenu(); resetSay(); if (online()) netSend('D', myDress());
+  } catch (e) { console.warn('reset:', e.message); if (!live) { newGame(); GAME.rs = rs; } }
+  if (!GAME.wiped) RST.on = false;
+}
+const resetSay = () => { GAME.fresh = 2; toast('Your game was reset', 'By the owner. You start again with $60'); toastT = 6; };
+async function resetAsk() {
+  const h = netHome(); if (!h || netWay() === 'p2p' && window.COOS_NET === 'p2p' || !GAME.pid) return; RST.t = Date.now();
+  try { const q = await fetch(`${h}/api/coos-reset?p=${GAME.pid}`, { cache: 'no-store' }); if (q.ok) resetHear((await q.json()).rs); } catch (e) { /* no internet: the next time */ }
+}
+// after the game is up, and every ten minutes for those who play without the server
+function resetWatch() { try { if (sessionStorage.getItem('coosdrive.reset')) { sessionStorage.removeItem('coosdrive.reset'); resetSay(); } } catch (e) { /* storage blocked */ } resetLook(); resetAsk(); clearInterval(RST.iv); RST.iv = setInterval(() => { if (!online() || netWay() === 'p2p') resetAsk(); }, 600000); ownGuess(); }
+
+// ------------------------------------------------------------ the panel. The key is only ever checked on the server, with every order; here it is kept until the tab closes
+const OWN = { key: '', ok: false, buoys: false, iv: 0, say: '', list: null };
+const OWNWHY = { key: 'The server refused that key', locked: 'Too many wrong keys from here. Try again in 10 minutes', github: 'The server could not write the reset down, so nobody was reset. Try again', busy: 'The list kept changing. Try again', token: 'The server has no GitHub token, so it cannot keep resets. Nobody was reset', net: 'No answer from the server. It may be waking up, try again in a minute', op: 'The server did not know that order' };
+const ownKept = v => { try { if (v === undefined) return sessionStorage.getItem('coosdrive.owner') || ''; v ? sessionStorage.setItem('coosdrive.owner', v) : sessionStorage.removeItem('coosdrive.owner'); } catch (e) { /* storage blocked */ } return ''; };
+async function ownSend(o, key = OWN.key) {
+  try { const r = await fetch(netHome() + '/api/coos-admin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dev-Key': key }, body: JSON.stringify(o) }), a = await r.json(); if (a.why === 'key') { OWN.ok = false; OWN.key = ''; ownKept(''); } return a.ok || OWNWHY[a.why] ? a : { ok: false, why: 'net' }; } catch (e) { return { ok: false, why: 'net' }; }
+}
+async function ownOpen(key) { const a = await ownSend({ op: 'list', me: GAME.pid }, key); if (a.ok) { OWN.key = key; OWN.ok = true; OWN.list = a; ownKept(key); } return a; }
+// the vault on the same site may already have the key: then the tab is simply there
+function ownGuess() { let k = ownKept(); try { if (!k && localStorage.getItem('devmode-unlocked') === '1') k = localStorage.getItem('linksOwnerKey') || ''; } catch (e) { /* storage blocked */ } if (k && netHome() && window.COOS_NET !== 'p2p') ownOpen(k); }
+// the last row in Settings: the way in
+function ownRow(list) {
+  if (!netHome() || window.COOS_NET === 'p2p') return; const box = uiEl('div', '', uiEl('p', 'lab', 'Owner')); list.append(box);
+  if (OWN.ok) { const b = uiEl('button', 'ghost', 'Open the owner panel'); b.onclick = () => openPause('owner'); box.append(b); return; }
+  const i = uiEl('input', 'inp'), b = uiEl('button', 'ghost', 'Open'), note = uiEl('p', 'note', 'For the owner of the game. Type the dev key'); Object.assign(i, { type: 'password', autocomplete: 'off', placeholder: 'Dev key', maxLength: 200 }); i.setAttribute('aria-label', 'Dev key');
+  const go = async () => { const k = i.value.trim(); if (!k || b.disabled) return; b.disabled = true; note.textContent = 'Asking the server'; const a = await ownOpen(k); b.disabled = false; if (a.ok) { if (box.isConnected) openPause('owner'); } else { note.textContent = OWNWHY[a.why]; if (a.why === 'key') i.value = ''; } };
+  b.onclick = go; for (const t of ['keydown', 'keyup']) i.addEventListener(t, e => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Enter') { e.preventDefault(); go(); } }); box.append(uiEl('div', 'ownin', i, b), note);
+}
+const OWNROOM = { world: 'In the world', br: 'In a battle royale', duel: 'In a 1v1' };
+const agoT = s => s < 90 ? 'Left a minute ago' : s < 5400 ? `Left ${Math.round(s / 60)} minutes ago` : s < 172800 ? `Left ${Math.round(s / 3600)} hours ago` : `Left ${Math.round(s / 86400)} days ago`;
+function ownTab(list) {
+  list.className = 'netp own'; if (!OWN.ok) { list.append(uiEl('p', 'lede', 'Type the dev key in Settings to open this')); return; }
+  const say = uiEl('p', 'lede osay', OWN.say), all = uiEl('div', 'pl'), sb = uiEl('div', 'seg'), body = uiEl('div'); OWN.say = ''; say.setAttribute('role', 'status');
+  const ab = uiEl('button', 'ghost red', 'Reset everyone'); ab.onclick = () => ownAsk('all', 'everyone', say, load); all.append(uiEl('b', '', 'Every player'), uiEl('span', 'dimt', 'Offline ones too, the next time they play'), ab);
+  seg(sb, [[0, 'Keep their buoys'], [1, 'Take the buoys too']], OWN.buoys ? 1 : 0, v => { OWN.buoys = !!+v; });
+  list.append(say, uiEl('p', 'note', 'A reset takes money, vehicles, homes, clothes, guns, jobs, records and stamps. Name and settings stay'), sb, all, body); let last = '';
+  const draw = () => {
+    const L = OWN.list; if (!L) return; const k = JSON.stringify([L.on, L.off.map(x => [x.who, agoT(x.ago)])]); if (k === last) return; last = k; body.innerHTML = '';
+    const rows = (h, P, sub, none) => { body.append(uiEl('h3', 'ghead', h)); if (!P.length) { body.append(uiEl('p', 'note', none)); return; } const q = uiEl('div', 'plist'); for (const p of P) { const b = uiEl('button', 'ghost red', 'Reset'); b.disabled = !p.who; b.setAttribute('aria-label', `Reset ${p.n}`); b.onclick = () => ownAsk(p.who, p.n, say, load); q.append(uiEl('div', 'pl', uiEl('b', '', p.n), uiEl('span', 'dimt', sub(p)), b)); } body.append(q); };
+    rows(`Online now, ${L.on.length}`, L.on, p => p.who ? `${p.me ? 'You. ' : ''}${p.k === 'world' && p.c ? 'In a private room' : OWNROOM[p.k] || ''}${CARS[p.car] ? `, ${CARS[p.car].name}` : ''}` : 'Has an old copy of the game. They need to reload the page or get the new file first', 'Nobody is online');
+    rows('Here earlier', L.off, p => `${p.me ? 'You. ' : ''}${agoT(p.ago)}`, 'Nobody since the server last woke up. It only remembers names while it is awake');
+  };
+  async function load() { const a = await ownSend({ op: 'list', me: GAME.pid }); if (!list.isConnected) return; if (a.ok) { OWN.list = a; if (!a.saves) say.textContent = OWNWHY.token; draw(); } else { say.textContent = OWNWHY[a.why]; if (!OWN.ok) { body.innerHTML = ''; all.remove(); } } }
+  draw(); load(); clearInterval(OWN.iv); OWN.iv = setInterval(() => { if (!list.isConnected || $('pause').hidden || !OWN.ok) { clearInterval(OWN.iv); return; } load(); }, 5000);
+}
+// asks twice. The second time the buttons have changed places and the red one wakes up a moment later, so clicking twice in one spot never resets anybody
+function ownAsk(who, name, say, then) {
+  const B = $('ownsure'), buoys = OWN.buoys, all = who === 'all', shut = () => { B.hidden = true; B.innerHTML = ''; }, no = () => { const b = uiEl('button', 'ghost', 'Cancel'); b.onclick = shut; return b; };
+  const show = (h, p, ...btns) => { B.innerHTML = ''; const w = uiEl('div', 'win', uiEl('header', '', uiEl('b', '', h)), uiEl('p', 'note', p), uiEl('div', 'row', ...btns)); w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-label', h); B.append(w); B.hidden = false; B.querySelector('.ghost:not(.red)').focus(); };
+  const yes = uiEl('button', 'ghost red', all ? 'Yes, reset everyone' : 'Yes, reset them'), last = uiEl('button', 'ghost red', all ? 'Reset everyone for good' : 'Reset for good');
+  yes.onclick = () => { last.disabled = true; setTimeout(() => { last.disabled = false; }, 1200); show('Are you really sure?', all ? 'Last chance. Every player loses their game, and there is no button to undo it' : `Last chance. ${name} loses their game, and there is no button to undo it`, last, no()); };
+  last.onclick = async () => { if (last.disabled) return; last.disabled = true; last.textContent = 'Resetting'; const a = await ownSend({ op: 'reset', who, buoys }); shut(); const t = !a.ok ? OWNWHY[a.why] : all ? `Everyone is reset. ${a.now} online ${a.now === 1 ? 'was' : 'were'} reset just now, the rest the next time they play` : a.now ? `${name} is reset` : `${name} is not online. Their game resets the next time they play`; OWN.say = t; if (say.isConnected) { say.textContent = t; then(); } else toast(a.ok ? 'Reset' : 'Not reset', t); };
+  show(`Reset ${name}?`, `Are you sure? ${all ? 'Every player, you too, goes' : `${name} goes`} back to $60 with no vehicles and no homes${buoys ? ', and the buoys are gone too' : '. The buoys they found stay'}`, no(), yes);
+}
+$('ownsure').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); $('ownsure').hidden = true; } });
+$('ownsure').addEventListener('keyup', e => e.stopPropagation());
 
 </script>
 </body>

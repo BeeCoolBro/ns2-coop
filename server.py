@@ -2311,7 +2311,45 @@ CHESS = chess_duel and chess_duel.Arena(
 COOS = coos_relay and coos_relay.Arena(
     clean_name=lambda raw: brawl_name(raw),
     clean_text=chat_filter and (lambda text: chat_filter.clean(text)[0]),
-    muted=lambda ip: chat_muted(ip, time.time()), log=log)
+    muted=lambda ip: chat_muted(ip, time.time()), log=log,
+    resets=coos_relay.Resets(gh, LINKS_REPO, urllib.parse.quote(LINKS_BRANCH, safe=''), lambda: make_branch(), log))
+
+
+def coos_admin(ip, key, raw):
+    """The owner's panel in the game: the dev key, checked every time, then {op: 'list'}
+    or {op: 'reset', who: a player or 'all', buoys: whether those go too}."""
+    now = time.time()
+    with BB_LOCK:                   # wrong keys are counted together with the ones typed into Bounce Brawl
+        f = BB_ADMIN_FAILS.get(ip)
+        if f and now - f[1] > BB_ADMIN_WINDOW:
+            BB_ADMIN_FAILS.pop(ip, None)
+            f = None
+        locked = bool(f and f[0] >= BB_ADMIN_TRIES)
+    if locked:
+        return 429, {'ok': False, 'why': 'locked'}
+    if not owner_ok(key):
+        with BB_LOCK:
+            BB_ADMIN_FAILS.setdefault(ip, [0, now])[0] += 1
+        return 403, {'ok': False, 'why': 'key'}
+    try:
+        msg = json.loads(raw.decode('utf-8'))
+    except Exception:
+        msg = None
+    if not isinstance(msg, dict):
+        return 400, {'ok': False, 'why': 'op'}
+    if msg.get('op') == 'list':
+        return 200, dict(COOS.people(coos_relay.Resets.who(msg.get('me'))), ok=True, saves=bool(GITHUB_TOKEN))
+    who = msg.get('who')
+    if msg.get('op') != 'reset' or not isinstance(who, str) or not (who == 'all' or re.fullmatch(r'[0-9a-f]{16}', who)):
+        return 400, {'ok': False, 'why': 'op'}
+    if not GITHUB_TOKEN:
+        return 503, {'ok': False, 'why': 'token'}
+    done = COOS.resets.order(who, msg.get('buoys') is True)
+    if done is not True:
+        return 502, {'ok': False, 'why': done}
+    n = COOS.tell_reset(who)
+    log('coos: the owner reset %s (%d online)' % ('everybody' if who == 'all' else 'a player', n))
+    return 200, {'ok': True, 'now': n}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -2440,6 +2478,11 @@ class Handler(SimpleHTTPRequestHandler):
             # the game fetches its voice lines by relative URL, and under a
             # trailing slash those would resolve to /neon-siege/<file> and 404
             return self.redirect('/neon-siege' + self.path[len(route):])
+        if route == '/api/coos-reset' and COOS:
+            # a game asking whether the owner has reset it
+            COOS.resets.load()
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('p', [''])[0]
+            return self.send_json(200, {'rs': COOS.resets.news(coos_relay.Resets.who(q))})
         if route == '/api/ideas':
             # the owner's list; nobody else is shown anyone's ideas
             if not owner_ok(self.headers.get('X-Dev-Key') or ''):
@@ -2581,7 +2624,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_OPTIONS(self):
         self.revalidate = False
         self.isolate = False
-        if self.path.split('?')[0] in ('/api/links', '/api/lyrics', '/api/suggest', '/api/idea', '/api/ideas', '/api/play'):
+        if self.path.split('?')[0] in ('/api/links', '/api/lyrics', '/api/suggest', '/api/idea', '/api/ideas', '/api/play', '/api/coos-admin'):
             self.send_response(204)
             self.cors()
             self.send_header('Content-Length', '0')
@@ -2604,6 +2647,16 @@ class Handler(SimpleHTTPRequestHandler):
                 self.close_connection = True
                 return self.send_json(400, {'ok': False})
             code, reply = play_post(self.client_ip(), self.rfile.read(n))
+            return self.send_json(code, reply)
+        if route == '/api/coos-admin' and COOS:
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n <= 0 or n > 1000:
+                self.close_connection = True
+                return self.send_json(400, {'ok': False, 'why': 'op'})
+            code, reply = coos_admin(self.client_ip(), self.headers.get('X-Dev-Key') or '', self.rfile.read(n))
             return self.send_json(code, reply)
         if route not in ('/api/links', '/api/lyrics', '/api/suggest', '/api/idea', '/api/ideas'):
             self.close_connection = True
@@ -3203,6 +3256,8 @@ def main():
     threading.Thread(target=links_load, daemon=True).start()
     threading.Thread(target=plays_loop, daemon=True).start()
     threading.Thread(target=brawl_loop, daemon=True).start()
+    if COOS:
+        threading.Thread(target=COOS.resets.load, daemon=True).start()
     if CHESS is not None:
         threading.Thread(target=CHESS.loop, daemon=True).start()
     if not os.environ.get('RENDER'):
