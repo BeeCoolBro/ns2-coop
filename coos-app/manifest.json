@@ -1,17 +1,25 @@
 {
-"v": 1798073684,
+"v": 1798079303,
 "files": {
 "coos-drive.html": [
-3527554,
-"7d9c8408c8666f092cf131257cd8c1a7cc78cf49c420c90501dbdf94b2568b40"
+3877917,
+"a0100f0c1090fb17e296d6782206219d0cd5163d14b1fc2bd1a2d0c8438eed70"
 ],
 "coos-data/big.8cb6ee9da6.bin": [
 7578178,
 "8cb6ee9da60a7d3baea4ab7dccde9fbd14f0228edae793dc29dd535d40468b55"
 ],
+"coos-data/bmusic.fa238af1a4.bin": [
+1088306,
+"fa238af1a4bb19e1bed494200382e1b8bada27c8d401f30e156ce42d2600bec4"
+],
 "coos-data/cops.f570d45af8.bin": [
 4864567,
 "f570d45af860e2e721ef4eb0bc509c4c6883e723760447e9d4a3dad03e4f48c5"
+],
+"coos-data/crimes.b420df14d6.bin": [
+1161971,
+"b420df14d6c0c2e1aef5f7c36c04f7ff8baae8fd715442b61457632ff1c9a616"
 ],
 "coos-data/dreams.10d1e0b000.bin": [
 1144730,
@@ -32,6 +40,14 @@
 "coos-data/ground.a715ff7542.bin": [
 748440,
 "a715ff7542c52a3d81f8b1cb1e649831af03b8875ad4f032d05f952366d72a51"
+],
+"coos-data/longride.3461a19d46.bin": [
+1141073,
+"3461a19d461ce99f26d60b09abdab0d1c8830429dc5260f2882803b12a4ca12f"
+],
+"coos-data/moneyplans.7e5dccbce1.bin": [
+1032926,
+"7e5dccbce10d1116060063d68a1725d89cd14634194c8f8d515e1a981d413cc1"
 ],
 "coos-data/photo-core.1cc67325e0.bin": [
 2992480,
@@ -82,8 +98,8 @@
 "cfed343345c655b54878575bac63ed5a4bfe72ccc10867ef48e6c1877f55b8f1"
 ],
 "coos-app/news.json": [
-2795,
-"7661eea566bf346836d75a11ea189ba333d7264642c64d60c92cf35b072e7bf8"
+4151,
+"0cdd4146bc5fbad787fdba75f95f6117723262cc26ef05b7556050db5be1f200"
 ],
 "coos-app/night.webp": [
 87738,
