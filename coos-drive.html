@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Coos Drive</title>
+<title>Coos Drive: Coos Bay Driving Game, GTA-style and Free</title>
+<meta name="description" content="Free GTA-style open-world driving game of the real Coos Bay and North Bend, Oregon. Real streets and bridges, jobs, police chases and online play in your browser.">
+<link rel="canonical" href="https://coosbaydrive.jo3.org/">
+<meta property="og:title" content="Coos Drive: the Coos Bay driving game">
+<meta property="og:description" content="A free GTA-style game of the real Coos Bay and North Bend, Oregon: drive the real streets and bridges, take jobs, outrun the police and play online with friends, right in your browser.">
+<meta property="og:url" content="https://coosbaydrive.jo3.org/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Coos Drive","alternateName":["Coos Bay Drive","Coos Bay GTA"],"url":"https://coosbaydrive.jo3.org/","description":"A free GTA-style game of the real Coos Bay and North Bend, Oregon: drive the real streets and bridges, take jobs, outrun the police and play online with friends, right in your browser.","genre":["Open world","Driving"],"gamePlatform":["Web browser","Windows"],"playMode":["SinglePlayer","MultiPlayer"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"BeeSide Studio's"},"contentLocation":{"@type":"Place","name":"Coos Bay, Oregon"}}</script>
 <meta name="claude:search" content="An open-world 3D driving game set in Coos Bay, Oregon, built from real map data: the actual streets, bridges, buildings, hills, forests and bay from OpenStreetMap and USGS elevation and aerial photos. Drive a hatchback, pickup or coupe through downtown, Eastside, Bunker Hill and Bay Park with traffic, a GPS map, delivery jobs, time-trial races and hidden buoys to collect. Like a small-town GTA or Forza Horizon free roam with a minimap and street signs.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,6 +94,9 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .mvcode{font-size:46px;line-height:52px;font-weight:700;letter-spacing:.06em;padding-top:4px;user-select:text;-webkit-user-select:text}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.cmp>div{background:var(--a2);border-radius:10px;padding:16px 18px 13px;display:grid;gap:3px}.cmp small{font-size:14px;color:var(--t2)}.cmp b{font-size:20px;line-height:26px;font-weight:700}.cmp span{font-size:15px;line-height:21px}
 .mob .apptab{gap:20px}.mob .bsign{padding:18px 20px 16px;gap:10px}.mob .bsign>b{font-size:20px;line-height:24px}.mob .bsign>p{font-size:14px;line-height:19px}.mob .bsign li b{font-size:17px;line-height:21px}.mob .bsign li span{font-size:12px;line-height:16px}.mob .mvcode{font-size:32px;line-height:38px}@media(max-width:560px){.bsign ul{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}}
 #mtop label{font-size:14px;color:var(--t2);padding-top:2px}#mtop .inp{width:170px;min-height:40px;padding:8px 12px 5px}
+#menu .about{position:absolute;left:clamp(16px,calc(3*var(--vw)),48px);bottom:8px;margin:0;max-width:min(420px,34vw);font-size:12px;line-height:16px;color:rgba(241,244,240,.86);text-shadow:0 1px 3px #000}
+@media(max-width:820px),(max-height:560px){#menu .about{position:relative;left:auto;bottom:auto;max-width:none}}
+@media(max-height:560px) and (min-aspect-ratio:5/4),(min-width:821px) and (max-height:720px){#menu .about{display:none}}
 .credit{position:absolute;right:clamp(16px,calc(3*var(--vw)),48px);bottom:8px;margin:0;font-size:12px;color:rgba(241,244,240,.86);text-shadow:0 1px 3px #000}
 
 /* ---------- controls shared by the screens ---------- */
@@ -437,6 +447,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
   <div id="mtop"><label for="mname">Your name</label><input class="inp" id="mname" maxlength="16" placeholder="Player" autocomplete="off" spellcheck="false"></div>
   <button id="appsign" hidden></button>
   <div id="mrig"><div id="mcar"></div><div class="paints" id="paints"></div><div id="mset"></div></div>
+  <p class="about">A free GTA-style game of the real Coos Bay and North Bend, Oregon: drive the real streets and bridges, take jobs, outrun the police and play online with friends, right in your browser.</p>
   <p class="credit">Map © OpenStreetMap contributors (ODbL). Aerial photos and elevation: USDA, USGS, DOGAMI</p>
 </div>
 

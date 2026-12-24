@@ -2475,6 +2475,26 @@ class Handler(SimpleHTTPRequestHandler):
                 if reply['owner']:
                     reply['suggested'] = sugg
             return self.send_json(200, reply)
+        # For search engines: everything may be listed. Coos Drive's own address
+        # has a sitemap of its one page (the game), the main site doesn't need one yet.
+        if route in ('/robots.txt', '/sitemap.xml'):
+            host = (self.headers.get('Host') or '').split(':', 1)[0].strip().lower().rstrip('.')
+            coos = host in COOS_HOSTS
+            if route == '/robots.txt':
+                body = ('User-agent: *\nAllow: /\n' + ('Sitemap: https://%s/sitemap.xml\n' % host if coos else '')).encode()
+                kind = 'text/plain; charset=utf-8'
+            elif coos:
+                body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                        '  <url><loc>https://%s/</loc><changefreq>weekly</changefreq></url>\n</urlset>\n' % host).encode()
+                kind = 'application/xml; charset=utf-8'
+            else:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if route in ('/healthz', '/stats'):
             with LOCK:
                 body = json.dumps({'ok': True, 'waiting': len(QUEUE),
