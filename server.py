@@ -74,6 +74,7 @@ BRAWL = 'bounce-brawl.html'       # Bounce Brawl: balls that fight on their own,
 CHESS_PAGE = 'chess.html'        # Chess: duels between people in the vault, opened from its Chat tab
 YARD = 'scrapyard-skirmish.html'  # Scrapyard Skirmish: a 3D class shooter with one online lobby, a door of its own
 COOSDRIVE = 'coos-drive.html'     # Coos Drive: the open-world driving game; its map is in coos-data/, online play is coos_relay.py
+COOS_HOSTS = {'coosbaydrive.jo3.org'}   # Coos Drive's own address (DNSExit, like beeside.jo3.org): / opens the game
 # ── The off switches ──────────────────────────────────────────────
 # Each place can be closed for a while: list its name in the file CLOSED (one
 # per line) and deploy. A closed place shows closed.html, a short "closed for a
@@ -2323,6 +2324,16 @@ class Handler(SimpleHTTPRequestHandler):
     # and not on the websocket handshake or the health endpoint.
     revalidate = False
     forever = False         # a file whose name changes with what is in it (coos-data/): keep it
+
+    def parse_request(self):
+        # Coos Drive's own address: its front page is the game. Everything else
+        # there (the map files, the sockets) is the same as on BeeSide's site.
+        if not SimpleHTTPRequestHandler.parse_request(self):
+            return False
+        host = (self.headers.get('Host') or '').split(':', 1)[0].strip().lower().rstrip('.')
+        if host in COOS_HOSTS and self.path.split('?', 1)[0].split('#', 1)[0] in ('/', '/index.html'):
+            self.path = '/coos-drive' + self.path[len(self.path.split('?', 1)[0].split('#', 1)[0]):]
+        return True
 
     def translate_path(self, path):
         # A place that is switched off shows its closed page instead (see CLOSED),
