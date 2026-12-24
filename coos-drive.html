@@ -571,7 +571,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798103893</script>
+<script>window.COOS_BUILT = 1798104241</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -1565,16 +1565,16 @@ const HEADT = 0.78, HEADN = 0.3, HEADF = 95;      // the shadow map of your head
       for (int k = 0; k < LAMPN; k++) {
         if ((k & 3) == 0) ids = texelFetch(tLG, lc + ivec2(k >> 2, 0), 0); int id = int(ids.x); ids = ids.yzwx; if (id == 0) break;
         vec4 A = texelFetch(tLD, ivec2(id, 0), 0), B = texelFetch(tLD, ivec2(id, 1), 0), C = texelFetch(tLD, ivec2(id, 2), 0); vec3 l = A.xyz - lp; float gw = 1.0;
-        if (B.w < -0.3) {      // from the nearest spot of the tubes. The car sits on top of them: next to it the light gets no higher than it can go past the sills
+        if (B.w < -0.3) {      // from the edge of an oval under the car (from the nearest spot of the tubes themselves the light has the shape of a box). The car sits on top: next to it the light gets no higher than it can go past the sills
           vec3 gr = normalize(vec3(-C.z, 0.0, C.x)), gu = cross(gr, C.xyz), o = -vec3(dot(l, gr), dot(l, gu), dot(l, C.xyz)); vec2 gh = vec2(-B.w, C.w), gc = clamp(o.xz, -gh, gh); float gd = distance(gc, o.xz), gt = 0.14 + 0.8 * gd;
-          gw = 1.0 - smoothstep(gt * 0.35, gt, o.y); l = gr * (gc.x - o.x) - gu * o.y + C.xyz * (gc.y - o.z);
+          gw = 1.0 - smoothstep(gt * 0.35, gt, o.y); vec2 gq = abs(o.xz) / (gh * vec2(1.04, 0.98)); gc = o.xz / max(1.0, pow(dot(gq * gq, gq) + 1e-6, 0.3333)); l = gr * (gc.x - o.x) - gu * o.y + C.xyz * (gc.y - o.z);
         }
         float d2 = dot(l, l), d = sqrt(d2), w = d2 * A.w * A.w; l /= max(d, 1e-3); w = max(1.0 - w * w, 0.0); w *= w;
         float nl = dot(wn, l), z = -dot(l, C.xyz), fr = step(0.0, nl); vec3 r = normalize(vec3(-C.z, 0.0, C.x)), u = cross(r, C.xyz); vec2 q = -vec2(dot(l, r), dot(l, u)) / max(z, 0.05); q.x = sign(q.x) * max(abs(q.x) - C.w / max(d, 1.0), 0.0);
         #ifdef SUN_CHEAP
           fr = 1.0;
         #endif
-        float wp = (B.w > 1.2 ? smoothstep(-0.10, 0.80, z) : B.w > 0.5 ? smoothstep(0.06, 0.34, l.y) * (0.72 + 1.5 * (1.0 - l.y * l.y)) : gw) / (d2 + 0.12);
+        float wp = (B.w > 1.2 ? smoothstep(-0.10, 0.80, z) : B.w > 0.5 ? smoothstep(0.06, 0.34, l.y) * (0.72 + 1.5 * (1.0 - l.y * l.y)) : gw) / (d2 + (B.w < -0.3 ? 0.34 : 0.12));
         float wb = B.w > 3.5 ? smoothstep(C.w, mix(C.w, 1.0, 0.45), z) / (d2 * 0.5 + 9.0) * 12.0 : beamLook(q) * 2.0 / (3.0 + d2 * 0.012) * (1.0 - 0.6 * clamp(nl, 0.0, 1.0));
         w *= B.w < 1.5 ? wp * (B.w < -0.3 ? 1.0 : fr) : wb * step(0.05, z);
         if (w > 1e-5) {
@@ -1613,12 +1613,12 @@ function ntGather(cx, cz) {
 }
 // one that moves: put in anew for every picture
 function ntAdd(x, y, z, r, a, b, c, kind = 0, dx = 0, dy = -1, dz = 0, w = 0) { if (NT.n >= NT.M) return; const n = NT.n++; NT.dyn.push(n); ntRow(n, x, y, z, 1 / r, a, b, c, kind, dx, dy, dz, w); if (kind > 1.5) { const k = r * 0.52; ntPut(NT.G, NT.c, x + dx * k, z + dz * k, k, n); } else ntPut(NT.G, NT.c, x, z, r, n); }
-// the tubes under a car. First in the list of its cells: where the list is full it is a street lamp that has to go, not this
+// the tubes under a car. First in the list of its cells: where the list is full the last one, the lamp furthest off, has to go
 const GLOWN = [0, 0, 0];
 function ntGlow(p, q, e, k, fade) {
   if (NT.n >= NT.M) return; const n = NT.n++, S = NT.T * 4, h = 0.17, hl = q.len / 2 - 0.35, r = 5, c = glowRGB(k, GLOWN), I = GLOWI * fade; NT.dyn.push(n);
   ntRow(n, p.x + e[4] * h, p.y + e[5] * h, p.z + e[6] * h, 1 / r, c[0] * I, c[1] * I, c[2] * I, -(q.wid / 2 - 0.10), -e[8], -e[9], -e[10], hl);
-  ntCells(p.x, p.z, hl + r, i => { const m = Math.min(NT.c[i], NT.K - 1), a = i * S; if (m) NT.G[a + m] = NT.G[a]; NT.G[a] = n; NT.c[i] = m + 1; });
+  ntCells(p.x, p.z, hl + r, i => { const m = Math.min(NT.c[i], NT.K - 1), a = i * S; for (let k = m; k > 0; k--) NT.G[a + k] = NT.G[a + k - 1]; NT.G[a] = n; NT.c[i] = m + 1; });
 }
 function ntBox(x, y, z, hh, fx, fy, fz, hl, hw, car) { if (NT.T < 2 || !renderer.rich || NT.n >= NT.M) return; const n = NT.n++, S = NT.T * 4; ntRow(n, x, y, z, hh, fx, fy, fz, hl, car, 9, 0, hw); ntCells(x, z, Math.hypot(hl, hw) + (car >= 0 && hl > 1 ? 7 : 3.5), i => { if (NT.b[i] < 4) NT.G[i * S + S - 4 + NT.b[i]++] = n; }); }
 const _ntT = new THREE.Vector3(), HEADCAM = new THREE.PerspectiveCamera(2 * Math.atan(HEADT) * 180 / Math.PI, 1, HEADN, HEADF);
@@ -18800,7 +18800,7 @@ function dressMore(md, mods) {
 }
 const GLOWC = { rainbow: 1, pulse: 1 };
 // the underglow is a lamp like the others (ntGlow, p2-night): it lights the road, walls, people. Here: its colour now, the tubes you can see, and the light on the road by day, when no lamps are worked out
-const GLOWI = 3.0, _glc = new THREE.Color();
+const GLOWI = 4.0, _glc = new THREE.Color();
 function glowRGB(k, o) { const t = GAME.t; k === 'rainbow' ? _glc.setHSL(t * 0.16 % 1, 1, 0.5) : _glc.set(GLOWC[k] ? '#38a0ff' : k); const b = k === 'pulse' ? 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 3.2)) : 1, C = [_glc.r, _glc.g, _glc.b]; for (let i = 0; i < 3; i++) o[i] = rlin1(C[i]) * b; return o; }
 const rlin1 = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
 function glowFit(md, k) {
