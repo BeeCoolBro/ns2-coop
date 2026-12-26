@@ -571,7 +571,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.09b0595e30.bin", 2249247], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.8cb6ee9da6.bin", 7578178], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798321184</script>
+<script>window.COOS_BUILT = 1798322533</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -1510,7 +1510,7 @@ function glintBuild() {
 // ============================================================ night: a lamp lights what stands near it
 // Round the camera lies a square of cells of ten metres. Each cell lists the lamps that reach it (and the cars and people that can stand in their light), so a pixel only adds up its own few.
 // A lamp is a column of three fours: 0 where it is, 1 / how far it reaches   1 its colour (the light on something one metre away), its kind   2 the way it points, its opening
-// kinds: 0 shines all round   1 a street lamp, down   1.4 the red ones of a car, back   2 the headlights of a car   3 your own headlights, with real shadows   4 a round beam   below 0 the tubes under a car: minus half their width here, half their length where the opening is
+// kinds: 0 shines all round   1 a street lamp, down   1.4 the red ones of a car, back   2 the headlights of a car   3 your own headlights, with real shadows   4 a round beam   below 0 the tubes under a car: minus half their width here, half their length where the opening is (that one below 0 too: four jets in the corners)
 // A thing in the way is a column too: 0 its middle, half its height   1 the way it faces, half its length   2 what it is (1 a car with a cabin), -, -, half its width
 const NT = { N: LITE ? 44 : 80, C: 10, T: LITE ? 1 : 4, K: LITE ? 4 : 12, K0: LITE ? 4 : 12, M: 512, cells: new Map(), at: [1e9, 1e9], ox: 0, oz: 0, n0: 1, n: 1, cars: [], dyn: [], carT: 0, fl: [], E: 0, on: false, head: 0, was: 0 };
 NT.D = new Float32Array(NT.M * 12); NT.G = new Uint16Array(NT.N * NT.N * NT.T * 4); NT.G0 = new Uint16Array(NT.G.length); NT.c = new Uint8Array(NT.N * NT.N); NT.c0 = new Uint8Array(NT.N * NT.N); NT.b = new Uint8Array(NT.N * NT.N);
@@ -1569,8 +1569,14 @@ const HEADT = 0.78, HEADN = 0.3, HEADF = 95;      // the shadow map of your head
         if ((k & 3) == 0) ids = texelFetch(tLG, lc + ivec2(k >> 2, 0), 0); int id = int(ids.x); ids = ids.yzwx; if (id == 0) break;
         vec4 A = texelFetch(tLD, ivec2(id, 0), 0), B = texelFetch(tLD, ivec2(id, 1), 0), C = texelFetch(tLD, ivec2(id, 2), 0); vec3 l = A.xyz - lp; float gw = 1.0;
         if (B.w < -0.3) {      // from the edge of an oval under the car (from the nearest spot of the tubes themselves the light has the shape of a box). The car sits on top: next to it the light gets no higher than it can go past the sills
-          vec3 gr = normalize(vec3(-C.z, 0.0, C.x)), gu = cross(gr, C.xyz), o = -vec3(dot(l, gr), dot(l, gu), dot(l, C.xyz)); vec2 gh = vec2(-B.w, C.w), gc = clamp(o.xz, -gh, gh); float gd = distance(gc, o.xz), gt = 0.14 + 0.8 * gd;
-          gw = 1.0 - smoothstep(gt * 0.35, gt, o.y); vec2 gq = abs(o.xz) / (gh * vec2(1.04, 0.98)); gc = o.xz / max(1.0, pow(dot(gq * gq, gq) + 1e-6, 0.3333)); l = gr * (gc.x - o.x) - gu * o.y + C.xyz * (gc.y - o.z);
+          vec3 gr = normalize(vec3(-C.z, 0.0, C.x)), gu = cross(gr, C.xyz), o = -vec3(dot(l, gr), dot(l, gu), dot(l, C.xyz)); vec2 gh = vec2(-B.w, abs(C.w)), gc = clamp(o.xz, -gh, gh); float gd = distance(gc, o.xz), gt = 0.14 + 0.8 * gd;
+          if (C.w < 0.0) {      // the jets of a flying car: four lamps, one in each of its corners, added up and put where most of the light comes from (the nearest one by itself leaves a cross on the road). The car stands in the way of what goes up; its own floor is lit round each of them
+            vec4 ax = vec4(-gh.x, gh.x, -gh.x, gh.x) - o.x, az = vec4(-gh.y, -gh.y, gh.y, gh.y) - o.z, gs = ax * ax + az * az, q2 = gs + o.y * o.y; float fl = clamp(wn.y, 0.0, 1.0), ge = inversesqrt(dot(1.0 / (gs + 0.0025), vec4(1.0)));
+            vec4 gb = mix(vec4(1.0), max(abs(o.y) * inversesqrt(q2 + 1e-4), 0.02), fl) / (q2 + 0.34); float sb = dot(gb, vec4(1.0)); vec3 m = vec3(dot(gb, ax) / sb, -o.y, dot(gb, az) / sb); float m2 = dot(m, m);
+            gw = (wn.y > -0.5 ? 1.0 - smoothstep(-0.15, 0.75, o.y / (ge + 0.05)) : o.y < 0.0 ? 1.0 : 0.30 * smoothstep(0.50, 0.40, o.y) * smoothstep(0.72, 0.10, ge)) * sb * (m2 + 0.34) / mix(1.0, max(abs(o.y) * inversesqrt(m2 + 1e-4), 0.02), fl);
+            l = gr * m.x + gu * m.y + C.xyz * m.z;
+          } else {
+          gw = 1.0 - smoothstep(gt * 0.35, gt, o.y); vec2 gq = abs(o.xz) / (gh * vec2(1.04, 0.98)); gc = o.xz / max(1.0, pow(dot(gq * gq, gq) + 1e-6, 0.3333)); l = gr * (gc.x - o.x) - gu * o.y + C.xyz * (gc.y - o.z); }
         }
         float d2 = dot(l, l), d = sqrt(d2), w = d2 * A.w * A.w; l /= max(d, 1e-3); w = max(1.0 - w * w, 0.0); w *= w;
         float nl = dot(wn, l), z = -dot(l, C.xyz), fr = step(0.0, nl); vec3 r = normalize(vec3(-C.z, 0.0, C.x)), u = cross(r, C.xyz); vec2 q = -vec2(dot(l, r), dot(l, u)) / max(z, 0.05); q.x = sign(q.x) * max(abs(q.x) - C.w / max(d, 1.0), 0.0);
@@ -1588,7 +1594,7 @@ const HEADT = 0.78, HEADN = 0.3, HEADF = 95;      // the shadow map of your head
             float hid = 0.0; if (B.w > -0.3) for (int j = 0; j < nx; j++) hid = max(hid, boxShade(int(bx[j]), lp, l, d - 0.7, wn)); w *= 1.0 - hid;
           #endif
           // a road throws light back toward the lamps it comes from: it looks lit further out than a smooth floor would. And its grains hide each other from a beam that skims it: with every one lit by itself it would glitter like sand as you drive
-          float up = B.w < -0.3 ? mix(0.30, 0.75, smoothstep(0.3, 2.2, d)) : B.w < 1.5 ? 0.0 : mix(0.16, 0.50, smoothstep(0.6, 0.95, wn.y)), ly = max(l.y, 0.0); if (up > 0.16) w *= (ly + 0.16) / (ly + up) * sqrt(1.0 + up * up + 2.0 * ly * up) / sqrt(1.0 + 0.0256 + 0.32 * ly);
+          float up = B.w < -0.3 ? mix(0.30, 0.75, smoothstep(0.3, 2.2, d)) * (C.w < 0.0 ? clamp(wn.y, 0.0, 1.0) : 1.0) : B.w < 1.5 ? 0.0 : mix(0.16, 0.50, smoothstep(0.6, 0.95, wn.y)), ly = max(l.y, 0.0); if (up > 0.16) w *= (ly + 0.16) / (ly + up) * sqrt(1.0 + up * up + 2.0 * ly * up) / sqrt(1.0 + 0.0256 + 0.32 * ly);
           directLight.direction = normalize((viewMatrix * vec4(l + vec3(0.0, up, 0.0), 0.0)).xyz);
           directLight.color = B.rgb * w; directLight.visible = true; RE_Direct( directLight, geometry, material, reflectedLight );
         }
@@ -1618,18 +1624,21 @@ function ntGather(cx, cz) {
 function ntAdd(x, y, z, r, a, b, c, kind = 0, dx = 0, dy = -1, dz = 0, w = 0) { if (NT.n >= NT.M) return; const n = NT.n++; NT.dyn.push(n); ntRow(n, x, y, z, 1 / r, a, b, c, kind, dx, dy, dz, w); if (kind > 1.5) { const k = r * 0.52; ntPut(NT.G, NT.c, x + dx * k, z + dz * k, k, n); } else ntPut(NT.G, NT.c, x, z, r, n); }
 // the tubes under a car. First in the list of its cells: where the list is full the last one, the lamp furthest off, has to go
 const GLOWN = [0, 0, 0];
-function ntGlow(p, q, e, k, fade) {
-  if (NT.n >= NT.M) return; const n = NT.n++, S = NT.T * 4, h = 0.17, hl = q.len / 2 - 0.35, r = 5, c = glowRGB(k, GLOWN), I = GLOWI * fade; NT.dyn.push(n);
-  ntRow(n, p.x + e[4] * h, p.y + e[5] * h, p.z + e[6] * h, 1 / r, c[0] * I, c[1] * I, c[2] * I, -(q.wid / 2 - 0.10), -e[8], -e[9], -e[10], hl);
-  ntCells(p.x, p.z, hl + r, i => { const m = Math.min(NT.c[i], NT.K - 1), a = i * S; for (let k = m; k > 0; k--) NT.G[a + k] = NT.G[a + k - 1]; NT.G[a] = n; NT.c[i] = m + 1; });
+function ntGlow(p, q, e, k, fade) { ntOval(p, e, 0.17, q.wid / 2 - 0.10, q.len / 2 - 0.35, 5, glowRGB(k, GLOWN), GLOWI * fade); }
+function ntOval(p, e, h, hw, hl, r, c, I) {
+  if (NT.n >= NT.M) return; const n = NT.n++, S = NT.T * 4; NT.dyn.push(n);
+  ntRow(n, p.x + e[4] * h, p.y + e[5] * h, p.z + e[6] * h, 1 / r, c[0] * I, c[1] * I, c[2] * I, -hw, -e[8], -e[9], -e[10], hl);
+  ntCells(p.x, p.z, Math.abs(hl) + r, i => { const m = Math.min(NT.c[i], NT.K - 1), a = i * S; for (let k = m; k > 0; k--) NT.G[a + k] = NT.G[a + k - 1]; NT.G[a] = n; NT.c[i] = m + 1; });
 }
+// the jets of a flying roadster: the four underneath go in one row, the two behind are one lamp
+function ntJets(p, e, j, fade) { if (j.a > 0.02) ntOval(p, e, -0.22 + j.y, 0.655, -1.37, 16, j.c, 7 * j.a * fade); if (j.b > 0.02) { const z = 2.75 + 0.5 * j.b, y = 0.34 + j.y, I = 3.2 * j.b * fade; ntAdd(p.x + e[8] * z + e[4] * y, p.y + e[9] * z + e[5] * y, p.z + e[10] * z + e[6] * y, 7 + 5 * j.b, j.c[0] * I, j.c[1] * I, j.c[2] * I); } }
 function ntBox(x, y, z, hh, fx, fy, fz, hl, hw, car) { if (NT.T < 2 || !renderer.rich || NT.n >= NT.M) return; const n = NT.n++, S = NT.T * 4; ntRow(n, x, y, z, hh, fx, fy, fz, hl, car, 9, 0, hw); ntCells(x, z, Math.hypot(hl, hw) + (car >= 0 && hl > 1 ? 7 : 3.5), i => { if (NT.b[i] < 4) NT.G[i * S + S - 4 + NT.b[i]++] = n; }); }
 const _ntT = new THREE.Vector3(), HEADCAM = new THREE.PerspectiveCamera(2 * Math.atan(HEADT) * 180 / Math.PI, 1, HEADN, HEADF);
 function nightCars() {
   const cam = camera.position, on = ENV.lampsOn, mine = car.model && car.model.group; for (const q of JB.lamps) ntAdd(...q);
   if (--NT.carT < 0) { NT.carT = 18; NT.cars.length = 0; for (const o of scene.children) if (o.userData.nt || o.geometry && o.geometry.userData.nt || o.userData.flash) NT.cars.push(o); }
   for (const o of NT.cars) {
-    if (!o.visible || !o.parent) continue; const p = o.position, D = Math.hypot(p.x - cam.x, p.z - cam.z); if (D > 210) continue; o.updateMatrixWorld(); const e = o.matrixWorld.elements, q = o.userData.nt || o.geometry && o.geometry.userData.nt, fx = -e[8], fy = -e[9], fz = -e[10], ux = e[4], uy = e[5], uz = e[6], fade = smoothstep(210, 150, D);
+    if (!o.visible || !o.parent) continue; const p = o.position, D = Math.hypot(p.x - cam.x, p.z - cam.z); if (D > 210) continue; o.updateMatrixWorld(); const e = o.matrixWorld.elements, q = o.userData.nt || o.geometry && o.geometry.userData.nt, fx = -e[8], fy = -e[9], fz = -e[10], ux = e[4], uy = e[5], uz = e[6], fade = smoothstep(210, 150, D); if (on && o.userData.jets) ntJets(p, e, o.userData.jets, fade);
     if (q) {
       const u = q.u, lit = u ? Math.min(u.headOn.value, 1) : o.material === MAT.traffic && (on || ENV.rain) ? 1 : 0, br = u && u.brakeOn ? u.brakeOn.value : 0, h = q.len / 2;
       if (lit > 0.3 && o !== mine && !q.fly) ntAdd(p.x + fx * (h - 0.05) + ux * 0.72, p.y + fy * h + uy * 0.72, p.z + fz * (h - 0.05) + uz * 0.72, 48, 7.0 * fade, 6.6 * fade, 5.7 * fade, 2, fx, fy - 0.012, fz, q.wid * 0.36);
@@ -7562,7 +7571,7 @@ function dressModel(md, mods) {
   else if (mods.brakes || mods.caliper) { const col = new THREE.MeshStandardMaterial({ color: mods.caliper || '#8b8e92', roughness: 0.35, metalness: 0.1 }); for (const w of md.wheels) { const s = Math.sign(w.pivot.position.x), rr = w.r * (w.r > 0.44 ? 0.56 : w.r > 0.38 ? 0.62 : 0.69), g = new THREE.CylinderGeometry(rr * 0.74, rr * 0.74, 0.05, 10, 1, false, -0.42, 0.84).rotateZ(-Math.PI / 2 * s), c = new THREE.Mesh(g, col); c.position.x = s * ((mods.tireW || (w.r > 0.44 ? 0.31 : w.r > 0.38 ? 0.27 : 0.225)) / 2 - 0.085); w.pivot.add(c); } }
   if (mods.plate) { const t = canvasTex(256, 128, g => { const G = g.createLinearGradient(0, 0, 0, 128); G.addColorStop(0, '#dbe7ee'); G.addColorStop(1, '#f5f6f2'); g.fillStyle = G; g.fillRect(0, 0, 256, 128); g.fillStyle = '#7fa08c'; g.beginPath(); g.moveTo(0, 128); g.lineTo(60, 92); g.lineTo(110, 116); g.lineTo(170, 86); g.lineTo(256, 122); g.lineTo(256, 128); g.fill(); g.fillStyle = '#1d3f68'; g.font = '700 22px Overpass, sans-serif'; g.textAlign = 'center'; g.fillText('Oregon', 128, 26); g.fillStyle = '#1b2430'; g.font = '800 62px Overpass, sans-serif'; g.fillText(mods.plate, 128, 92, 236); }, false), m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); for (const e of [0, 1]) { const E = EVS[md.type], at = E ? evPlateAt(E, e ? -1 : 1) : null; if (E && E.gas && (!at || !e && PLATEOFF(mods.front))) continue; const p = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.185), m); if (at) p.position.set(0, ...at); else p.position.set(0, (M['plate' + e] || 0.6) + (e ? -0.015 : -0.015), (e ? 1 : -1) * (M.len / 2 + (PLATEOFF(mods.front) && !e ? 0.21 : 0.035))); if (!e) p.rotation.y = Math.PI; md.body.add(p); } }
   md.jetC = mods.jetC; if (mods.glow) glowFit(md, mods.glow);
-  const jc = (CARS[md.type] || {}).flies ? evJetRGB(mods.jetC) : null, f = md.flames = new THREE.Group(); for (const s of mods.exhaust > 1 || M.sport || M.ev ? [-1, 1] : [1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.8, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.4), new THREE.MeshBasicMaterial({ color: jc ? new THREE.Color(...jc.map(v => v * 7 + 1.2)) : new THREE.Color(2.2, 3.4, 9), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); c.position.set(s * M.wid / 2 * 0.55, M.yb + 0.05, M.len / 2 + 0.06); f.add(c); } f.visible = false; md.body.add(f);
+  if (md.type !== 'roadster') { const f = md.flames = new THREE.Group(); for (const s of mods.exhaust > 1 || M.sport || M.ev ? [-1, 1] : [1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.8, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 3.4, 9), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); c.position.set(s * M.wid / 2 * 0.55, M.yb + 0.05, M.len / 2 + 0.06); f.add(c); } f.visible = false; md.body.add(f); }      // the roadster burns through its own nozzles (p112)
   dressMore(md, mods); md.spot.color.set(mods.headC || '#fff1d6'); return md;
 }
 
@@ -7667,7 +7676,7 @@ function shopThumbs(box) {
 // while you pick a colour for the jets the car hangs in the air with them burning
 function shopJets(dt) {
   const md = car.model, S = SHOP; if (dt < 0) S.jet = false; if (!CARS[car.id].flies || !md || !md.ev) { S.jk = 0; return; } const k0 = S.jk || 0, k = S.jk = dt < 0 ? 0 : clamp(k0 + (S.jet ? dt : -dt) * 1.3, 0, 1); if (!k && !k0) return;
-  md.group.position.y = car.y + smooth(k) * 1.05; evPose(md, k, 0.12, 0.30);
+  md.group.position.y = car.y + smooth(k) * 1.05; evPose(md, k, 0.12, 0.30 * Math.min(1, k * 2));
 }
 const aimShop = ([y, p, z]) => { SHOP.ty = y; SHOP.tp = p; SHOP.tz = z; };
 function shopTick(dt) {
@@ -8140,11 +8149,12 @@ function goBlip(b) { if (GAME.mission) { $('mapnote').textContent = `${b.n}. Fin
 
 // ============================================================ the speeder: a car with its own physics and a driver who is trying to lose you
 const SMOKE = { l: [], i: 0 };
-function puff(x, y, z, s = 1, dark, col) {
+// run: [x, z, ground] for dust that is blown away over the ground: flat, on top of it, and never cut off by it
+function puff(x, y, z, s = 1, dark, col, run) {
   if (!SMOKE.l.length) { const t = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false); for (let i = 0; i < 72; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; scene.add(m); SMOKE.l.push({ m, t: 0 }); } }
-  const p = SMOKE.l[SMOKE.i++ % SMOKE.l.length]; p.t = p.T = dark ? 1.1 : 0.8; p.s = s; p.m.visible = true; p.m.position.set(x + (Math.random() - 0.5) * 0.5, y, z + (Math.random() - 0.5) * 0.5); p.m.material.color.set(col || (dark ? '#3a3a3c' : '#c9ccce')); p.up = dark ? 2.4 : 0.8;
+  const p = SMOKE.l[SMOKE.i++ % SMOKE.l.length]; p.t = p.T = dark ? 1.1 : 0.8; p.s = s; p.m.visible = true; p.m.position.set(x + (Math.random() - 0.5) * 0.5, y, z + (Math.random() - 0.5) * 0.5); p.m.material.color.set(col || (dark ? '#3a3a3c' : '#c9ccce')); p.up = dark ? 2.4 : 0.8; p.run = run;
 }
-function updateSmoke(dt) { for (const p of SMOKE.l) if (p.t > 0) { p.t -= dt; const k = 1 - p.t / p.T; p.m.position.y += p.up * dt; p.m.scale.setScalar(p.s * (0.8 + k * 2.6)); p.m.material.opacity = 0.42 * (1 - k); if (p.t <= 0) p.m.visible = false; } }
+function updateSmoke(dt) { for (const p of SMOKE.l) if (p.t > 0) { p.t -= dt; const k = 1 - p.t / p.T; const w = p.s * (0.8 + k * 2.6), r = p.run, P = p.m.position; if (r) { P.x += r[0] * dt * (1 - k * 0.8); P.z += r[1] * dt * (1 - k * 0.8); P.y = r[2] + w * 0.22; } else P.y += p.up * dt; p.m.scale.set(w, r ? w * 0.5 : w, 1); p.m.material.opacity = (r ? 0.55 * Math.min(1, k * 7) : 0.42) * (1 - k); if (p.t <= 0) p.m.visible = false; } }
 class Runner {
   constructor(n, type, paint, top = 41) { this.type = type; this.len = TLEN[type]; this.wid = TWID[type]; this.top = top; this.zip = 1; this.hp = 100; this.mesh = new THREE.Mesh(trafficGeometry(type, paint), MAT.traffic); this.mesh.castShadow = true; scene.add(this.mesh); this.x = W.nx[n]; this.z = W.nz[n]; this.y = W.nh[n]; this.path = [n]; this.i = 1; this.vx = this.vz = this.w = this.slide = 0; this.push = 1; this.lane = 1.8; this.off = 1.8; this.stuck = this.rev = this.think = this.trick = 0; this.brakeT = 0; this.cool = 4; this.yaw = 0; this.v = 0; this.pitch = this.roll = 0; this.grow(); const b = this.path[1] ?? n; this.yaw = Math.atan2(-(W.nx[b] - this.x), -(W.nz[b] - this.z)); }
   // walk from u through v to the next junction
@@ -14377,7 +14387,7 @@ if (!lod && xm < E.cowl - 0.02 && xm > E.back - 0.05 && tm > 0.03) {
   if (E.sharp) for (const [q, s] of [[C[C.length - 1], 1], [C[0], -1]]) for (let j = 0; j + 1 < nT; j++) for (const sd of [1, -1]) { const v = s > 0 ? 'front' : 'rear', R = [[0, q[j].y], [q[j].w, q[j].y], [0, q[j + 1].y], [q[j + 1].w, q[j + 1].y]].map(([w, y]) => { const p = P[v](0, w * sd, y); return [w * sd, y, -q[0].x, 0, 0, -s, p[0] * px, 1 - p[1] * py]; }); for (const k of (s > 0) === (sd > 0) ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]) { const p = R[k]; S.pos.push(p[0], p[1], p[2]); S.nor.push(p[3], p[4], p[5]); S.uv.push(p[6], p[7]); S.col.push(1, 1, 1); S.fin.push(1); } }
   // floor, wheel housings
   bx3(E.wid * 0.60, 0.03, E.len - 0.7, 0, E.yb + 0.01, 0, 'dark'); bx3(E.wid * 0.92, 0.03, E.wx[0] - E.wx[1] - E.wr * 2.4, 0, E.yb + 0.012, -(E.wx[0] + E.wx[1]) / 2, 'dark');
-  for (const wx of E.wx) for (const s of [-1, 1]) { const R = E.wr * (E.ar || (E.sharp ? 1.30 : 1.13)), g = new THREE.CylinderGeometry(R, R, 0.42, lod ? 10 : 24, 1, true).rotateZ(Math.PI / 2), ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 1]; ix[k + 1] = t; } const n = g.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, -n.getX(k), -n.getY(k), -n.getZ(k)); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) < -E.wr + E.yb) p.setY(k, -E.wr + E.yb); const xo = E.gas ? evAt(E, wx, EV1 * 0.7)[0] - 0.222 : E.wid / 2 - 0.245; S.add(g.translate(s * xo, E.wr, -wx), 'dark'); const dk = new THREE.CircleGeometry(R, 14).rotateY(s * Math.PI / 2), dp = dk.attributes.position; if (E.gas) for (let k = 0; k < dp.count; k++) if (dp.getY(k) < E.yb - E.wr) dp.setY(k, E.yb - E.wr); S.add(dk.translate(s * (xo - 0.195), E.wr, -wx), 'dark'); }
+  for (const wx of E.wx) for (const s of [-1, 1]) { const R = E.wr * (E.ar || (E.sharp ? 1.30 : 1.13)), g = new THREE.CylinderGeometry(R, R, 0.42, lod ? 10 : 24, 1, true).rotateZ(Math.PI / 2), ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k]; ix[k] = ix[k + 1]; ix[k + 1] = t; } const n = g.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, -n.getX(k), -n.getY(k), -n.getZ(k)); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) < -E.wr + E.yb) p.setY(k, -E.wr + E.yb); const xo = E.gas ? evAt(E, wx, EV1 * 0.7)[0] - 0.222 : E.wid / 2 - 0.245; S.add(g.translate(s * xo, E.wr, -wx), 'dark'); const dk = new THREE.CircleGeometry(R, 14).rotateY(s * Math.PI / 2), dp = dk.attributes.position; if (E.gas || type === 'roadster') for (let k = 0; k < dp.count; k++) if (dp.getY(k) < E.yb - E.wr) dp.setY(k, E.yb - E.wr); S.add(dk.translate(s * (xo - 0.195), E.wr, -wx), 'dark'); }
   if (E.gas) gasBits(type, E, S, parts, lod, panes); else if (!lod) evBits(type, E, S, bx3, D.length ? parts[1] : [S, S]);
   const join = L => { const c = new CarGeo(); for (const q of L.flat()) c.shell(q); return c.done(); }, o = { full: lod ? S.done() : join(parts), body: lod ? null : S.done(), lin: lin && lin.done(), pane: lod ? null : join(panes), pane0: lod ? null : panes[0].done(), doors: D.map(([a, b, k], i) => ({ a, b, k, g: parts[i + 1].map(q => q.done()), p: panes[i + 1].map(q => q.done()) })) }; return EVG[key] = o;
 }
@@ -14392,7 +14402,7 @@ function evBits(type, E, S, b, F) {
     if (type === 'roadster') evMirror(E, S, s, mx, p); else { S.add(tube([s * (p[0] - 0.01), my - 0.055, -mx], [s * (hw + 0.06), my - 0.02, -mx + 0.03], 0.013, 6), 'trim'); S.add(new THREE.SphereGeometry(1, 14, 10).scale(0.105, 0.060, 0.058).translate(s * (hw + 0.09), my + 0.012, -mx + 0.03), type === 'anvil' ? 'trim' : 'body'); S.add(new THREE.SphereGeometry(1, 12, 8).scale(0.098, 0.040, 0.052).translate(s * (hw + 0.09), my - 0.012, -mx + 0.026), 'trim'); S.add(new THREE.SphereGeometry(1, 18, 8).scale(0.088, 0.045, 0.010).translate(s * (hw + 0.09), my + 0.006, -mx + 0.078), 'chrome'); }
     evDoorIn(type, E, S, s);
   }
-  if (type === 'roadster' && !E.bare) { const g = new THREE.BoxGeometry(1.52, 0.022, 0.24, 14, 1, 4), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const u = a.getX(k) / 0.76; a.setZ(k, a.getZ(k) - u * u * 0.16); a.setY(k, a.getY(k) - u * u * 0.055 + (a.getZ(k) + 0.12) * 0.16); } g.computeVertexNormals(); S.add(g.translate(0, 0.945, L2 - 0.17), 'body'); } if (type === 'roadster') { b(1.7, 0.02, 0.24, 0, E.yb - 0.005, -L2 + 0.26, 'trim'); for (const s of [-1, 1]) b(0.03, 0.02, 1.35, s * hw * 0.955, E.yb + 0.01, 0, 'trim'); for (const x of [-0.52, -0.26, 0.26, 0.52]) b(0.016, 0.13, 0.42, x, E.yb + 0.06, L2 - 0.24, 'trim'); }
+  if (type === 'roadster' && !E.bare) { const g = new THREE.BoxGeometry(1.52, 0.022, 0.24, 14, 1, 4), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const u = a.getX(k) / 0.76; a.setZ(k, a.getZ(k) - u * u * 0.16); a.setY(k, a.getY(k) - u * u * 0.055 + (a.getZ(k) + 0.12) * 0.16); } g.computeVertexNormals(); S.add(g.translate(0, 0.945, L2 - 0.17), 'body'); } if (type === 'roadster') { b(1.7, 0.02, 0.24, 0, E.yb - 0.005, -L2 + 0.26, 'trim'); for (const s of [-1, 1]) b(0.03, 0.02, 1.35, s * hw * 0.955, E.yb + 0.01, 0, 'trim'); for (const x of [-0.52, -0.26, 0.26, 0.52]) b(0.016, 0.13, 0.42, x, E.yb + 0.06, L2 - 0.24, 'trim'); jetTail(S); }
   if (type === 'heron') { b(1.40, 0.016, 0.09, 0, 1.082, L2 - 0.16, 'trim'); } if (type === 'osprey') { b(1.44, 0.018, 0.13, 0, evAt(E, -L2 + 0.24, 1)[1] + 0.012, L2 - 0.22, 'trim'); }
   if (type === 'anvil') { b(E.wid * 0.90, 0.05, 0.16, 0, E.yb + 0.03, -L2 + 0.10, 'trim'); for (const s of [-1, 1]) for (const wx of E.wx) { const R = E.wr * (E.ar || 1.24), Q = [[-1.12, 0], [-0.60, 1], [0.60, 1], [1.12, 0]]; for (let k = 0; k < 3; k++) { const [a, ya] = Q[k], [c, yc] = Q[k + 1], x1 = (wx + a * R), x2 = (wx + c * R), y1 = E.wr + ya * R, y2 = E.wr + yc * R, l = Math.hypot(x2 - x1, y2 - y1); S.add(new THREE.BoxGeometry(0.085, 0.075, l + 0.06).rotateX(Math.atan2(y2 - y1, x2 - x1)).translate(s * hw * 0.985, (y1 + y2) / 2 + 0.01, -(x1 + x2) / 2), 'trim'); } for (const e of [-1.12, 1.12]) S.add(bx(0.075, E.wr - E.yb + 0.02, 0.06, s * hw * 0.98, (E.wr + E.yb) / 2, -(wx + e * R)), 'trim'); } }
 }
@@ -14588,7 +14598,10 @@ function evFly(on) {
   else c.fly = 1;
 }
 function evGrounded() { const c = car; if (!c.fly) return; c.fly = 0; updateTips(); }
-function evTouch(gy) { const c = car; c.y = gy; c.vy = 0; c.onGround = true; c.roll *= 0.3; c.pitch *= 0.3; thud(85, 0.22, 0.16, 'sine'); for (let k = 0; k < 6; k++) puff(c.x + Math.cos(k) * 1.3, gy + 0.2, c.z + Math.sin(k) * 1.3, 1.1, 0, '#cfd3d4'); evGrounded(); }
+function evTouch(gy) { const c = car; c.y = gy; c.vy = 0; c.onGround = true; c.roll *= 0.3; c.pitch *= 0.3; thud(85, 0.22, 0.16, 'sine'); for (let k = 0; k < 8; k++) evDust(k * Math.PI / 4, gy, 1.2); evGrounded(); }
+// what the jets blow away over the ground, all round the car. After dark it only shows in their light
+const _evd = new THREE.Color();
+function evDust(a, g, s) { const c = car, r = 0.8 + Math.random() * 0.8, v = 4 + Math.random() * 3, x = Math.cos(a), z = Math.sin(a), L = c.model.jetC ? evJetRGB(c.model.jetC) : [0.25, 0.45, 1]; puff(c.x + x * r, g, c.z + z * r, s, 0, ENV.lampsOn ? _evd.setRGB(0.05 + L[0] * 0.06, 0.05 + L[1] * 0.06, 0.05 + L[2] * 0.06) : '#e3e2dd', [c.vx * 0.3 + x * v, c.vz * 0.3 + z * v, g]); }
 function evFlyStep(dt) {
   const c = car, sp = c.spec, lost = supDown(); if (!c.fly) return carStep(dt); if (lost) { c.fly = 2; EVD.hover = null; } if (EVD.hover) return evHover(dt); let fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), vf = c.vx * fx + c.vz * fz, vl = c.vx * rx + c.vz * rz; const v0 = vf, V = Math.hypot(vf, vl), top = sp.vmax * 1.04;
   // the arrows climb and dive here, as they do in a plane; E and Q do the same beside the left hand
@@ -14608,21 +14621,15 @@ function evFlyStep(dt) {
   if (c.fly === 2 && c.y - gy < 0.10) evTouch(gy);
 }
 function evWhoosh(up) { blip((x, t) => { const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(), o = x.createOscillator(), h = x.createGain(); s.buffer = AU.noise; f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(up ? 220 : 900, t); f.frequency.exponentialRampToValueAtTime(up ? 1500 : 200, t + 0.7); g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + 0.95); s.connect(f); f.connect(g); g.connect(AU.master); s.start(t, Math.random()); s.stop(t + 1); o.type = 'sine'; o.frequency.setValueAtTime(up ? 140 : 520, t); o.frequency.exponentialRampToValueAtTime(up ? 620 : 130, t + 0.6); h.gain.setValueAtTime(0.001, t); h.gain.linearRampToValueAtTime(0.09, t + 0.1); h.gain.exponentialRampToValueAtTime(0.001, t + 0.75); o.connect(h); h.connect(AU.master); o.start(t); o.stop(t + 0.8); }); }
-// wheels folded flat, a burner under each and two at the back
-const evJetGeo = () => EVG.jet || (EVG.jet = new THREE.CylinderGeometry(0.42, 0.05, 1, 20, 6, true).translate(0, -0.5, 0));
-// the colour of the burners, bought in the workshop: the edge of the flame, its heart, the halo. A dark colour burns as brightly as any other
-const EVJT = { value: 0 }, EVJETS = new Map();
+// the colour of the jets, bought in the workshop. A dark colour burns as brightly as any other
+const EVJT = { value: 0 }, _evw = new THREE.Vector3();
 function evJetRGB(hex) { const c = /^#[0-9a-f]{6}$/i.test(hex || '') ? rgbOf(hex).map(rlin1) : null; if (!c) return null; const m = Math.max(...c); return m < 0.004 ? [1, 1, 1] : c.map(v => v / m); }
-function evJetSet(hex) { const c = evJetRGB(hex); if (!c) return [evJetMat(), evHaloMat()]; let q = EVJETS.get(hex); if (!q) { const m = evJetMat(), k = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: EVJT, uL: { value: UL }, jA: { value: new THREE.Vector3(...c.map(v => v * 1.25 + 0.01)) }, jB: { value: new THREE.Vector3(...c.map(v => v * 2.6 + 0.35)) } }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader }), h = evHaloMat().clone(); h.color.setRGB(...c.map(v => v * 1.5 + 0.03)); if (EVJETS.size > 40) { const [o, p] = EVJETS.entries().next().value; for (const x of p) x.dispose(); EVJETS.delete(o); } EVJETS.set(hex, q = [k, h]); } return q; }
-const evJetMat = () => MAT.evjet || (MAT.evjet = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: EVJT, uL: { value: UL }, jA: { value: new THREE.Vector3(0.06, 0.22, 1.1) }, jB: { value: new THREE.Vector3(1.5, 2.1, 3.0) } },
-  vertexShader: 'varying float vU; varying vec3 vN, vV; void main(){ vU = 1. + position.y; vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'uniform float t; uniform vec3 jA, jB; uniform vec4 uL[20]; varying float vU; varying vec3 vN, vV; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); f = f * f; float u = clamp(vU, 0., 1.), h = u * u, d = .72 + .28 * sin(u * 30. + t * 9.); vec3 c = mix(jA, jB, h * h * f); gl_FragColor = vec4(c * f * (.12 + h) * d * smoothstep(1., .93, u) * 1.5 * uL[9].z, 1.); }' })), evHaloMat = () => MAT.evhalo || (MAT.evhalo = new THREE.MeshBasicMaterial({ map: GLOW_TEX(), color: new THREE.Color(0.22, 0.55, 1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-// fk: 0 wheels down, 1 folded. push: how hard the burners work
+// fk: 0 wheels down, 1 folded flat. push, back: how hard the jets underneath and behind work (p112)
 function evPose(md, fk, push, back) {
-  if (!fk && !md.jets) return; const e = smooth(clamp(fk, 0, 1)), M = MODELS[md.type];
-  if (!md.jets) { const J = md.jets = new THREE.Group(), [jm, hm] = evJetSet(md.jetC); J.userData.j = []; for (const w of md.wheels) { const j = new THREE.Mesh(evJetGeo(), jm), h = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2), hm); h.scale.setScalar(w.r * 2.6); j.position.set(w.s * (M.wid / 2 - 0.34), w.r * 0.62, w.pivot.position.z); h.position.copy(j.position); J.add(j, h); J.userData.j.push(j); } for (const s of [-1, 1]) { const j = new THREE.Mesh(evJetGeo(), jm); j.rotation.x = -Math.PI / 2; j.position.set(s * M.wid * 0.27, M.yb + 0.16, M.len / 2 - 0.05); J.add(j); J.userData.j.push(j); } md.group.add(J); }
-  for (const w of md.wheels) { const x0 = w.x0 ?? (w.x0 = w.pivot.position.x); w.pivot.position.set(x0 - w.s * 0.20 * e, lerp(w.baseY, w.r * 0.78, e), w.pivot.position.z); w.pivot.rotation.z = -w.s * e * Math.PI / 2 + (w.cam || 0) * (1 - e); if (e > 0.02) { w.pivot.rotation.y *= 1 - e; w.wheel.rotation.x += GAME.t * 9 * e; } }
-  md.jets.visible = e > 0.5; if (md.jets.visible) EVJT.value = GAME.t; if (md.jets.visible) md.jets.userData.j.forEach((j, i) => { const n = 0.86 + 0.28 * Math.random(), k = i < 4 ? (0.55 + push * 0.9) * n : (0.10 + back * 2.6) * n; j.scale.set(i < 4 ? 0.52 : 0.34, Math.max(k, 0.01), i < 4 ? 0.52 : 0.34); }); if (md.shadow) md.shadow.visible = e < 0.5;
+  if (md.type !== 'roadster' || !fk && !back && !md.jets) return; const e = smooth(clamp(fk, 0, 1)), yb = MODELS[md.type].yb; md.body.updateMatrix();
+  for (const w of md.wheels) { if (w.x0 == null) { const g = w.wheel.geometry; if (!g.boundingBox) g.computeBoundingBox(); w.x0 = w.pivot.position.x; w.z0 = w.pivot.position.z; w.hw = w.s > 0 ? g.boundingBox.max.x : -g.boundingBox.min.x; const a = g.attributes.position; w.tw = 0; for (let i = 0; i < a.count; i++) if (Math.hypot(a.getY(i), a.getZ(i)) > w.r * 0.85) w.tw = Math.max(w.tw, Math.abs(a.getX(i))); }      // flat against the floor, and with the body from there on
+    const p = w.pivot.position, q = _evw.set(w.x0 - w.s * 0.20, yb + w.tw - 0.022, w.z0).applyMatrix4(md.body.matrix); p.set(lerp(w.x0, q.x, e), lerp(w.baseY, q.y, e), lerp(w.z0, q.z, e)); w.pivot.rotation.z = -w.s * e * Math.PI / 2 + (w.cam || 0) * (1 - e); if (e > 0.02) { w.pivot.rotation.y *= 1 - e; w.wheel.rotation.x += GAME.t * 9 * e; } }
+  jetPose(md, e, push, back); if (md.shadow) md.shadow.visible = e < 0.5;
 }
 
 // ------------------------------------------------------------ auto drive: follows the GPS, or the road ahead if there is no GPS set
@@ -14767,10 +14774,12 @@ function evHover(dt) {
 }
 
 // ------------------------------------------------------------ once a frame
+// the wheels stay folded, and the jets burning, until the last bit of the way down
+const evFoldAt = p => clamp((p.y - Math.max(0, surfaceAt(p.x, p.z, p.y + 1).h) - 0.15) / 0.75, 0, 1), evFold = (k, to, dt) => k + clamp(to - k, -dt * 2.4, dt * 1.9);
 function evTick(dt) {
   const c = car, md = c.model, E = EVD; if (!md) return; evScreenTick(dt); if (!md.ev) { if (E.auto) evAuto(false); c.fly = 0; return; } const drive = !FOOT.on && GAME.state === 'drive' && !TAXI.ride && RIDE.id == null && !WATCH.id;
-  if (!drive && c.fly && FOOT.on) c.fly = 0; md.fk = clamp((md.fk || 0) + (c.fly === 1 || c.fly === 2 && c.y - Math.max(0, surfaceAt(c.x, c.z, c.y + 1).h) > 3 ? dt * 1.9 : -dt * 2.4), 0, 1); const boost = c.spec.p0 && c.spec.power > c.spec.p0 * 1.02;
-  evPose(md, md.fk, clamp(0.3 + Math.abs(c.vy) * 0.05, 0, 1), c.fly ? c.thr * 0.6 + (boost ? 0.7 : 0) : 0); if (md.fk > 0.5 && drive) { md.body.position.y += Math.sin(GAME.t * 1.7) * 0.03; const g = Math.max(0, surfaceAt(c.x, c.z, c.y + 1).h); if (c.y - g < 5 && Math.random() < dt * 26) puff(c.x + (Math.random() - 0.5) * 3, g + 0.2, c.z + (Math.random() - 0.5) * 4, 1.3, 0, '#d5d9da'); }
+  if (!drive && c.fly && FOOT.on) c.fly = 0; md.fk = evFold(md.fk || 0, c.fly === 1 ? 1 : c.fly ? evFoldAt(c) : 0, dt); const boost = c.spec.p0 && c.spec.power > c.spec.p0 * 1.02;
+  if (md.fk > 0.5 && drive) md.body.position.y += Math.sin(GAME.t * 1.7) * 0.03 * smoothstep(0.5, 1, md.fk); evPose(md, md.fk, clamp(0.3 + Math.abs(c.vy) * 0.05, 0, 1), (c.fly ? c.thr * 0.6 : 0) + (boost ? 0.7 : 0)); if (md.fk > 0.5 && drive) { const g = Math.max(0, surfaceAt(c.x, c.z, c.y + 1).h); if (c.y - g < 5 && Math.random() < dt * 34 * (1 - (c.y - g) / 5)) evDust(Math.random() * 6.283, g, 1.0); }
   // slowing down charges the boost
   const gas = md.ev.gas; if (drive && !gas && c.nos != null && c.accel < -1.5 && Math.abs(c.vf) > 4) c.nos = Math.min(1, c.nos + dt * Math.min(12, -c.accel) * 0.022);
   // a launch: brake and pedal together, then let the brake go
@@ -14791,7 +14800,7 @@ function evScreenNow(vf, steer, auto, fly, col, bat, yaw) {
 // from the driver's seat things are close: the camera may not cut them off
 function evNear() { const h = RIDE.id != null ? NET.peers.get(RIDE.id) : null, md = h ? h.md : FOOT.on ? null : car.model, n = md && md.ev && md.inside && md.inside.visible && GAME.state !== 'menu' && !WATCH.id && !CB.eye ? 0.08 : 0.25; if (camera.near !== n && !HD.on) { camera.near = n; camera.updateProjectionMatrix(); } }
 // somebody else's electric car
-function evPeer(m, f, dt) { m.fk = clamp((m.fk || 0) + (f & 4 ? dt * 1.9 : -dt * 2.4), 0, 1); evPose(m, m.fk, 0.5, f & 4 ? 0.5 : 0); const u = m.bodyMat.userData.u; if (u.headOn && !m.ev.gas) { u.headOn.value = Math.max(u.headOn.value, 0.42); u.tailOn.value = Math.max(u.tailOn.value, 0.38); } if (m.flames) m.flames.visible = !!(f & 8); }
+function evPeer(m, f, dt) { m.fk = evFold(m.fk || 0, f & 4 ? evFoldAt(m.group.position) : 0, dt); evPose(m, m.fk, 0.5, (f & 4 ? 0.5 : 0) + (f & 8 ? 0.7 : 0)); const u = m.bodyMat.userData.u; if (u.headOn && !m.ev.gas) { u.headOn.value = Math.max(u.headOn.value, 0.42); u.tailOn.value = Math.max(u.tailOn.value, 0.38); } if (m.flames) m.flames.visible = !!(f & 8); }
 addEventListener('keydown', e => { if (e.repeat || e.target.tagName === 'INPUT' || GAME.state !== 'drive' || GAME.br || MG.on || FOOT.on || WATCH.id || !isEV()) return; if (e.code === 'KeyX' && car.spec.flies) evFly(car.fly !== 1); else if (e.code === 'KeyZ' && car.spec.pilot) evAuto(!EVD.auto, 'You have the wheel', 'Z hands it back'); });
 // the round buttons on a phone
 function evPad(T, on) {
@@ -15030,16 +15039,11 @@ function supDress(md) { md.shut.add(new THREE.Mesh(supDecal(md.type, [1, -1]), s
 // ------------------------------------------------------------ an electric car in a handful of pieces, for the ones nobody sits in
 function evStill(type, paint, fold = 0, liv = '') {
   const E = EVS[type], M = MODELS[type], G2 = evGeo(type), g = new THREE.Group(), mk = 'still' + type + paint + liv, wk = 'still' + type + fold; let mat = MAT[mk]; if (!mat) { mat = MAT[mk] = evMat(type, paint, liv); const u = mat.userData.u; u.tint.value = 1; u.headOn.value = 0.8; u.tailOn.value = 0.7; } const pane = MAT[mk + 'g'] || (MAT[mk + 'g'] = evPane(mat));
-  let W2 = EVG[wk]; if (!W2) { const c = new CarGeo(), m = new THREE.Matrix4(), R = M.wr; for (const wx of M.wx) for (const s of [-1, 1]) for (const [q, role] of evWheel(R, E.rim, {})) { m.makeRotationZ(-s * fold * Math.PI / 2); if (s < 0) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI)); m.setPosition(s * (M.wid / 2 - 0.155) - s * 0.20 * fold, fold ? R * 0.78 : R, -wx); q.applyMatrix4(m); c.add(q, role); } W2 = EVG[wk] = c.done(); }
+  let W2 = EVG[wk]; if (!W2) { const c = new CarGeo(), m = new THREE.Matrix4(), R = M.wr; for (const wx of M.wx) for (const s of [-1, 1]) for (const [q, role] of [...evWheel(R, E.rim, {}), ...(fold && type === 'roadster' ? jetHub().map(([q, r]) => [q.translate(0.143, 0, 0), r]) : [])]) { m.makeRotationZ(-s * fold * Math.PI / 2); if (s < 0) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI)); m.setPosition(s * (M.wid / 2 - 0.155) - s * 0.20 * fold, fold ? R * 0.78 : R, -wx); q.applyMatrix4(m); c.add(q, role); } W2 = EVG[wk] = c.done(); }
   const body = new THREE.Mesh(G2.full, mat), glass = new THREE.Mesh(G2.pane, pane), wh = new THREE.Mesh(W2, mat); body.castShadow = true; glass.renderOrder = 3; g.add(body, glass, wh); if (liv) g.add(new THREE.Mesh(supDecal(type, [1, -1]), supDecMat())); return { g, mat };
 }
-const supJetMat = () => MAT.supjet || (MAT.supjet = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, uL: { value: UL }, jA: evJetMat().uniforms.jA, jB: evJetMat().uniforms.jB }, vertexShader: evJetMat().vertexShader.replace('void main', 'attribute float ju; void main').replace('1. + position.y', '1. + ju'), fragmentShader: evJetMat().fragmentShader }));
-function supJetGeo() {
-  if (EVG.supjet) return EVG.supjet; const M = MODELS.roadster, L = [], m = new THREE.Matrix4(); for (const wx of M.wx) for (const s of [-1, 1]) L.push([m.clone().makeScale(0.52, 0.95, 0.52).setPosition(s * (M.wid / 2 - 0.34), M.wr * 0.62, -wx)]); for (const s of [-1, 1]) L.push([new THREE.Matrix4().makeRotationX(-Math.PI / 2).multiply(new THREE.Matrix4().makeScale(0.34, 1.5, 0.34)).setPosition(s * M.wid * 0.27, M.yb + 0.16, M.len / 2 - 0.05)]);
-  const pos = [], nor = [], ju = []; for (const [q] of L) { const g = evJetGeo().toNonIndexed(), y = g.attributes.position; for (let i = 0; i < y.count; i++) ju.push(y.getY(i)); g.applyMatrix4(q); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setAttribute('ju', new THREE.Float32BufferAttribute(ju, 1)); return EVG.supjet = o;
-}
 const supBarGeo = y => EVG.supbar || (EVG.supbar = mergeParts([[bx3(1.16, 0.05, 0.3, 0, y - 0.05, 0.05), rgbOf('#15181b')], [bx3(0.5, 0.11, 0.27, -0.31, y + 0.03, 0.05), rgbOf('#b3161c')], [bx3(0.5, 0.11, 0.27, 0.31, y + 0.03, 0.05), rgbOf('#1440b8')], [bx3(0.12, 0.1, 0.25, 0, y + 0.025, 0.05), rgbOf('#d9dde0')]]));
-function skyCar() { const o = evStill('roadster', SUPPAINT, 1, 'police'), y = TTOP.roadster + 0.02; o.g.add(new THREE.Mesh(supBarGeo(y), stripMat()), new THREE.Mesh(supJetGeo(), supJetMat())); o.flash = lightBar(o.g, y + 0.10, 0.4, 0.05); o.g.rotation.order = 'YXZ'; return o; }
+function skyCar() { const o = evStill('roadster', SUPPAINT, 1, 'police'), y = TTOP.roadster + 0.02; o.g.add(new THREE.Mesh(supBarGeo(y), stripMat()), new THREE.Mesh(jetGeo(), supJetMat())); o.g.children[o.g.children.length - 1].renderOrder = 4; o.g.userData.jets = { a: 0.8, b: 0.7, y: 0, c: jetLight() }; o.flash = lightBar(o.g, y + 0.10, 0.4, 0.05); o.g.rotation.order = 'YXZ'; return o; }
 const supDroneGeo = () => EVG.supdrone || (EVG.supdrone = (() => { const d = rgbOf('#1b1e22'), L = [[bx3(0.5, 0.16, 0.7, 0, 0, 0), d], [bx3(0.16, 0.12, 0.16, 0, -0.12, -0.3), rgbOf('#0a0c0e')]]; for (const x of [-1, 1]) for (const z of [-1, 1]) L.push([tube([0, 0, 0], [x * 0.62, 0.05, z * 0.62], 0.04), d], [new THREE.CylinderGeometry(0.36, 0.36, 0.015, 18).translate(x * 0.62, 0.14, z * 0.62), rgbOf('#4a5158')], [new THREE.CylinderGeometry(0.05, 0.05, 0.14, 8).translate(x * 0.62, 0.09, z * 0.62), d]); return mergeParts(L); })());
 
 // ------------------------------------------------------------ a stolen electric car on the radio: the one call that is this fast by itself
@@ -15134,7 +15138,7 @@ function supTick(dt) {
   if (LIMP.jet > 0 && (LIMP.jet -= dt) <= 0) { LIMP.jet = 0; if (car.spec.flies && !FOOT.on) toast('Your jets are back', GAME.touch ? 'Tap Fly' : 'X to fly'); }
   if ((SUP.chk -= dt) < 0) { SUP.chk = 0.2; const on = supNow(), was = SUP.on; SUP.on = on; if (on !== was) { SUP.note = on ? 2.6 : 0; SUP.sh = 7; SUP.strikeT = 2; PT.key = ''; } const T = on && ptCop() ? ptTarget() : null; SUP.up = !!T && supUp(T); $('ptools').classList.toggle('sup', on); }
   if (SUP.note > 0 && CR.live && !(CR.chase && CR.chase.stage !== 'run') && (SUP.note -= dt) <= 0) { const C = CR.chase, m = GAME.mission; if (ptHunted()) toast('They sent the super squad', `Your car does ${supMph(C ? C.rs.v : supMine())} mph. Watch for flying roadsters and nets`); else { const v = C ? C.rs.v : m && m.on ? supCar(m.on.d) : 0; toast('Super squad', v ? `Their car does ${supMph(v)} mph. Your tools are stronger for this one` : 'Over 170 mph. Your tools are stronger for this one'); } }
-  supDuty(dt); supNets(dt); supHarpoon(); supSniper(dt); if (PT.units.length || PT.ghosts.size || SUP.nets.length) supJetMat().uniforms.t.value = GAME.t;
+  supDuty(dt); supNets(dt); supHarpoon(); supSniper(dt); if (PT.units.length || PT.ghosts.size || SUP.nets.length) EVJT.value = GAME.t % 60;
 }
 function supClear() { for (const N of SUP.nets) supNetGone(N); SUP.nets.length = 0; LIMP.jet = 0; SUP.aim = 0; if (SUP.line) SUP.line.visible = false; }
 
@@ -15224,7 +15228,7 @@ function airTick(dt, R) {
   if (on && !R.foot && !lost && kindOf() === 'car' && R.v > 9 && CR.stars > 4 && !A.lock && (A.dive -= dt) < 0) { const q = flying.filter(u => u.mode === 'hold' && !u.spot && u.left > 2 && Math.hypot(u.x - R.x, u.z - R.z) < 30 && Math.abs(u.y - R.y) < 16); if (q.length) { const u = pick(q); u.mode = 'strike'; u.mt = 2.4; A.dive = six() ? 10 + Math.random() * 4 : 20 + Math.random() * 6; hiss(0.1, 0.6, 1100); } else A.dive = 0.6; }
   for (const u of L) { if (!u.update(dt, S, R)) { for (const c of u.out) if (c.home === u) c.home = null; if (!u.gone_) u.gone(); const i = COPS.cars.indexOf(u); if (i >= 0) COPS.cars.splice(i, 1); } }
   for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const a = L[i], b = L[j], x = a.x - b.x, z = a.z - b.z, y = a.y - b.y, q = Math.hypot(x, y, z); if (q < 4.6 && q > 0.01) { const f = (4.6 - q) * 0.5 / q; a.x += x * f; a.z += z * f; b.x -= x * f; b.z -= z * f; } }
-  if (on) airAim(dt, flying, R, S); if (L.length) supJetMat().uniforms.t.value = GAME.t; if (L.length && (A.wind = (A.wind || 0) - dt) < 0) { A.wind = 0.11; const c = camera.position; let b = null, bd = 90; for (const u of L) { const d = Math.hypot(u.x - c.x, u.y - c.y, u.z - c.z); if (d < bd) { bd = d; b = u; } } if (b) blip((x, t) => { const [o] = sAt(x, b.x, b.y, b.z, 0.34, 40); sNoise(x, t, o, { v: 0.7, d: 0.14, f0: 900 + b.v * 9, f1: 700 + b.v * 9 }); }); }
+  if (on) airAim(dt, flying, R, S); if (L.length) EVJT.value = GAME.t % 60; if (L.length && (A.wind = (A.wind || 0) - dt) < 0) { A.wind = 0.11; const c = camera.position; let b = null, bd = 90; for (const u of L) { const d = Math.hypot(u.x - c.x, u.y - c.y, u.z - c.z); if (d < bd) { bd = d; b = u; } } if (b) blip((x, t) => { const [o] = sAt(x, b.x, b.y, b.z, 0.34, 40); sNoise(x, t, o, { v: 0.7, d: 0.14, f0: 900 + b.v * 9, f1: 700 + b.v * 9 }); }); }
 }
 function airOff() { airUnlock(); Object.assign(AIRC, { rest: 0, slow: 0, gap: 0, was: 0, up: 0, sea: 0, roof: 0 }); }
 
@@ -20507,6 +20511,80 @@ function rearFrame() {
   const sh = renderer.shadowMap.autoUpdate, au = scene.autoUpdate, g = md.group, k = FAST.k, px = 1.6 * 2 * tn / h; renderer.shadowMap.autoUpdate = false; scene.autoUpdate = false; g.visible = false; FAST.on = true; FAST.k = px * px;
   renderer.setRenderTarget(R.rt); renderer.clear(); renderer.render(scene, c); g.visible = true; FAST.on = false; FAST.k = k; scene.autoUpdate = au; renderer.shadowMap.autoUpdate = sh; UL.set(R.ul);
   u.rearM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).multiply(B); u.rearOn.value = 1; R.u = u;
+}
+
+// ============================================================ the roadster's jets
+// Two nozzles stand in the rear bumper, between the fins, and one on the hub of every wheel: once the wheels lie flat those point at the ground.
+// A flame is worked out as a volume. For every pixel the light along the line of sight is added up, so it looks right from any side, also straight into it, which is how you see the rear ones all the time.
+// All six are one mesh: jP and jD say where each starts, how long it is, which way it points and how wide its nozzle is.
+const JET = { x: 0.39, y: 0.312, z: 2.335, rear: 0.086, hub: 0.072, out: 0.057 };      // where a lip in the bumper is, the two radii, how far a lip on a hub stands out from the side of its wheel
+
+// ------------------------------------------------------------ metal
+// a nozzle along y with its lip at 0: heat colours toward the lip, dark inside
+function jetNozzle(r, deep, long) {
+  const L = [], ring = (p, c, f = 1.7) => L.push([new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a * r, b)), 30), [c, f]]);
+  ring([[1.20, -long], [1.34, -long * 0.62], [1.27, -long * 0.34]], [0.17, 0.175, 0.185]); ring([[1.27, -long * 0.34], [1.18, -long * 0.17]], [0.20, 0.24, 0.40]); ring([[1.18, -long * 0.17], [1.10, -0.008]], [0.46, 0.35, 0.30]);
+  ring([[1.10, -0.008], [1.085, 0.002], [1.03, 0.003], [1.0, -0.005]], [0.80, 0.80, 0.80]); ring([[1.0, -0.005], [0.90, -deep * 0.5], [0.58, -deep]], [0.055, 0.055, 0.06], 0); ring([[0.58, -deep], [0.30, -deep * 0.92], [0, -deep * 0.80]], [0.03, 0.03, 0.033], 0); return L;
+}
+// the one on a hub, along x with 0 at the side of the wheel: a plate over the nuts and the nozzle on it
+function jetHub() { const L = jetNozzle(JET.hub, 0.055, 0.085); L.push([new THREE.LatheGeometry([[0.150, -0.102], [0.152, -0.092], [0.140, -0.086], [0.090, -0.066]].map(p => new THREE.Vector2(...p)), 36), [[0.24, 0.245, 0.255], 1.7]]); return L.map(([g, r]) => [g.rotateZ(-Math.PI / 2).translate(JET.out, 0, 0), r]); }
+const jetTail = S => { for (const s of [-1, 1]) for (const [g, r] of jetNozzle(JET.rear, 0.082, 0.26)) S.add(g.rotateX(Math.PI / 2).translate(s * JET.x, JET.y, JET.z), r); }, jetHubGeo = () => EVG.jethub || (EVG.jethub = (() => { const c = new CarGeo(); for (const [g, r] of jetHub()) c.add(g, r); return c.done(); })());
+
+// ------------------------------------------------------------ fire
+const JETDEEP = 0.75, jetGeo = () => EVG.jets || (EVG.jets = (() => {
+  const pos = [], id = [], ix = [], N = 8, q = 3.1 / Math.cos(Math.PI / N), g = new THREE.BufferGeometry(); for (let j = 0; j < 6; j++) { const o = pos.length / 3; for (const y of [0, 1]) for (let i = 0; i < N; i++) { const a = i / N * TAU; pos.push(Math.cos(a) * q, y, Math.sin(a) * q); id.push(j); } for (let i = 0; i < N; i++) { const a = o + i, b = o + (i + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } for (let i = 1; i + 1 < N; i++) ix.push(o, o + i, o + i + 1, o + N, o + N + i + 1, o + N + i); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('ji', new THREE.Float32BufferAttribute(id, 1)); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 1), 6.5); return g;
+})());
+// colours: jA the edge of a flame, jB its heart. The fourth channel of the picture holds something else (p2-light) and stays as it is
+function jetMat(rgb) {
+  const V = n => Array.from({ length: n }, () => new THREE.Vector4()), c = rgb ? [rgb.map(v => v * 1.25 + 0.01), rgb.map(v => v * 2.3 + 0.7)] : [[0.06, 0.24, 1.15], [1.45, 2.1, 3.0]];
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { t: EVJT, uL: { value: UL }, jA: { value: new THREE.Vector3(...c[0]) }, jB: { value: new THREE.Vector3(...c[1]) }, jP: { value: V(6) }, jD: { value: V(6) }, jG: { value: new THREE.Vector4(0, 1, 0, 1e4) } },
+    vertexShader: `attribute float ji; uniform vec4 jP[6], jD[6], jG; varying vec3 vQ, vC; varying vec4 vF; varying vec3 vK;
+      void main() {      // vQ this spot, vC your eye, both measured from the nozzle along its flame; vF the ground
+        int i = int(ji + 0.5); vec4 P = jP[i], D = jD[i]; if (P.w < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+        vec3 a = D.xyz, u = normalize(cross(a, abs(a.y) > 0.7 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0))), w = cross(u, a), q = vec3(position.x * D.w, mix(-${JETDEEP} * D.w, P.w, position.y), position.z * D.w), e = (cameraPosition - modelMatrix[3].xyz) * mat3(modelMatrix) - P.xyz;
+        vQ = q; vC = vec3(dot(e, u), dot(e, a), dot(e, w)); vK = vec3(D.w, P.w, ji); vF = vec4(dot(jG.xyz, u), dot(jG.xyz, a), dot(jG.xyz, w), dot(jG.xyz, P.xyz) + jG.w);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(P.xyz + u * q.x + a * q.y + w * q.z, 1.0);
+      }`,
+    fragmentShader: `uniform float t; uniform vec3 jA, jB; uniform vec4 uL[20]; varying vec3 vQ, vC; varying vec4 vF; varying vec3 vK;
+      float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1) * 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(h3(i), h3(i + e.xyy), f.x), mix(h3(i + e.yxy), h3(i + e.xxy), f.x), f.y), mix(mix(h3(i + e.yyx), h3(i + e.xyx), f.x), mix(h3(i + e.yxx), h3(i + e.xxx), f.x), f.y), f.z); }
+      void main() {
+        vec3 o = vC, d = vQ - vC; float t0 = length(d), R = vK.x, L = vK.y; d /= t0; float A = max(dot(d.xz, d.xz), 1e-5), s = sqrt(A), tc = -dot(o.xz, d.xz) / A, dy = abs(d.y) < 1e-4 ? 1e-4 : d.y, y0 = 0.0;
+        if (dy < 0.0) { vec2 m = o.xz - d.xz * (o.y / dy); if (dot(m, m) < R * R) y0 = -${JETDEEP} * R; }      // you look into the nozzle
+        float ta = (y0 - o.y) / dy, tb = (L - o.y) / dy, t1 = max(ta, tb), gd = dot(vF.xyz, d); t0 = max(t0, min(ta, tb)); if (gd < 0.0) t1 = min(t1, -(dot(vF.xyz, o) + vF.w) / gd);
+        float I = 0.0, J = 0.0, far = smoothstep(0.08, 0.45, s), dim = mix(0.42, 1.0, far), h = 1.35 * R / s, a = max(t0, tc - h), q = (min(t1, tc + h) - a) / float(JN);
+        if (q > 0.0) for (int k = 0; k < JN; k++) {      // the heart, with the bright knots of a hard-working jet
+          vec3 p = o + d * (a + q * (float(k) + 0.5)); float y = max(p.y, 0.0), u = y / L, hard = far * smoothstep(0.6, 1.3, L), c = 0.5 + 0.5 * cos(6.2832 * (y / (R * 3.1) - 0.36)), g = c * c * c * exp(-y / (R * 14.0)) * hard, w = R * (0.60 - 0.42 * u) * (1.0 + 0.30 * g - 0.22 * hard);
+          I += exp(-dot(p.xz, p.xz) / (w * w) * 1.8) * (1.0 - u) * (1.0 - 0.45 * u) * (mix(0.75, 0.52, hard) + 1.9 * g); }
+        I *= q > 0.0 ? q / R * dim : 0.0; h = 3.4 * R / s; a = max(t0, tc - h); q = (min(t1, tc + h) - a) / float(JN);
+        if (q > 0.0) for (int k = 0; k < JN; k++) {      // what blows round it
+          vec3 p = o + d * (a + q * (float(k) + 0.5)); float u = max(p.y, 0.0) / L, n = n3(vec3(p.xz / R * 1.15 + vK.z * 7.0, (p.y - t * 11.0) / (R * 2.8))), w = R * (0.82 + 0.95 * u), v = max(1.0 - u - (n - 0.5) * 0.45 * u, 0.0);
+          J += exp(-dot(p.xz, p.xz) / (w * w) * 1.6) * v * sqrt(v) * (0.40 + 1.2 * n); }
+        J *= q > 0.0 ? q / R * dim : 0.0; float ic = 1.0 - exp(-I * 1.5), jc = 1.0 - exp(-J * 1.0);
+        gl_FragColor = vec4((jA * jc * 2.1 + jB * ic * 1.25) * uL[9].z, clamp(jc * 0.55 + ic * 0.40, 0.0, 0.9));
+      }`, defines: { JN: LITE ? 5 : 9 } });
+}
+const evJetMat = () => MAT.evjet || (MAT.evjet = jetMat());
+// what they throw on the road by night (p2-night), in the colour of the flame
+const jetLight = rgb => rgb ? rgb.map(v => v * 0.9 + 0.1) : [0.20, 0.42, 1.0];
+
+const _jv = new THREE.Vector3(), _jw = new THREE.Vector3();
+// e: 0 wheels down, 1 folded. push: how hard the ones underneath work, back: the two behind, which also burn on the road when you boost
+function jetPose(md, e, push, back) {
+  const k = clamp(e * 2.5 - 1.5, 0, 1), on = k > 0 || back > 0.01; if (!md.jets) { if (!on) return; const J = md.jets = new THREE.Mesh(jetGeo(), jetMat(evJetRGB(md.jetC))); J.renderOrder = 4; J.userData = { a: 0, b: 0, t: GAME.t, L: { a: 0, b: 0, y: 0, c: jetLight(evJetRGB(md.jetC)) } }; md.group.add(J); md.group.userData.jets = J.userData.L; for (const w of md.wheels) { w.jet = new THREE.Mesh(jetHubGeo(), md.bodyMat); if (w.s < 0) w.jet.rotation.y = Math.PI; w.pivot.add(w.jet); } }
+  const J = md.jets, U = J.userData, u = J.material.uniforms, dt = clamp(GAME.t - U.t, 0, 0.1), f = 1 - Math.exp(-dt * 8); U.t = GAME.t; for (const w of md.wheels) { w.jet.visible = k > 0; w.jet.position.x = w.s * (w.hw - 0.07 * (1 - k)); } J.visible = on; U.L.a = U.L.b = 0; if (!on) { U.a = U.b = 0; return; }
+  EVJT.value = GAME.t % 60; U.a += (push - U.a) * f; U.b += (back - U.b) * f; const T = GAME.t, wob = i => 1 + 0.045 * Math.sin(T * 41 + i * 2.3) + 0.035 * Math.sin(T * 67 + i * 5.1), P = u.jP.value, D = u.jD.value, tilt = clamp(U.b * 0.32, 0, 0.42), ct = Math.cos(tilt), st = Math.sin(tilt);
+  md.wheels.forEach((w, i) => { const z = w.pivot.rotation.z, x = w.s * Math.cos(z), y = w.s * Math.sin(z), p = w.pivot.position, o = w.hw + JET.out; P[i].set(p.x + x * o, p.y + y * o, p.z, (0.34 + 0.72 * U.a) * k * wob(i)); D[i].set(x * ct, y * ct, st, JET.hub); });
+  for (const s of [0, 1]) { _jv.set(s ? JET.x : -JET.x, JET.y, JET.z).applyMatrix4(md.body.matrix); _jw.set(0, 0, 1).transformDirection(md.body.matrix); P[4 + s].set(_jv.x, _jv.y, _jv.z, (0.20 * k + 2.0 * U.b) * wob(4 + s)); D[4 + s].set(_jw.x, _jw.y, _jw.z, JET.rear); }
+  const g = md.group, m = g.matrixWorld.elements, h = Math.max(0, surfaceAt(g.position.x, g.position.z, g.position.y + 1).h); u.jG.value.set(m[1], m[5], m[9], g.position.y - h); U.L.a = (0.35 + 0.65 * U.a) * k; U.L.b = 0.09 * k + U.b; U.L.y = md.body.position.y;
+}
+
+// ------------------------------------------------------------ the flying police: all of them share one flame that burns steadily
+function supJetMat() {
+  if (MAT.supjet) return MAT.supjet; const m = MAT.supjet = jetMat(), M = MODELS.roadster, P = m.uniforms.jP.value, D = m.uniforms.jD.value; let i = 0; for (const wx of M.wx) for (const s of [-1, 1]) { P[i].set(s * (M.wid / 2 - 0.355), M.wr * 0.78 - 0.20, -wx, 0.80); D[i++].set(0, -0.978, 0.208, JET.hub); }
+  for (const s of [-1, 1]) { P[i].set(s * JET.x, JET.y, JET.z, 1.35); D[i++].set(0, 0, 1, JET.rear); } return m;
 }
 
 </script>
