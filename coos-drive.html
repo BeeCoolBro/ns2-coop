@@ -164,7 +164,7 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #streets{position:absolute;left:20px;bottom:256px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 /* the street blade: the same sign that stands on the corner */
 #sign{background:var(--green);color:#fff;border-radius:6px;padding:9px 16px 4px;font-weight:700;font-size:21px;line-height:26px;box-shadow:inset 0 0 0 1.5px var(--green),inset 0 0 0 3.5px #fff,0 4px 12px rgba(0,0,0,.35);white-space:nowrap}
-#sign:empty{display:none}
+#sign:empty{display:none}#sign.warn{--green:#e0661b}
 #area{font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000;display:flex;align-items:center;gap:8px}
 #speedo.seat,#hud:has(#speedo.seat) #nos{visibility:hidden}#speedo{position:absolute;right:28px;bottom:24px;width:232px;text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.55)}
 #speedo .v{font-size:84px;font-weight:700;line-height:.82;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -577,7 +577,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.57a994b868.bin", 2251173], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.18895cd0b9.bin", 7664353], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798345739</script>
+<script>window.COOS_BUILT = 1798348302</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -3706,7 +3706,8 @@ class CarGeo {
     for (let i = 0; i < p.length; i += 3) { this.pos.push(p[i] + dx, p[i + 1] + dy, p[i + 2] + dz); this.nor.push(n[i], n[i + 1], n[i + 2]); this.uv.push(0.0005, 0.9995); this.col.push(c[0], c[1], c[2]); this.fin.push(f); } return this;
   }
   shell(o, dz = 0) { for (let i = 0; i < o.pos.length; i += 3) this.pos.push(o.pos[i], o.pos[i + 1], o.pos[i + 2] + dz); for (const k of ['nor', 'uv', 'col', 'fin']) { const a = this[k], b = o[k]; for (let i = 0; i < b.length; i++) a.push(b[i]); } return this; }
-  done(paint) { const g = new THREE.BufferGeometry(); if (paint) { const c = new THREE.Color(paint); for (let i = 0; i < this.col.length; i += 3) if (this.col[i] === 1 && this.col[i + 1] === 1) { this.col[i] = c.r; this.col[i + 1] = c.g; this.col[i + 2] = c.b; } } g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('fin', new THREE.Float32BufferAttribute(this.fin, 1)); g.computeBoundingSphere(); return g; }
+  done(paint) { const g = new THREE.BufferGeometry(); if (paint) { const c = new THREE.Color(paint); for (let i = 0; i < this.col.length; i += 3) if (this.col[i] === 1 && this.col[i + 1] === 1) { this.col[i] = c.r; this.col[i + 1] = c.g; this.col[i + 2] = c.b; } } { const P = this.pos, N = this.nor; for (let i = 0; i < N.length; i += 3) if (!(N[i] * N[i] + N[i + 1] * N[i + 1] + N[i + 2] * N[i + 2] > 0.25)) { const a = i - i % 9, u = [P[a + 3] - P[a], P[a + 4] - P[a + 1], P[a + 5] - P[a + 2]], v = [P[a + 6] - P[a], P[a + 7] - P[a + 1], P[a + 8] - P[a + 2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]); for (let k = 0; k < 3; k++) N[i + k] = l > 1e-12 ? n[k] / l : k === 1 ? 1 : 0; } }      // a point without a direction shines like a lamp: it takes that of its triangle
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute('fin', new THREE.Float32BufferAttribute(this.fin, 1)); g.computeBoundingSphere(); return g; }
 }
 // the paint: colour from the vertices, a tint per instance, or the driver's own; lamps glow with their own switches
 // what stands round a car shows in its paint and glass: looked up in the last picture where the reflection points into it, else the sky picture does
@@ -3734,7 +3735,10 @@ function carMat(o = {}) {
   m.userData.u = { clearcoat: { value: 1 }, clearcoatRoughness: { value: 0.035 }, mirC: MIR.uni.mirC, mirM: MIR.uni.mirM, sheet: { value: DECAL0 }, sheetM: { value: DECAL0 }, ownPaint: { value: new THREE.Color(o.paint || '#ffffff') }, own: { value: o.paint ? 1 : 0 }, headC: { value: new THREE.Color('#ffeecb') }, headOn: { value: 0 }, tailOn: { value: 0 }, brakeOn: { value: 0 }, finish: { value: new THREE.Vector2(0.25, 0.0) }, tint: { value: 0 }, decal: { value: DECAL0 }, decalR: { value: new THREE.Vector4(0, 0, 1, 0) }, flipC: { value: new THREE.Vector4(0, 0, 0, 0) }, rimC: { value: new THREE.Color(-1, 0, 0) }, ...REAR.uni, rearOn: { value: 0 } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, m.userData.u);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fin; varying float vFin; varying vec3 vSh3; varying vec3 vObj;').replace('#include <color_vertex>', `vColor = color; vFin = fin; vSh3 = vec3(uv, normal.x); vObj = position;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fin; varying float vFin; varying vec3 vSh3; varying vec3 vObj;\n#ifdef CFMOVE\nattribute vec2 mov; uniform vec4 ctl;\n#endif')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef CFMOVE\nfloat mvA = mov.x < 0.5 ? 0.0 : mov.x < 1.5 ? ctl.x * 0.38 : mov.x < 2.5 ? -ctl.x * 0.38 : mov.x < 3.5 ? -ctl.y * 0.44 : mov.x < 4.5 ? ctl.z * 0.44 : ctl.w * 0.62, mvC = cos(mvA), mvS = sin(mvA); bool mvR = mov.x > 3.5 && mov.x < 4.5; if (mvR) objectNormal.xz = vec2(objectNormal.x * mvC - objectNormal.z * mvS, objectNormal.x * mvS + objectNormal.z * mvC); else objectNormal.yz = vec2(objectNormal.y * mvC - objectNormal.z * mvS, objectNormal.y * mvS + objectNormal.z * mvC);\n#endif')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef CFMOVE\nif (mvR) transformed.x -= mov.y * mvS; else transformed.y -= mov.y * mvS; transformed.z -= mov.y * (1.0 - mvC);\n#endif')
+      .replace('#include <color_vertex>', `vColor = color; vFin = fin; vSh3 = vec3(uv, normal.x); vObj = position;
       #ifdef USE_INSTANCING_COLOR
         if (min(color.r, min(color.g, color.b)) > 0.985) vColor = instanceColor;
       #endif`);
@@ -4077,7 +4081,7 @@ function updateCar(dt) {
   const n = Math.max(1, Math.ceil(dt / (1 / 120)));
   const step = car.spec.kind === 'boat' ? boatStep : car.spec.kind === 'plane' ? planeStep : car.fly ? evFlyStep : carStep, whole = car.spec, now = car.spec = evSpec(ptSpec(whole));      // flat tyres, a dead engine, pursuit mode
   for (let k = 0; k < n; k++) { step(dt / n); carCollide(); } if (car.spec === now) car.spec = whole;
-  car.speed = Math.hypot(car.vx, car.vz);
+  car.speed = car.flying ? Math.hypot(car.vx, car.vy, car.vz) : Math.hypot(car.vx, car.vz);
   // smoke off the back tyres while it slides on tarmac
   if (!car.spec.kind && car.spec.two !== 'bike' && car.onGround && car.surf === 1 && car.slip > 5 && car.speed > 5 && Math.random() < dt * Math.min(50, car.slip * 3)) { const b = car.spec.wb / 2, sn = Math.sin(car.yaw), cs = Math.cos(car.yaw); for (const s of [-0.5, 0.5]) { puff(car.x + sn * b + cs * s * car.spec.track, car.y + 0.45, car.z + cs * b - sn * s * car.spec.track, 1.5, 0, (car.dress || {}).smoke || '#eef0f1'); } }
   // gears + rpm for the sound and the HUD
@@ -4094,7 +4098,7 @@ function updateCar(dt) {
   // model
   const md = car.model;
   if (!md) return;
-  if (md.craft) { car.rpm = car.spec.kind === 'plane' ? 0.25 + car.thp * 0.6 : 0.22 + 0.5 * car.thr + 0.25 * clamp(car.vf / car.spec.vmax, 0, 1); craftModel(dt); return; }
+  if (md.craft) { car.rpm = car.spec.kind === 'plane' ? 0.25 + (car.pow || 0) * 0.6 + 0.10 * clamp(car.vf / car.spec.vmax, 0, 1.3) * (car.pow > 0.05 ? 1 : 0.5) : 0.22 + 0.5 * car.thr + 0.25 * clamp(car.vf / car.spec.vmax, 0, 1); craftModel(dt); return; }
   md.group.position.set(car.x, car.y, car.z);
   md.group.rotation.set(car.pitch, car.yaw, car.roll, 'YXZ');
   { const h = Math.min(dt, 0.033), b = md.body.rotation; for (const [k, to] of [['x', clamp(-car.accel * 0.0055, -0.055, 0.06)], ['z', clamp(car.latAcc * 0.0062, -0.085, 0.085)]]) { const q = 'lean' + k; car[q] = (car[q] || 0) + ((to - b[k]) * 95 - (car[q] || 0) * 12.5) * h; b[k] = clamp(b[k] + car[q] * h, -0.12, 0.12); } }      // it leans on springs: over, a touch too far, and back
@@ -4519,7 +4523,7 @@ function playFoghorn() {
 function updateAudio(dt, playing) {
   if (!AU.ctx) return;
   const t = AU.ctx.currentTime, k = 0.05; rainSound(dt, playing);
-  if (!playing) { AU.eGain.gain.setTargetAtTime(0, t, 0.1); AU.tGain.gain.setTargetAtTime(0, t, 0.1); AU.wGain.gain.setTargetAtTime(0, t, 0.1); AU.rGain.gain.setTargetAtTime(0, t, 0.1); return; }
+  if (!playing) { flySound(false); AU.eGain.gain.setTargetAtTime(0, t, 0.1); AU.tGain.gain.setTargetAtTime(0, t, 0.1); AU.wGain.gain.setTargetAtTime(0, t, 0.1); AU.rGain.gain.setTargetAtTime(0, t, 0.1); return; }
   // the note follows the engine smoothly, and once you are just cruising it sinks into the background
   const S = AU.eng || (AU.eng = { r: 0, t: 0, calm: 0, g: 0 }), rd = RIDE.id != null, foot = FOOT.on && !rd, me = rd ? RIDE.au : { spec: car.spec, rpm: car.rpm, up: input.up }, id = me.spec.model || car.id, pit = me.spec.pit || { bus: 0.72, pickup: 0.84, offroad: 0.88, van: 0.92, coupe: 1.12, police: 1.04 }[id] || (me.spec.kind === 'boat' ? 0.9 : me.spec.kind === 'plane' ? 1.25 : 1);
   const thr = S.t += (me.up - S.t) * Math.min(1, dt * 5), r0 = S.r, rpm = S.r += (clamp(me.rpm || 0, 0, 1.1) - S.r) * Math.min(1, dt * 7), busy = Math.abs(rpm - r0) / Math.max(dt, 1e-3) > 0.09 || Math.abs(me.up - thr) > 0.15; S.calm = clamp(S.calm + (busy ? -dt * 1.6 : dt * 0.3), 0, 1);
@@ -4538,6 +4542,7 @@ function updateAudio(dt, playing) {
   const sp = clamp(car.speed / 45, 0, 1);
   AU.wGain.gain.setTargetAtTime(sp * sp * 0.1 + (car.surf === 0 && !foot ? sp * 0.06 : 0), t, 0.15);
   AU.wFilt.frequency.setTargetAtTime(car.surf === 0 ? 900 : 450, t, 0.2);
+  flySound(true);
   // ambience: gulls near the water, a foghorn in the fog
   AU.nextGull -= dt; AU.nextHorn -= dt;
   if (AU.nextGull < 0) { AU.nextGull = 9 + Math.random() * 14; if (!ENV.night && nearWater(car.x, car.z)) playGull(); }
@@ -5021,7 +5026,7 @@ function updateHUD(dt) {
   $('buoys').firstChild.textContent = GAME.buoys.size;
   const st = car.spec.kind || car.fly ? null : streetAt(car.x, car.z);
   const sign = $('sign'), nm = (car.spec.kind === 'plane' && car.flying || car.fly) ? `${Math.round((car.y - Math.max(0, terrainH(car.x, car.z))) * (mph ? 3.281 : 1)).toLocaleString()} ${mph ? 'ft' : 'm'} up` : st ? (st.name || (st.cls === 5 ? '' : '')) : '';
-  if (sign.textContent !== nm) sign.textContent = nm;
+  const slow = car.spec.kind === 'plane' && car.flying && FLY.warn > 0.5; if (sign.textContent !== (slow ? 'Too slow, nose down' : nm)) sign.textContent = slow ? 'Too slow, nose down' : nm; sign.classList.toggle('warn', slow);
   const area = $('area'), ref = st && st.ref ? st.ref : '';
   const now = clockText(CLK.h, 5), key = areaAt(car.x, car.z) + '|' + ref + now;
   if (area.dataset.k !== key) {
@@ -5097,7 +5102,7 @@ function pollGamepad() {
   if (Math.abs(ax) > 0.12 || GAME.padUsed) {
     GAME.padUsed = true;
     input.left = ax < -0.1 ? (-ax - 0.1) / 0.9 : 0; input.right = ax > 0.1 ? (ax - 0.1) / 0.9 : 0;
-    input.up = rt; input.down = lt; input.hb = gp.buttons[0]?.pressed ? 1 : 0; GAME.padRise = (gp.buttons[5]?.pressed ? 1 : 0) - (gp.buttons[4]?.pressed ? 1 : 0);
+    if (padMode() === 'plane') { const ay = gp.axes[1] || 0, a1 = Math.abs(ay); GAME.climb = a1 < 0.14 ? 0 : Math.sign(ay) * Math.min(1, ((a1 - 0.14) / 0.84) ** 1.25); } input.up = rt; input.down = lt; input.hb = gp.buttons[0]?.pressed ? 1 : 0; GAME.padRise = (gp.buttons[5]?.pressed ? 1 : 0) - (gp.buttons[4]?.pressed ? 1 : 0);
   } else if (rt || lt) { GAME.padUsed = true; }
 }
 
@@ -7325,27 +7330,7 @@ function boatStep(dt) {
   const wantP = (waveAt(c.x + fx * 3, c.z + fz * 3, t) - waveAt(c.x - fx * 3, c.z - fz * 3, t)) / 6 + 0.10 * Math.sin(Math.min(1, plane * 1.6) * Math.PI * 0.75) * clamp(6 / sp.len, 0.3, 1.2); c.pitch = lerp(c.pitch, wantP, 1 - Math.exp(-dt * 4)); c.roll = lerp(c.roll, c.yawRate * 0.22 * plane + 0.02 * Math.sin(t * 1.1 + c.x * 0.05), 1 - Math.exp(-dt * 3));
 }
 
-// ------------------------------------------------------------ planes. W / S throttle, A / D bank, up / down arrows climb and dive
-function planeStep(dt) {
-  const c = car, sp = c.spec, tc = GAME.touch ? 1 : 0; if (c.thp == null) c.thp = 0;
-  const up = KEYS.has('ArrowUp') || GAME.climb > 0 ? 1 : 0, dn = KEYS.has('ArrowDown') || GAME.climb < 0 ? 1 : 0, thU = KEYS.has('KeyW') || tc && input.up || GAME.auto && input.up, thD = KEYS.has('KeyS') || tc && input.down || GAME.auto && input.down;
-  c.thp = clamp(c.thp + (thU ? 0.55 : 0) * dt - (thD ? 0.7 : 0) * dt, 0, 1); c.thr = c.thp;
-  const side = input.left - input.right; let v = c.vf; const cp = Math.cos(c.pitch), s = surfaceAt(c.x, c.z, c.y + 0.8), water = s.kind === 2, rf = roofUnder(c.x, c.z, c.y), gy = Math.max(water ? 0 : s.h, rf), st = sp.stall;
-  v += (sp.power * c.thp * (1 - (v / sp.vmax) ** 2 * 0.9) - v * v * sp.power * 0.10 / sp.vmax ** 2 - (c.flying ? G * Math.sin(c.pitch) * 0.55 : 0) - 0.02 * v) * dt;
-  if (!c.flying) {
-    v -= Math.sign(v) * (water ? 0.5 : 0.25) * dt; if (thD && c.thp <= 0) v -= Math.sign(v) * Math.min(Math.abs(v), 7 * dt); if (thD && c.thp <= 0 && v < 1) v = Math.max(v - 2 * dt, -3);
-    c.yawRate += (side * clamp(v / 6, -1, 1) * 0.75 / (1 + v / 22) - c.yawRate) * (1 - Math.exp(-dt * 5)); c.yaw = wrapAng(c.yaw + c.yawRate * dt); c.roll = lerp(c.roll, 0, 1 - Math.exp(-dt * 5)); c.y = lerp(c.y, gy + (water ? waveAt(c.x, c.z, GAME.t) : 0), 1 - Math.exp(-dt * 14)); c.pitch = lerp(c.pitch, up && v > st * 0.7 ? 0.14 : 0, 1 - Math.exp(-dt * 3));
-    c.vx = -Math.sin(c.yaw) * v; c.vz = -Math.cos(c.yaw) * v; c.vy = 0; if (up && v > st || v > st * 1.6) { c.flying = true; c.vy = 1.5; c.pitch = Math.max(c.pitch, 0.08); c.y += 0.1; }
-  } else {
-    const auth = clamp(v / st - 0.35, 0.15, 1), maxB = sp.turn > 1.4 ? 1.45 : 1.0, wantR = side * maxB, wantP = up ? (sp.turn > 1.4 ? 0.95 : 0.55) : dn ? -0.7 : clamp(c.thp * 0.04, 0, 0.04); c.roll += clamp(wantR - c.roll, -1, 1) * (1 - Math.exp(-dt * 3.2 * auth * sp.turn)); const wp = v < st ? -0.35 : wantP; c.pitch += (wp - c.pitch) * (1 - Math.exp(-dt * 1.7 * auth * sp.turn));
-    c.yawRate = G * Math.tan(clamp(c.roll, -1.25, 1.25)) / Math.max(v, 14) * 1.05; c.yaw = wrapAng(c.yaw + c.yawRate * dt); const sink = Math.max(0, st * 1.1 - v) * 0.55 + (1 - Math.cos(c.roll)) * 1.2, h = v * Math.cos(c.pitch); c.vx = -Math.sin(c.yaw) * h; c.vz = -Math.cos(c.yaw) * h; c.vy = lerp(c.vy, v * Math.sin(c.pitch) - sink, 1 - Math.exp(-dt * 6)); c.y += c.vy * dt; if (c.y > 1400) c.y = 1400;
-    if (c.y <= gy + 0.02) {
-      const hard = -c.vy > 7.5 || Math.abs(c.roll) > 0.6 || c.pitch < -0.32 || water && !sp.floats || !water && s.kind === 0 && !sp.floats && v > st * 1.1 && Math.abs(terrainH(c.x + 6, c.z) - terrainH(c.x - 6, c.z)) > 2.4;
-      c.y = gy; if (hard) { craftCrash(); return; } if (-c.vy > 2.5) camState.shake = 0.3; c.flying = false; c.vy = 0; if (GAME.mission) GAME.mission.landed = 1; }
-  }
-  c.x += c.vx * dt; c.z += c.vz * dt; c.vf = v; c.speed = Math.abs(v); c.onGround = !c.flying; c.air = c.flying ? 0 : 0; c.sink = 0; c.surf = water ? 2 : 1; c.slip = 0; c.accel = c.latAcc = 0; c.steer = side * 0.3;
-  const M = W.M, m = 40; if (c.x < M.minx + m || c.x > M.minx + M.w - m || c.z < M.minz + m || c.z > M.minz + M.h - m) { c.yaw = Math.atan2(c.x - (M.minx + M.w / 2), c.z - (M.minz + M.h / 2)); c.roll = 0; c.x = clamp(c.x, M.minx + m + 5, M.minx + M.w - m - 5); c.z = clamp(c.z, M.minz + m + 5, M.minz + M.h - m - 5); toast('Edge of the map', 'Turned back towards town'); camState.init = false; }
-}
+// ------------------------------------------------------------ planes: how they fly is in p125-fly.js
 function craftCrash() { playCrash(22); camState.shake = 1.4; GAME.hits++; toast('Crash!', 'Back to the start'); if (GAME.mission) GAME.mission.crashed = (GAME.mission.crashed || 0) + 1; const x = car.x, z = car.z; if (car.spec.floats) berth(x, z); else berth(); }
 
 // ------------------------------------------------------------ one vehicle at a time: swapping, loans and what is owned
@@ -8268,9 +8253,9 @@ class Peer {
   speak(x) { this.words = x; this.wordsT = 6; this.tag.paint(x.length > 34 ? x.slice(0, 33) + '…' : x, '#ffe9b8'); }
   // where they are, a moment ago, drawn smoothly between the pictures we were sent
   update(dt) {
-    const b = this.buf; if (!b.length) return; const T = netNow() - 170; let i = b.length - 1; while (i > 0 && b[i].t > T) i--; const A = b[i], B = b[Math.min(i + 1, b.length - 1)], s = A.s, q = B.s, k = A === B ? 0 : clamp((T - A.t) / (B.t - A.t), 0, 1.0), M = n => lerp(s[n] || 0, q[n] || 0, k), age = (T - b[b.length - 1].t) / 1000; const far = Math.hypot(q[1] - s[1], q[3] - s[3]) > 60; if (far) this.solid = false; const x0 = this.x, z0 = this.z; this.x = far ? q[1] : M(1); this.y = far ? q[2] : M(2); this.z = far ? q[3] : M(3); this.yaw = s[4] + wrapAng(q[4] - s[4]) * k; if (age > 0 && age < 0.6 && s[0] === 0) { this.x += -Math.sin(this.yaw) * s[7] * age; this.z += -Math.cos(this.yaw) * s[7] * age; } this.s = q; this.on = q[0]; const v = this.v = M(7); this.vx = dt > 0 ? clamp((this.x - x0) / dt, -150, 150) : 0; this.vz = dt > 0 ? clamp((this.z - z0) / dt, -150, 150) : 0; const near = Math.hypot(this.x - camera.position.x, this.z - camera.position.z) < 1500;
+    const b = this.buf; if (!b.length) return; const T = netNow() - 170; let i = b.length - 1; while (i > 0 && b[i].t > T) i--; const A = b[i], B = b[Math.min(i + 1, b.length - 1)], s = A.s, q = B.s, k = A === B ? 0 : clamp((T - A.t) / (B.t - A.t), 0, 1.0), M = n => lerp(s[n] || 0, q[n] || 0, k), age = (T - b[b.length - 1].t) / 1000; const far = Math.hypot(q[1] - s[1], q[3] - s[3]) > 60; if (far) this.solid = false; const x0 = this.x, z0 = this.z; this.x = far ? q[1] : M(1); this.y = far ? q[2] : M(2); this.z = far ? q[3] : M(3); this.yaw = s[4] + wrapAng(q[4] - s[4]) * k; if (age > 0 && age < 0.6 && s[0] === 0) { const f = s[7] * age * Math.cos(s[5] || 0); this.x += -Math.sin(this.yaw) * f; this.z += -Math.cos(this.yaw) * f; } this.s = q; this.on = q[0]; const v = this.v = M(7); this.vx = dt > 0 ? clamp((this.x - x0) / dt, -150, 150) : 0; this.vz = dt > 0 ? clamp((this.z - z0) / dt, -150, 150) : 0; const near = Math.hypot(this.x - camera.position.x, this.z - camera.position.z) < 1500;
     if (q[0] === 0) {
-      if (this.av) this.av.group.visible = false; if (!this.md && near) { this.md = carModelFor(this.d || {}); scene.add(this.md.group); } if (this.md) { const m = this.md; m.group.visible = near; m.group.position.set(this.x, this.y, this.z); m.group.rotation.set(M(5), this.yaw, M(6), 'YXZ'); this.spin += v * dt; if (m.wheels) for (const w of m.wheels) { w.pivot.rotation.y = w.front ? M(8) : 0; w.wheel.rotation.x = -this.spin / w.r; } const u = m.bodyMat && m.bodyMat.userData.u, f = q[9] || 0; if (u) { if (u.headOn) u.headOn.value = f & 1; if (u.tailOn) u.tailOn.value = f & 1; if (u.brakeOn) u.brakeOn.value = f & 2 ? 1 : 0; } if (m.ev) evPeer(m, f, dt); if (m.craft) peerCraft(this, m, dt, v, f & 1, Math.hypot(this.x - camera.position.x, this.z - camera.position.z)); if (!m.craft && m.lift) m.body.position.y = m.lift; }
+      if (this.av) this.av.group.visible = false; if (!this.md && near) { this.md = carModelFor(this.d || {}); scene.add(this.md.group); } if (this.md) { const m = this.md; m.group.visible = near; m.group.position.set(this.x, this.y, this.z); if (m.kind === 'plane') flyPeer(m, s, q, k, dt, v); else m.group.rotation.set(M(5), this.yaw, M(6), 'YXZ'); this.spin += v * dt; if (m.wheels) for (const w of m.wheels) { w.pivot.rotation.y = w.front ? M(8) : 0; w.wheel.rotation.x = -this.spin / w.r; } const u = m.bodyMat && m.bodyMat.userData.u, f = q[9] || 0; if (u) { if (u.headOn) u.headOn.value = f & 1; if (u.tailOn) u.tailOn.value = f & 1; if (u.brakeOn) u.brakeOn.value = f & 2 ? 1 : 0; } if (m.ev) evPeer(m, f, dt); if (m.craft) peerCraft(this, m, dt, v, f & 1, Math.hypot(this.x - camera.position.x, this.z - camera.position.z)); if (!m.craft && m.lift) m.body.position.y = m.lift; }
     } else {
       if (this.md) this.md.group.visible = false; if (!this.av) { this.av = new R6(lookSafe((this.d || {}).look)); heldBy(this.av, ((this.d || {}).look || {}).held); scene.add(this.av.group); } const a = this.av, st = ['idle', 'walk', 'air', 'swim', 'sit', 'cheer'][q[8]] || 'idle'; a.group.visible = near && !this.hidden && q[0] === 1; a.group.position.set(this.x, this.y, this.z); a.group.rotation.set(st === 'swim' ? -0.9 : 0, this.yaw, 0, 'YXZ'); if (this.pose) this.pose(q, dt); a.pose(st, v, dt);
     }
@@ -9240,7 +9225,7 @@ function camLock(on, quiet) {
 // dx, dy in radians: positive turns left, and up
 function camTurn(dx, dy) {
   const S = camState; S.hand = 0; S.ret = 0;
-  if (S.mode >= 2) { S.lx = clamp((S.lx || 0) + dx, -2.7, 2.7); S.lp = clamp((S.lp || 0) - dy, -0.7, 0.5); return; }
+  if (S.mode >= 2) { S.lx = clamp((S.lx || 0) + dx, -2.7, 2.7); S.lp = clamp((S.lp || 0) - dy, -0.7, 0.5); return; } if (car.spec.kind === 'plane') { S.lx = wrapAng((S.lx || 0) + dx); S.lp = clamp((S.lp || 0) + dy, -0.9, 1.2); return; }
   S.yaw = wrapAng(S.yaw + dx); S.pitch = clamp(S.pitch + dy, -0.16, 1.42);
 }
 // steps of the wheel, out is positive
@@ -9276,7 +9261,7 @@ function updateCamera(dt) {
     else if (CFEYE[sp.model]) { const md = c.model; md.group.updateMatrixWorld(true); const e = CFEYE[sp.model]; camera.position.set(e[0], e[1], e[2]).applyMatrix4(md.body.matrixWorld); md.body.getWorldQuaternion(camera.quaternion).multiply(_cfq.setFromEuler(_cfe.set(S.lp - (e[3] || 0.07), S.lx, 0, 'YXZ'))); }
     else { const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw); camera.position.set(c.x + fx * (sp.len * 0.1), c.y + (sp.kind === 'plane' ? sp.gear + 1.1 : sp.kind === 'boat' ? 1.9 + (sp.len > 9 ? 1.6 : 0) : MODELS[sp.model].bus ? 2.7 : Math.max(...MODELS[sp.model].sil.map(p => p[1])) + c.model.lift - 0.02), c.z + fz * (sp.len * 0.1)); camera.rotation.set(c.pitch * 0.9 + S.lp, c.yaw + S.lx, c.roll * 0.8, 'YXZ'); }
     S.yaw = wrapAng(c.yaw + S.lx); S.init = false;
-  } else {
+  } else if (sp.kind === 'plane') flyCam(dt); else {
     const big = sp.len / 4.2, tall = sp.kind === 'plane' ? 2.1 : sp.kind === 'boat' ? 1.5 + (sp.len > 9 ? 1.4 : 0) : Math.max(...MODELS[sp.model].sil.map(p => p[1])) + (c.model && c.model.lift || 0);
     // look where the car is going when it slides, not only where it points
     const going = v > 3 && c.vf > 0 ? wrapAng(Math.atan2(-c.vx, -c.vz) - c.yaw) : 0, want = c.yaw + going * 0.42 * clamp((v - 3) / 9, 0, 1), air = !c.onGround && !sp.kind && !c.fly;
@@ -9415,7 +9400,7 @@ function padTick() {
     if (m === 'foot') { const f = y * s, r = x * s; up = Math.max(0, f); down = Math.max(0, -f); left = Math.max(0, -r); right = Math.max(0, r); }
     else {
       left = Math.max(0, -side); right = Math.max(0, side);
-      if (m === 'plane') GAME.climb = PAD.y > 0.3 ? 1 : PAD.y < -0.3 ? -1 : 0;
+      if (m === 'plane') { const y1 = Math.abs(PAD.y); GAME.climb = y1 < 0.16 ? 0 : Math.sign(PAD.y) * Math.min(1, ((y1 - 0.16) / 0.66) ** 1.25); }
       else if (y < -0.55) down = s; else if (y > -0.3) up = Math.min(1, s * 1.5) * lerp(0.55, 1, clamp((y + 0.3) / 0.6, 0, 1));      // straight to the side still keeps some power on, or every bend would stop you
     }
   } else if (m === 'plane') GAME.climb = 0;
@@ -12041,7 +12026,7 @@ function rideLook() { const R = RIDE, C = FOOT.cam; R.in = !R.in; C.pitch = R.in
 function rideZoom(n) { const R = RIDE, C = FOOT.cam; if (R.in) { if (n > 0) { rideLook(); C.d = 3.4; } return; } if (n < 0 && C.d <= 3.31) { R.push = (R.push || 0) - n; if (R.push > 1.4) { R.push = 0; rideLook(); } return; } R.push = 0; C.d = clamp(C.d * Math.exp(n * 0.13), 3.3, 26); }
 function rideView(p, dt) {
   const R = RIDE, C = FOOT.cam, sp = CARS[carIdOf(p)], md = p.md, v = p.v || 0, turn = wrapAng(p.yaw - (R.py ?? p.yaw)); R.py = p.yaw; C.t = (C.t || 0) + dt; const sq = clamp(Math.abs(v) / 45, 0, 1); let fov = 58 + 15 * sq * (2 - sq);
-  if (R.in && md) {
+  if (md && sp.kind === 'plane') { flyRide(p, md, sp, dt); if (R.in) fov = 68; } else if (R.in && md) {
     C.yaw = wrapAng(C.yaw + turn); if (!camState.lock && C.t > 2.2) { const k = 1 - Math.exp(-dt * 3); C.yaw += wrapAng(p.yaw - C.yaw) * k; C.pitch -= C.pitch * k; } C.yaw = p.yaw + clamp(wrapAng(C.yaw - p.yaw), -2.7, 2.7); C.pitch = clamp(C.pitch, -0.6, 0.8); fov = 68; md.group.updateMatrixWorld(true); const o = (OPENSEAT[carIdOf(p)] || {})[R.seat];
     if (o) { seatView(false, p); _rv.set(o[0], o[1] + (Array.isArray(o[4]) ? 1.15 * o[4][1] : 0.92), o[2]); md.body.localToWorld(_rv); camera.position.copy(_rv); } else if (md.craft) { const f = sp.len * 0.1; camera.position.set(p.x - Math.sin(p.yaw) * f, p.y + (sp.kind === 'plane' ? sp.gear + 1.1 : sp.len > 9 ? 3.5 : 1.9), p.z - Math.cos(p.yaw) * f); } else { seatView(true, p); const e = eyeOf(md, R.seat), b = R.seat > 1; _rv.set(b ? e[0] * 0.42 : e[0], b ? e[1] + 0.05 : e[1], b ? e[2] - 0.12 : e[2]);      // in the back you lean in, to see between the seats
  camera.position.copy(md.body.localToWorld(_rv)); }
@@ -21185,10 +21170,14 @@ class CfGeo extends CabGeo {
   // a sheet P(u, v). from: a point behind it. uv: its place on the picture. g: there is glass on it. only: it is glass
   surf(nu, nv, P, r, o = {}) {
     const U = cfSteps(nu), V = cfSteps(nv), e = o.e || 2e-3, [c, f] = Array.isArray(r) ? r : ROLE[r], T = [], N = (u, v) => cross3(cfSub(P(Math.min(1, u + e), v), P(Math.max(0, u - e), v)), cfSub(P(u, Math.min(1, v + e)), P(u, Math.max(0, v - e))));
-    for (const v of V) for (const u of U) { const p = P(u, v); let n = N(u, v); if (Math.hypot(n[0], n[1], n[2]) < 1e-11) n = N(clamp(u, 0.03, 0.97), clamp(v, 0.03, 0.97)); n = norm3(n); const h = typeof o.from === 'function' ? o.from(p, u, v) : o.from || [0, p[1], p[2]]; if ((cfDot(cfSub(p, h), n) < 0) !== !!o.in) n = [-n[0], -n[1], -n[2]]; const a = n.map(Math.abs); T.push([p, n, o.uv ? o.uv(u, v, p) : o.only ? this.c.glass.at(0.5, 0.5) : f > 3.5 ? a[1] >= a[0] && a[1] >= a[2] ? [p[0], p[2]] : a[0] >= a[2] ? [p[2], p[1]] : [p[0], p[1]] : [0.0005, 0.9995]]); }
-    const w = U.length, out = o.only ? [this.glass] : o.g && this.see ? [this, this.glass] : [this], tri = (a, b, d) => { const g = cross3(cfSub(b[0], a[0]), cfSub(d[0], a[0])); if (Math.hypot(g[0], g[1], g[2]) < 1e-10) return; if (cfDot(g, a[1]) + cfDot(g, b[1]) + cfDot(g, d[1]) < 0) { const t = b; b = d; d = t; } for (const B of out) for (const q of [a, b, d]) { B.pos.push(q[0][0], q[0][1], q[0][2]); B.nor.push(q[1][0], q[1][1], q[1][2]); B.uv.push(q[2][0], q[2][1]); B.col.push(c[0], c[1], c[2]); B.fin.push(f); } };
+    for (const v of V) for (const u of U) { const p = P(u, v); let n = N(u, v); if (Math.hypot(n[0], n[1], n[2]) < 1e-11) n = N(clamp(u, 0.03, 0.97), clamp(v, 0.03, 0.97)); const h = typeof o.from === 'function' ? o.from(p, u, v) : o.from || [0, p[1], p[2]]; if (Math.hypot(n[0], n[1], n[2]) < 1e-11) n = cfSub(p, h); n = norm3(n); if ((cfDot(cfSub(p, h), n) < 0) !== !!o.in) n = [-n[0], -n[1], -n[2]]; const a = n.map(Math.abs); T.push([p, n, o.uv ? o.uv(u, v, p) : o.only ? this.c.glass.at(0.5, 0.5) : f > 3.5 ? a[1] >= a[0] && a[1] >= a[2] ? [p[0], p[2]] : a[0] >= a[2] ? [p[2], p[1]] : [p[0], p[1]] : [0.0005, 0.9995], o.mv ? o.mv(u, v) : 0]); }
+    const w = U.length, ok = n => Math.hypot(n[0], n[1], n[2]) > 0.5; T.forEach((t, i) => { if (ok(t[1])) return; const s = [0, 0, 0]; for (const d of [1, -1, w, -w, w + 1, -w - 1]) { const q = T[i + d]; if (q && ok(q[1])) for (let k = 0; k < 3; k++) s[k] += q[1][k]; } t[1] = ok(s) ? norm3(s) : [0, 1, 0]; });      // where a sheet runs together in a point
+    const out = o.only ? [this.glass] : o.g && this.see ? [this, this.glass] : [this], tri = (a, b, d) => { const g = cross3(cfSub(b[0], a[0]), cfSub(d[0], a[0])); if (Math.hypot(g[0], g[1], g[2]) < 1e-10) return; if (cfDot(g, a[1]) + cfDot(g, b[1]) + cfDot(g, d[1]) < 0) { const t = b; b = d; d = t; } for (const B of out) for (const q of [a, b, d]) { B.pos.push(q[0][0], q[0][1], q[0][2]); B.nor.push(q[1][0], q[1][1], q[1][2]); B.uv.push(q[2][0], q[2][1]); B.col.push(c[0], c[1], c[2]); B.fin.push(f); if (q[3]) B.move(B.pos.length / 3 - 1, q[3][0], q[3][1]); } };
     for (let j = 0; j + 1 < V.length; j++) for (let i = 0; i + 1 < w; i++) { const a = T[j * w + i], b = T[j * w + i + 1], d = T[(j + 1) * w + i], q = T[(j + 1) * w + i + 1]; tri(a, b, d); tri(b, q, d); } return this;
   }
+  // vertex i belongs to a part that moves (1, 2: right and left aileron, 3 elevator, 4 rudder, 5 flap), d behind its hinge
+  move(i, k, d) { const L = this.mvs || (this.mvs = []); while (L.length < i * 2) L.push(0); L[i * 2] = k; L[i * 2 + 1] = d; }
+  done() { const L = this.mvs, n = this.pos.length / 3 * 2, g = super.done(); if (L) { while (L.length < n) L.push(0); g.setAttribute('mov', new THREE.Float32BufferAttribute(L, 2)); } return g; }
   marks() { return (this.glass === this ? [this] : [this, this.glass]).map(B => [B, B.pos.length]); }
   // whatever fn adds, moved by M
   at(M, fn) {
@@ -21197,7 +21186,7 @@ class CfGeo extends CabGeo {
   }
   put3(x, y, z, fn, rx = 0, ry = 0, rz = 0, s = 1) { return this.at(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z), fn); }
   // whatever fn adds, and the same on the other side
-  pair(fn) { const K = this.marks(); fn(); for (const [B, n] of K) { const e = B.pos.length; for (let i = n; i < e; i += 9) for (const k of [0, 6, 3]) { const j = i + k, u = j / 3 * 2; B.pos.push(-B.pos[j], B.pos[j + 1], B.pos[j + 2]); B.nor.push(-B.nor[j], B.nor[j + 1], B.nor[j + 2]); B.uv.push(B.uv[u], B.uv[u + 1]); B.col.push(B.col[j], B.col[j + 1], B.col[j + 2]); B.fin.push(B.fin[j / 3]); } } return this; }
+  pair(fn) { const K = this.marks(); fn(); for (const [B, n] of K) { const e = B.pos.length; for (let i = n; i < e; i += 9) for (const k of [0, 6, 3]) { const j = i + k, u = j / 3 * 2; B.pos.push(-B.pos[j], B.pos[j + 1], B.pos[j + 2]); B.nor.push(-B.nor[j], B.nor[j + 1], B.nor[j + 2]); B.uv.push(B.uv[u], B.uv[u + 1]); B.col.push(B.col[j], B.col[j + 1], B.col[j + 2]); B.fin.push(B.fin[j / 3]); const mk = B.mvs && B.mvs[u]; if (mk) B.move(B.pos.length / 3 - 1, mk < 1.5 ? 2 : mk < 2.5 ? 1 : mk, B.mvs[u + 1]); } } return this; }
   box(w, h, d, r, x, y, z, rx = 0, ry = 0, rz = 0) { return this.put(new THREE.BoxGeometry(w, h, d), Array.isArray(r) ? r : ROLE[r], x, y, z, rx, ry, rz); }
   // a box with its edges taken off
   slab(w, h, d, b, r, x, y, z, rx = 0, ry = 0, rz = 0) { if (this.lod) return this.box(w, h, d, r, x, y, z, rx, ry, rz); b = Math.min(b, w / 2.01, h / 2.01, d / 2.01); const s = new THREE.Shape(), a = w / 2 - b, c = d / 2 - b, q = b; s.moveTo(-a, -c - q); s.lineTo(a, -c - q); s.absarc(a, -c, q, -Math.PI / 2, 0); s.lineTo(a + q, c); s.absarc(a, c, q, 0, Math.PI / 2); s.lineTo(-a, c + q); s.absarc(-a, c, q, Math.PI / 2, Math.PI); s.lineTo(-a - q, -c); s.absarc(-a, -c, q, Math.PI, Math.PI * 1.5); const e = Math.min(b * 0.6, h * 0.3), g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelOffset: -e, bevelSegments: 2, curveSegments: 3 }).rotateX(Math.PI / 2).translate(0, h / 2 - e, 0); return this.put(g, Array.isArray(r) ? r : ROLE[r], x, y, z, rx, ry, rz); }
@@ -21222,7 +21211,7 @@ function cfGeo(id, lod = 0, own = 0, see = 0) { const k = `${id}|${lod}|${own}|$
 const CFKIND = { bush: 'sky', stunt: 'sky', jet: 'sky' };
 // solid: the glass is only dark (for the many that are passed by)
 function cfMat(kind, paint, solid) {
-  const m = carMat(paint ? { paint } : {}), S = cfSheet(kind).pics(), u = m.userData.u; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; u.sheet.value = S.col; u.sheetM.value = S.mask; u.seatC = { value: new THREE.Vector3(-1, 0, 0) }; u.seatA = { value: new THREE.Vector3() }; u.seatB = { value: new THREE.Vector3() }; m.defines = Object.assign({ EVBODY: 1, LINED: 1 }, m.defines); if (solid) m.defines.CFSOLID = 1; return m;
+  const m = carMat(paint ? { paint } : {}), S = cfSheet(kind).pics(), u = m.userData.u; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; u.sheet.value = S.col; u.sheetM.value = S.mask; u.seatC = { value: new THREE.Vector3(-1, 0, 0) }; u.seatA = { value: new THREE.Vector3() }; u.seatB = { value: new THREE.Vector3() }; m.defines = Object.assign({ EVBODY: 1, LINED: 1 }, m.defines); if (solid) m.defines.CFSOLID = 1; if (kind === 'sky') { m.defines.CFMOVE = 1; u.ctl = { value: new THREE.Vector4() }; } return m;
 }
 
 // ------------------------------------------------------------ hulls. Water at y = 0, bow at -z; t runs from the stern (0) to the bow (1)
@@ -21514,7 +21503,7 @@ function updGo() {
 function updBack(q) {
   if (q.go) {
     startDriving(); const P = q.park, put = (x, y, z, yaw) => { placeCar(x, z, yaw); const h = surfaceAt(x, z, y + 1).h; car.y = Math.abs(h - y) < 6 || y < h ? h : y; }, same = car.id === q.id;
-    if (!q.foot) { if (q.fl && same && car.spec.kind === 'plane') { placeCar(q.x, q.z, q.yaw); Object.assign(car, { y: q.y, flying: true, vf: q.v, speed: q.v, vx: -Math.sin(q.yaw) * q.v, vz: -Math.cos(q.yaw) * q.v, thp: 1, thr: 1 }); } else if (!car.spec.kind || same) { put(q.x, q.y, q.z, q.yaw); if (q.ev && same && car.spec.flies) { car.y = Math.max(car.y, q.y); evFly(true); } } else { const n = nearestNode(q.x, q.z, 4, 3000); if (n >= 0) footStart(W.nx[n], W.nz[n], undefined, q.yaw); } if (q.mode >= 0) camState.mode = q.mode; camState.yaw = q.cy; }
+    if (!q.foot) { if (q.fl && same && car.spec.kind === 'plane') { placeCar(q.x, q.z, q.yaw); Object.assign(car, { y: q.y, flying: true, vf: q.v, speed: q.v, vx: -Math.sin(q.yaw) * q.v, vz: -Math.cos(q.yaw) * q.v, thp: 1, thr: 1, pow: 1 }); } else if (!car.spec.kind || same) { put(q.x, q.y, q.z, q.yaw); if (q.ev && same && car.spec.flies) { car.y = Math.max(car.y, q.y); evFly(true); } } else { const n = nearestNode(q.x, q.z, 4, 3000); if (n >= 0) footStart(W.nx[n], W.nz[n], undefined, q.yaw); } if (q.mode >= 0) camState.mode = q.mode; camState.yaw = q.cy; }
     else { if (P && !noCar()) put(P[0], P[1], P[2], P[3]); const K = P && !noCar() ? { x: car.x, y: car.y, z: car.z, yaw: car.yaw, pitch: 0, roll: 0, id: car.id, len: car.spec.len, wid: car.spec.wid || car.spec.len * 0.3, kind: car.spec.kind || 'car' } : null; footStart(q.x, q.z, q.y, q.yaw); FOOT.park = K; if (!K && car.model) car.model.group.visible = false; FOOT.cam.yaw = q.cy; updateTips(); }
     if (q.dest) setDestination(q.dest[0], q.dest[1], q.dest[2]);
   }
@@ -21548,7 +21537,15 @@ const cfWing = (B, S, o = {}) => {
   const m = S.length - 1, cm = o.cam ?? 0.02, r = o.role || 'body', A = [0], D = S.map((q, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(m, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }); for (let i = 1; i <= m; i++) A.push(A[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
   const at = t => { const i = Math.min(m - 1, Math.floor(t * m)), f = t * m - i, q = [0, 1, 2, 3, 4].map(k => lerp(S[i][k], S[i + 1][k], f)), d = [lerp(D[i][0], D[i + 1][0], f), lerp(D[i][1], D[i + 1][1], f)], l = Math.hypot(d[0], d[1]); return { q, dx: d[0] / l, dy: d[1] / l, s: lerp(A[i], A[i + 1], f) }; };
   const th = (c, k) => 5 * k.q[4] * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c * c + 0.2843 * c ** 3 - 0.1036 * c ** 4) * k.q[3], ca = (c, k) => 4 * cm * c * (1 - c) * k.q[3], pt = (k, c, h, e = 0) => [k.q[0] - k.dy * h + k.dx * e, k.q[1] + k.dx * h + k.dy * e, k.q[2] + c * k.q[3]], U = [], n = B.n(o.nu || 4); for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) U.push((i + j / n) / m); U.push(1);
-  for (const e of [1, -1]) { const c = e > 0 ? o.top : o.bot; B.surf(U, B.n(14), (u, v) => { const k = at(u), q = (1 + Math.cos(Math.PI * v)) / 2; return pt(k, q, ca(q, k) + e * th(q, k)); }, r, { from: (p, u) => { const k = at(u); return pt(k, 0.4, ca(0.4, k)); }, uv: o.uv ? (u, v, p) => o.uv(p) : c ? (u, v, p) => B.c[c].at(at(u).s, -p[2]) : null }); }
+  // o.mv: what moves on it: [which, from, to along the span, where its hinge lies (z) there and there]
+  const tS = s => { let i = 0; while (i < m - 1 && s > A[i + 1]) i++; return (i + (s - A[i]) / (A[i + 1] - A[i])) / m; }, MV = (B.lod ? [] : o.mv || []).map(q => [q[0], tS(q[1]), tS(q[2]), q[3], q[4]]), cut = [0, ...MV.flatMap(q => [q[1], q[2]]), 1];
+  for (const e of [1, -1]) {
+    const c = e > 0 ? o.top : o.bot, sheet = (us, vs, Q, mv) => B.surf(us, vs, (u, v) => { const k = at(u), q = Q(u, v, k); return pt(k, q, ca(q, k) + e * th(q, k)); }, r, { mv, from: (p, u) => { const k = at(u); return pt(k, 0.4, ca(0.4, k)); }, uv: o.uv ? (u, v, p) => o.uv(p) : c ? (u, v, p) => B.c[c].at(at(u).s, -p[2]) : null });
+    for (let i = 0; i + 1 < cut.length; i++) {
+      const a = cut[i], b = cut[i + 1]; if (b - a < 1e-4) continue; const us = [a, ...U.filter(u => u > a + 1e-3 && u < b - 1e-3), b], M = i % 2 ? MV[(i - 1) / 2] : null, h = M && ((u, k) => clamp((lerp(M[3], M[4], (u - a) / (b - a)) - k.q[2]) / k.q[3], 0.2, 0.97));
+      if (!M) sheet(us, B.n(14), (u, v) => (1 + Math.cos(Math.PI * v)) / 2); else { sheet(us, B.n(12), (u, v, k) => h(u, k) * (1 + Math.cos(Math.PI * v)) / 2); sheet(us, 4, (u, v, k) => lerp(1, h(u, k), v), (u, v) => { const k = at(u); return [M[0], (1 - v) * (1 - h(u, k)) * k.q[3]]; }); }
+    }
+  }
   const k = at(1); if (o.tip !== 0) B.surf(B.n(12), B.n(5), (u, v) => { const c = (1 - Math.cos(Math.PI * u)) / 2, a = (v - 0.5) * Math.PI, h = th(c, k); return pt(k, c, ca(c, k) + h * Math.sin(a), h * Math.cos(a) * (o.tip || 1)); }, o.tr || r, { from: pt(k, 0.4, ca(0.4, k), -0.05), uv: o.uv ? (u, v, p) => o.uv(p) : o.top ? (u, v, p) => B.c[o.top].at(k.s, -p[2]) : null });
 };
 // a strut shaped for the wind. c: how deep along z, t: how thick
@@ -21635,8 +21632,8 @@ CF.draw.sky.push(S => {
   S.add('stI', -0.95, 1.30, 0, 1.52, 80, D => { D.map = (z, y) => [z, Q.len(z, y)]; cfPanes(D, Q, CFWIN.stunt); }); S.add('st', -2.67, 3.37, 0, 1.52, 128, sb(1)); S.add('stA', -0.34, 0.34, -0.02, 0.11, 300, D => D.text('N0330C', 0, 0, 0.092, cfC(NVY), { w: 0.64 })); S.add('stB', -0.36, 0.36, -0.03, 0.10, 300, D => D.text('Shearwater', 0, 0, 0.080, cfC(RED), { font: 'italic 800', w: 0.68 }));
   S.add('stN', -0.41, 0.41, -0.38, 0.34, 150, D => { for (const s of [-1, 1]) D.poly(cfCirc(s * 0.215, 0.03, 0.082, 24, 0.075), cfC('#0a0b0c')); });
   const ray = (D, c, k0) => { for (let k = 0; k < 9; k++) if (k % 2 === k0) { const a = -0.30 + k * 0.155, b = a + 0.155, R = 9; D.poly([[0.1, -0.05], [0.1 + Math.cos(a) * R, -0.05 + Math.sin(a) * R], [0.1 + Math.cos(b) * R, -0.05 + Math.sin(b) * R]], c); } };
-  S.add('stW', 0, 3.5, -0.26, 1.34, 104, D => { ray(D, cfC(RED), 1); D.rect(3.18, -1, 9, 9, cfC(NVY)); D.poly([[1.45, -0.5], [1.45, 0.10], [3.42, 0.20], [3.42, -0.5]], null, { line: DKC(0.55), w: 0.012 }); cfSeam(D, [[0.3, 0.86], [3.4, 0.72]], 0.16); });
-  S.add('stU', 0, 3.5, -0.26, 1.34, 70, D => { for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2) D.rect(1.3 + i * 0.28, -0.32 + j * 0.28, 1.58 + i * 0.28, -0.04 + j * 0.28, cfC(NVY)); D.poly([[1.45, -0.5], [1.45, 0.10], [3.42, 0.20], [3.42, -0.5]], null, { line: DKC(0.55), w: 0.012 }); });
+  S.add('stW', 0, 3.5, -0.26, 1.34, 104, D => { ray(D, cfC(RED), 1); D.rect(3.18, -1, 9, 9, cfC(NVY)); D.poly([[1.30, -0.5], [1.30, 0.28], [3.18, 0.375], [3.18, -0.5]], null, { line: DKC(0.55), w: 0.012 }); cfSeam(D, [[0.3, 0.86], [3.4, 0.72]], 0.16); });
+  S.add('stU', 0, 3.5, -0.26, 1.34, 70, D => { for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2) D.rect(1.3 + i * 0.28, -0.32 + j * 0.28, 1.58 + i * 0.28, -0.04 + j * 0.28, cfC(NVY)); D.poly([[1.30, -0.5], [1.30, 0.28], [3.18, 0.375], [3.18, -0.5]], null, { line: DKC(0.55), w: 0.012 }); });
   S.add('stV', 2.40, 3.74, -0.12, 1.36, 116, D => { D.poly([[2.2, 0.15], [3.3, 1.5], [3.9, 1.5], [3.9, 0.95], [3.0, 0.1]], cfC(NVY)); D.poly([[3.05, 0.1], [3.9, 0.85], [3.9, 0.62], [3.32, 0.1]], cfC(RED)); D.poly([[3.40, 0.05], [3.9, 0.52], [3.9, 0.36], [3.6, 0.05]], cfC(RED)); cfSeam(D, [[2.98, -0.2], [3.16, 1.13], [3.9, 1.13]], 0.6, 0.012); });
   S.add('stH', 0, 1.5, -3.60, -2.52, 80, D => { ray({ poly: (P, c) => D.poly(P.map(p => [p[0] * 0.5, -3.2 + p[1] * 0.5]), c) }, cfC(RED), 1); cfSeam(D, [[0.1, -3.02], [1.42, -3.06]], 0.6, 0.012); });
   S.add('stP', -0.36, 0.36, 0.02, 0.42, 400, D => { D.rect(-1, -1, 2, 2, cfC('#15171a')); [[-0.20, 0.30, 2.4], [-0.075, 0.30, 0], [0.05, 0.30, 1.3], [0.175, 0.30, 3.2]].forEach(([x, y, a], i) => cfDial(D, x, y, 0.052, a, i === 1)); D.poly([[-0.25, 0.10], [0.02, 0.10], [0.02, 0.215], [-0.25, 0.215]], cfC('#0e2338'), { r: 0.008 }); D.line([[-0.24, 0.12], [-0.12, 0.17], [0.01, 0.20]], 0.006, cfC('#e05bd0')); for (let k = 0; k < 3; k++) cfDial(D, 0.075 + k * 0.075, 0.155, 0.028, 1 + k); for (let k = 0; k < 6; k++) D.rect(-0.22 + k * 0.075, 0.045, -0.195 + k * 0.075, 0.080, cfC(k ? '#d9dcdc' : '#c22a1e')); });
@@ -21650,13 +21647,13 @@ function cfBushBody(B, cell, cw, r, n = 'buN') {
 }
 function cfBushWing(B, wr, wc, tr) {
   B.pair(() => {
-    cfWing(B, [[0, 1.285, -1.36, 1.66, 0.135], [3.1, 1.330, -1.36, 1.66, 0.13], [4.9, 1.380, -1.20, 1.32, 0.115], [5.36, 1.400, -1.06, 1.02, 0.10]], { role: wr, top: wc, bot: wc, tip: 1.6, tr, nu: 5 });
+    cfWing(B, [[0, 1.285, -1.36, 1.66, 0.135], [3.1, 1.330, -1.36, 1.66, 0.13], [4.9, 1.380, -1.20, 1.32, 0.115], [5.36, 1.400, -1.06, 1.02, 0.10]], { role: wr, top: wc, bot: wc, tip: 1.6, tr, nu: 5, mv: [[5, 0.72, 2.72, -0.12, -0.12], [1, 2.78, 4.98, -0.03, -0.03]] });
     cfStrut(B, [0.60, -0.30, -0.52], [2.72, 1.245, -0.64], 0.135, 0.040, tr || wr); if (B.lod > 1) return; B.soft(0.10, 0.10, 0.20, tr || wr, 0.615, -0.29, -0.52); B.soft(0.12, 0.07, 0.20, tr || wr, 2.70, 1.235, -0.64);
-    cfWing(B, [[0.03, 0.40, 3.84, 1.06, 0.095], [1.52, 0.40, 4.06, 0.80, 0.085], [1.68, 0.40, 4.16, 0.62, 0.08]], { role: wr, top: 'buH', bot: 'buH', cam: 0 });
+    cfWing(B, [[0.03, 0.40, 3.84, 1.06, 0.095], [1.52, 0.40, 4.06, 0.80, 0.085], [1.68, 0.40, 4.16, 0.62, 0.08]], { role: wr, top: 'buH', bot: 'buH', cam: 0, mv: [[3, 0.10, 1.60, 4.44, 4.47]] });
     if (B.lod) return; B.soft(0.05, 0.045, 0.13, [[0.02, 0.62, 0.20], 1.2], 5.415, 1.405, -0.86); });
   if (!B.lod) { B.soft(0.052, 0.047, 0.132, [[0.62, 0.02, 0.02], 1.2], -5.415, 1.405, -0.86); B.rod([-3.3, 1.13, -1.18], [-3.3, 1.13, -1.62], 0.012, CFSS, 6); B.rod([-3.3, 1.22, -1.05], [-3.3, 1.13, -1.20], 0.012, CFSS, 6); B.plate('lamp', 0.5, 0.5, 0.34, 0.09, -2.15, 1.318, -1.362, 0, Math.PI, CFWHI); }
 }
-function cfBushFin(B, r, uv) { cfWing(B, [[0, 0.36, 2.86, 2.10, 0.035], [0, 0.60, 3.56, 1.42, 0.075], [0, 1.60, 4.18, 0.90, 0.085], [0, 1.74, 4.34, 0.70, 0.08]], { role: r, cam: 0, uv }); if (!B.lod) { B.cyl(0.035, 0.028, 0.05, CFRED, 0, 1.81, 4.62, 0, 0, 12); B.rod([0, 1.76, 4.55], [0, 1.33, 0.05], 0.0035, CFGR, 4); } }
+function cfBushFin(B, r, uv) { cfWing(B, [[0, 0.36, 2.86, 2.10, 0.035], [0, 0.60, 3.56, 1.42, 0.075], [0, 1.60, 4.18, 0.90, 0.085], [0, 1.74, 4.34, 0.70, 0.08]], { role: r, cam: 0, uv, mv: [[4, 0.10, 1.38, 4.445, 4.60]] }); if (!B.lod) { B.cyl(0.035, 0.028, 0.05, CFRED, 0, 1.81, 4.62, 0, 0, 12); B.rod([0, 1.76, 4.55], [0, 1.33, 0.05], 0.0035, CFGR, 4); } }
 CFB.bush = B => {
   const W = [[0.80, 0.81, 0.79], 1], lt = [[0.46, 0.41, 0.33], 7], dk = [[0.10, 0.12, 0.11], 4]; cfBushBody(B, 'bu', 0, 'body'); if (B.own) { cfDecal(B, CFT.bush, 'buA', 2.36, -0.05); cfDecal(B, CFT.bush, 'buB', -2.50, -0.41); } cfBushWing(B, 'body', 'buW'); cfBushFin(B, 'body', p => B.c.buV.at(p[2], p[1]));
   // ---- floats
@@ -21694,14 +21691,14 @@ CFB.cess = B => B.at(new THREE.Matrix4().makeTranslation(0, 1.22, 0), () => {
 // ------------------------------------------------------------ the stunt plane
 CFB.stunt = B => {
   const T = CFT.stunt, c = 'st'; cfShell(B, T, -2.66, -1.52, 12, 22, 'body', c); cfShell(B, T, -1.52, 1.35, 24, 24, 'body', c); cfShell(B, T, 1.35, 3.36, 12, 18, 'body', c); cfEnd(B, T, -2.66, 'body', 'stN', -1, 0.03); if (B.own) { cfDecal(B, T, 'stA', 2.28, 0.205); cfDecal(B, T, 'stB', -1.18, 0.295); }
-  B.pair(() => { cfWing(B, [[0.20, -0.185, -1.31, 1.52, 0.155], [1.9, -0.140, -1.155, 1.17, 0.145], [3.42, -0.100, -1.015, 0.86, 0.13]], { role: 'body', top: 'stW', bot: 'stU', cam: 0, tip: 0.9 }); cfWing(B, [[0.02, 0.14, 2.56, 1.00, 0.095], [1.40, 0.14, 2.78, 0.66, 0.085]], { role: 'body', top: 'stH', bot: 'stH', cam: 0 });
+  B.pair(() => { cfWing(B, [[0.20, -0.185, -1.31, 1.52, 0.155], [1.9, -0.140, -1.155, 1.17, 0.145], [3.42, -0.100, -1.015, 0.86, 0.13]], { role: 'body', top: 'stW', bot: 'stU', cam: 0, tip: 0.9, mv: [[1, 1.30, 3.18, -0.28, -0.375]] }); cfWing(B, [[0.02, 0.14, 2.56, 1.00, 0.095], [1.40, 0.14, 2.78, 0.66, 0.085]], { role: 'body', top: 'stH', bot: 'stH', cam: 0, mv: [[3, 0.12, 1.34, 3.02, 3.06]] });
     // sprung legs, wheels in spats
     B.surf(B.n(10), B.n(8), (u, v) => { const x = lerp(0.22, 0.86, u), y = -0.40 - 0.42 * Math.pow(u, 0.8), q = v * TAU, k = lerp(0.21, 0.13, u); return [x + Math.sin(q) * 0.012, y + Math.sin(q) * 0.020, -0.99 + 0.02 * u + Math.cos(q) * k / 2]; }, 'body', { from: (p, u) => [lerp(0.22, 0.86, u), -0.40 - 0.42 * Math.pow(u, 0.8), -0.99 + 0.02 * u] }); if (B.lod < 2) cfTyre(B, 0.175, 0.115, 0.90, -0.875, -0.97);
     B.at(new THREE.Matrix4().makeTranslation(0.90, -0.835, -0.93), () => B.surf(B.n(20), B.n(10), (u, v) => { const a = u * TAU, h = v * Math.PI - Math.PI / 2, z = Math.sin(a) * Math.cos(h); return [Math.cos(a) * Math.cos(h) * 0.092, Math.sin(h) * (h > 0 ? 0.175 : 0.135) + (z > 0 ? z * 0.05 : 0), z * (z > 0 ? 0.50 : 0.29)]; }, 'body', { from: [0, 0, 0] })); if (B.lod) return;
     // the frames at the tips to line up with the horizon, hinges, pipes
     const tp = [3.53, -0.10, -0.62]; for (const [a, b] of [[[0, 0.25, 0.26], [0, -0.25, 0.26]], [[0, 0.25, 0.26], [0, 0, -0.30]], [[0, -0.25, 0.26], [0, 0, -0.30]]]) B.rod([tp[0], tp[1] + a[1], tp[2] + a[2]], [tp[0], tp[1] + b[1], tp[2] + b[2]], 0.008, CFBK, 5); B.rod([3.40, -0.10, -0.62], [3.53, -0.10, -0.62], 0.012, CFBK, 6); for (const x of [1.75, 2.9]) { B.rod([x, -0.20, -0.30], [x, -0.36, -0.40], 0.008, CFSS, 5); B.box(0.012, 0.13, 0.20, 'body', x, -0.38, -0.44); }
     B.ring(0.080, 0.013, 'body', 0.215, 0.03, -2.682, 0, 0, 22); B.pipe([[0.20, -0.38, -2.10], [0.21, -0.50, -1.98], [0.22, -0.545, -1.62]], 0.036, [[0.20, 0.18, 0.165], 1.7], 10, 9); B.rod([0.03, 0.62, 3.05], [1.0, 0.16, 3.0], 0.005, CFSS, 4); B.rod([0.03, 0.10, 3.05], [0.95, 0.12, 3.0], 0.005, CFSS, 4); B.soft(0.05, 0.04, 0.10, [[0.02, 0.62, 0.20], 1.2], 3.50, -0.10, -0.92); });
-  cfWing(B, [[0, 0.02, 2.62, 0.92, 0.075], [0, 0.30, 2.60, 1.06, 0.095], [0, 1.18, 2.98, 0.70, 0.085], [0, 1.26, 3.06, 0.58, 0.08]], { role: 'body', cam: 0, uv: p => B.c.stV.at(p[2], p[1]) });
+  cfWing(B, [[0, 0.02, 2.62, 0.92, 0.075], [0, 0.30, 2.60, 1.06, 0.095], [0, 1.18, 2.98, 0.70, 0.085], [0, 1.26, 3.06, 0.58, 0.08]], { role: 'body', cam: 0, uv: p => B.c.stV.at(p[2], p[1]), mv: [[4, 0.06, 1.12, 3.01, 3.16]] });
   // the bubble over both seats
   const y0 = 0.372, ht = pch([[-0.86, 0.385], [-0.70, 0.60], [-0.42, 0.82], [0.0, 0.965], [0.42, 1.015], [0.82, 0.93], [1.10, 0.70], [1.28, 0.44]]), wd = z => Math.max(0.02, T.wide(clamp(z, -0.80, 1.20), y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs((z - 0.21) / 1.08), 4)), 0.5) + 0.004), hoop = (z, r, k = 1.0) => { const P = Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [Math.cos(a) * wd(z) * k, y0 + (ht(z) - y0) * Math.pow(Math.sin(a), 0.85) * k, z]; }); B.pipe(P, r, 'body', 26, 7); };
   B.surf(B.n(26), B.n(18), (u, v) => { const z = lerp(-0.86, 1.28, u), a = v * Math.PI; return [Math.cos(a) * wd(z), y0 + (ht(z) - y0) * Math.pow(Math.max(0, Math.sin(a)), 0.85), z]; }, 'glass', { only: 1, from: p => [0, y0, p[2]] }); if (B.lod > 1) return void 0;
@@ -21794,10 +21791,10 @@ CFKIND.jetleg = CFKIND.jetnose = 'sky';
 CFB.jet = B => {
   const T = CFT.jet, LE = [[0.66, 0.61, 0.53], 7], LD = [[0.30, 0.26, 0.215], 4], WD = [[0.30, 0.17, 0.09], 5]; cfShell(B, T, -7.0, -5.55, 14, 24, 'body', 'je'); cfShell(B, T, -5.55, -4.10, 18, 30, 'body', 'je', 1); cfShell(B, T, -4.10, 1.75, 14, 30, 'body', 'je', 1); cfShell(B, T, 1.75, 7.02, 18, 24, 'body', 'je'); if (B.own) cfDecal(B, T, 'jeA', 5.32, 0.37); cfSeals(B, T, CFWIN.jetfront, 0.016); cfSeals(B, T, CFWIN.jet.slice(2), 0.013, CFSS);
   B.pair(() => {
-    cfWing(B, [[0.10, -0.68, -1.52, 3.95, 0.125], [2.25, -0.545, -0.20, 2.28, 0.12], [6.95, -0.115, 1.92, 1.00, 0.105], [7.22, -0.045, 2.08, 0.88, 0.10], [7.40, 0.14, 2.28, 0.74, 0.09], [7.62, 0.86, 2.82, 0.42, 0.08]], { role: 'body', top: 'jeW', bot: 'jeW', nu: 5 }); cfWing(B, [[0.02, 3.06, 5.84, 1.36, 0.10], [2.45, 3.06, 6.76, 0.74, 0.085], [2.60, 3.06, 6.92, 0.56, 0.08]], { role: 'body', top: 'jeH', bot: 'jeH', cam: 0 });
+    cfWing(B, [[0.10, -0.68, -1.52, 3.95, 0.125], [2.25, -0.545, -0.20, 2.28, 0.12], [6.95, -0.115, 1.92, 1.00, 0.105], [7.22, -0.045, 2.08, 0.88, 0.10], [7.40, 0.14, 2.28, 0.74, 0.09], [7.62, 0.86, 2.82, 0.42, 0.08]], { role: 'body', top: 'jeW', bot: 'jeW', nu: 5, mv: [[5, 0.95, 4.35, 1.55, 2.05], [1, 4.45, 6.90, 2.10, 2.54]] }); cfWing(B, [[0.02, 3.06, 5.84, 1.36, 0.10], [2.45, 3.06, 6.76, 0.74, 0.085], [2.60, 3.06, 6.92, 0.56, 0.08]], { role: 'body', top: 'jeH', bot: 'jeH', cam: 0, mv: [[3, 0.14, 2.42, 6.88, 7.21]] });
     cfStrut(B, [0.62, 0.62, 3.55], [1.24, 0.66, 3.55], 1.55, 0.20, 'body', 1.35); cfPod(B, 1.62, 0.66, 2.36, 0.50, 2.60, 'body', [[0.20, 0.29, 0.50], 1]); if (B.lod) return; B.plate('lamp', 0.5, 0.5, 0.22, 0.14, 1.55, -0.63, -0.62, 0.2, Math.PI + 0.5, CFWHI);
   });
-  cfWing(B, [[0, 0.95, 3.82, 3.05, 0.06], [0, 1.35, 4.42, 2.52, 0.085], [0, 2.98, 5.92, 1.42, 0.09]], { role: 'body', cam: 0, uv: p => B.c.jeV.at(p[2], p[1]) }); B.surf(B.n(18), B.n(10), (u, v) => { const z = lerp(5.62, 7.50, u), a = v * TAU, w = Math.pow(Math.sin(Math.min(1, u * 1.02) * Math.PI), 0.6); return [Math.cos(a) * 0.115 * w, 3.05 + Math.sin(a) * 0.115 * w, z]; }, 'body', { from: p => [0, 3.05, p[2]] });
+  cfWing(B, [[0, 0.95, 3.82, 3.05, 0.06], [0, 1.35, 4.42, 2.52, 0.085], [0, 2.98, 5.92, 1.42, 0.09]], { role: 'body', cam: 0, uv: p => B.c.jeV.at(p[2], p[1]), mv: [[4, 0.24, 1.96, 6.13, 6.94]] }); B.surf(B.n(18), B.n(10), (u, v) => { const z = lerp(5.62, 7.50, u), a = v * TAU, w = Math.pow(Math.sin(Math.min(1, u * 1.02) * Math.PI), 0.6); return [Math.cos(a) * 0.115 * w, 3.05 + Math.sin(a) * 0.115 * w, z]; }, 'body', { from: p => [0, 3.05, p[2]] });
   if (B.lod) return;
   cfNav(B, 7.36, 0.02, 2.22); for (const [y, z, h] of [[1.17, -3.0, 0.16], [1.17, 0.4, 0.16], [-0.92, -2.2, -0.15]]) cfWing(B, [[0, y - Math.sign(h) * 0.02, z, 0.24, 0.12], [0, y + h, z + 0.12, 0.12, 0.12]], { role: CFW, cam: 0 }); B.cyl(0.045, 0.035, 0.06, CFRED, 0, 1.19, -1.6, 0, 0, 12); B.pair(() => { B.rod([0.60, 0.02, -5.95], [0.74, 0.0, -5.98], 0.012, CFSS, 6); B.rod([0.74, 0.0, -5.98], [0.74, 0.0, -6.16], 0.010, CFSS, 6); });
   // inside: two pilots in front, six seats behind them, wood along the walls
@@ -21897,7 +21894,7 @@ function craftAct(md, dt, o, v, on, thp) {
 }
 function craftModel(dt) {
   const md = car.model, sp = car.spec; md.group.position.set(car.x, car.y, car.z); md.group.rotation.set(car.pitch, car.yaw, car.roll, 'YXZ'); if (sp.kind === 'boat') wakeFrom('me', car.x, car.z, car.yaw, car.vf, sp.len, sp.wid); else floatWake('me', sp, car.x, car.y, car.z, car.yaw, car.vf);
-  craftAct(md, dt, car, car.vf, car.lights, car.thp); md.spot.intensity = car.lights ? 4 : 0; boatHole(0, sp.kind === 'boat' ? sp.model : null, car.x, car.y, car.z, car.yaw, car.pitch, car.roll);
+  if (sp.kind === 'plane') flyFeel(dt); craftAct(md, dt, car, car.vf, car.lights, car.pow ?? car.thp); md.spot.intensity = car.lights ? 4 : 0; boatHole(0, sp.kind === 'boat' ? sp.model : null, car.x, car.y, car.z, car.yaw, car.pitch, car.roll);
 }
 function drawVehicleIcon(cv, id, paint) {
   const sp = CARS[id], c = paint || paintOf(id); if (!sp.kind) return drawCarIcon(cv, sp.model, c); const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(vehShot(id + c, () => craftStill(id, c), cv.width, cv.height), 0, 0);
@@ -22018,7 +22015,7 @@ function airLine() {
   } else airTo(P, q, D[0], D[1], R);
   // how high: from here to there, down the glide to the runway, always clear of the hills
   const n = P.length, a = new Float32Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2]); if (!end) end = n - 1; const up = sp.turn > 1.4 ? 0.3 : 0.17, run = off ? a[off[1]] : 0, E = a[end], ty = S ? gnd(S.tx, S.tz) : J.y ?? gnd(D[0], D[1]) + 100, F = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const c = Math.min(38, off ? Math.max(0, a[i] - run) * 0.12 : 38, S ? Math.max(0, E - a[i]) * 0.05 : 38); F[i] = Math.max(gnd(P[i][0], P[i][2]), i + 1 < n ? gnd((P[i][0] + P[i + 1][0]) / 2, (P[i][2] + P[i + 1][2]) / 2) : 0) + c; }
+  const room = clamp(v * 0.6, 38, 64); for (let i = 0; i < n; i++) { const c = Math.min(room, off ? Math.max(0, a[i] - run) * 0.12 : room, S ? Math.max(0, E - a[i]) * 0.05 : room); F[i] = Math.max(gnd(P[i][0], P[i][2]), i + 1 < n ? gnd((P[i][0] + P[i + 1][0]) / 2, (P[i][2] + P[i + 1][2]) / 2) : 0) + c; }
   for (let i = n - 2; i >= 0; i--) F[i] = Math.max(F[i], Math.min(F[i + 1] - up * (a[i + 1] - a[i]), 1e9)); let y = y0;
   for (let i = 0; i < n; i++) { const s = a[i], ds = i ? s - a[i - 1] : 0, g = gnd(P[i][0], P[i][2]); let w = S ? Math.min(Math.max(y0, ty + 60), ty + Math.max(0, E - s) * 0.075) : lerp(y0, ty, smoothstep(0, 1, clamp((s - run) / Math.max(1, E - run), 0, 1))); w = Math.max(w, F[i]); if (off && s <= run + 0.1) w = g; y = i ? clamp(w, y - 0.16 * ds, y + (off && s <= run + 0.1 ? 9 : up) * ds) : y0; if (S && i >= end) y = g; P[i][1] = Math.max(y, g); }
   return { k: 'plane', P, a, end: E, len: a[n - 1], step: clamp(sp.vmax * 0.62, 38, 72), big: clamp(sp.vmax * 0.062, 3.6, 6.4), S, R };
@@ -22227,6 +22224,153 @@ function spray(x, y, z, vx, vy, vz, life, size, al, drag) {
 function sprayTick() {
   const m = WKD.m; if (!m) return; m.visible = GAME.t - WKD.last < 2.2 && GAME.t >= WKD.last && !HD.on; if (WKD.hi >= WKD.lo) { for (const a of WKD.a) { a.updateRange.offset = WKD.lo * 4; a.updateRange.count = (WKD.hi - WKD.lo + 1) * 4; a.needsUpdate = true; } WKD.lo = 1e9; WKD.hi = -1; } if (!m.visible) return;
   const u = m.material.uniforms, sy = Math.max(UL[1], 0); u.t.value = GAME.t - WKD.t0; u.lit.value.set(...[0, 1, 2].map(k => 0.50 * (UL[4 + k] * (0.42 + 0.45 * sy) * smoothstep(-0.02, 0.05, UL[1]) + UL[28 + k]))); u.sun.value.set(UL[0], UL[1], UL[2], 1.1 * smoothstep(0, 0.08, UL[1]));
+}
+
+// ============================================================ flying. The wing carries a plane by how fast it goes and how steeply it meets the air; the stick asks for a load and a roll, and the weight takes its time about it.
+// W / S throttle (S at idle: flaps and air brakes, on the ground the wheels), A / D roll, the up and down arrows pull and push. Hands off, the first two look after themselves; the stunt plane stays where you leave it
+// T: pull of the engine at a standstill. tau: how long it takes to answer. p, tp: fastest roll and how soon it gets there. a, ta: how eagerly the nose follows. g: most and least load. k: how fast the stick moves
+// bank, climb: as far as it lets you lean and climb (the stunt plane does not care). home: how fast it levels itself. Vc: share of top speed at which the nose lies level
+const FLYK = {
+  bush: { T: 5.4, tau: 0.35, p: 1.25, tp: 0.24, a: 3.6, ta: 0.10, g: [3.0, -0.2], k: 3.4, bank: 0.98, climb: 0.62, home: 0.42, Vc: 0.70, flap: 1, span: 11.6, gust: 1, side: 0.40 },
+  stunt: { T: 9.6, tau: 0.20, p: 4.2, tp: 0.10, a: 7.0, ta: 0.055, g: [6.5, -3.5], k: 5.0, bank: 9, climb: 9, home: 0, Vc: 0.72, flap: 0, span: 7, gust: 0.8, side: 1.0 },
+  jet: { T: 7.4, tau: 0.85, p: 1.5, tp: 0.30, a: 2.8, ta: 0.14, g: [3.6, 0], k: 3.0, bank: 1.05, climb: 0.60, home: 0.36, Vc: 0.62, flap: 1, span: 15.2, gust: 0.5, side: 0.40 },
+};
+for (const [k, K] of Object.entries(FLYK)) {      // what the air takes: d0 for being in its way, d1 for being carried by it
+  const s = CARS[k], c = (s.stall / (K.Vc * s.vmax)) ** 2, best = 1.45 * s.stall; K.inc = c * 0.27 / (1 - c); K.d0 = 0.55 * K.T / s.vmax ** 2; K.d1 = K.d0 * best ** 4;
+}
+const FLY = { AS: 0.27, e: new THREE.Euler(), dq: new THREE.Quaternion(), warn: 0, buf: 0, t: 0, tch: 0, X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
+const flyGust = { clear: 0.35, cloudy: 0.6, fog: 0.15, rain: 1.2, storm: 2 };
+// the lift for an angle to the air (1: all the wing has), and how much of the air has let go of it
+function flyWing(a, K, flap) {
+  const A = FLY.AS, s = a > 0 ? smoothstep(A - 0.02, A + 0.15, a) : smoothstep(A * 0.9, A * 0.9 + 0.17, -a), on = (a + K.inc) / (A + K.inc) + 0.28 * flap; return [lerp(on, 0.95 * Math.sin(2 * a), s), s];
+}
+function flyAxes(q) { const { x, y, z, w } = q, F = FLY; F.X[0] = 1 - 2 * (y * y + z * z); F.X[1] = 2 * (x * y + w * z); F.X[2] = 2 * (x * z - w * y); F.Y[0] = 2 * (x * y - w * z); F.Y[1] = 1 - 2 * (x * x + z * z); F.Y[2] = 2 * (y * z + w * x); F.Z[0] = 2 * (x * z + w * y); F.Z[1] = 2 * (y * z - w * x); F.Z[2] = 1 - 2 * (x * x + y * y); }
+const flyKey = c => c.yaw + c.pitch * 7 + c.roll * 13;
+function flyPose(c) { FLY.e.setFromQuaternion(c.fq, 'YXZ'); c.pitch = FLY.e.x; c.yaw = FLY.e.y; c.roll = FLY.e.z; c.fk = flyKey(c); }
+
+function planeStep(dt) {
+  const c = car, sp = c.spec, K = FLYK[sp.model] || FLYK.bush, F = FLY, st = sp.stall, vt = sp.vmax, tc = GAME.touch ? 1 : 0, pad = GAME.padUsed; if (c.thp == null) c.thp = 0; if (c.pow == null) c.pow = c.thp;
+  if (!c.fq) c.fq = new THREE.Quaternion(); if (c.fk !== flyKey(c)) { c.fq.setFromEuler(F.e.set(c.pitch, c.yaw, c.roll, 'YXZ')); c.fk = flyKey(c); c.wx = c.wy = c.wz = 0; c.sx = c.sy = 0; c.gh = 0; c.brk = 0; c.flap = c.flap || 0; c.spoil = 0; c.pow = c.thp; c.pvx = null; }      // put somewhere by somebody else
+  if (c.flying && c.pvx != null && Math.hypot(c.vx - c.pvx, c.vz - c.pvz) > 9) { craftCrash(); return; }      // it flew into something
+  // ---- hands
+  const thU = KEYS.has('KeyW') || (tc || pad || GAME.auto) && input.up > 0.1 && !KEYS.has('ArrowUp'), thD = KEYS.has('KeyS') || (tc || pad || GAME.auto) && input.down > 0.1 && !KEYS.has('ArrowDown');
+  c.thp = clamp(c.thp + (thU ? 0.55 : 0) * dt - (thD ? 0.7 : 0) * dt, 0, 1); c.thr = c.thp; c.pow += (c.thp - c.pow) * (1 - Math.exp(-dt / K.tau));
+  const wy = clamp((KEYS.has('ArrowUp') ? 1 : 0) - (KEYS.has('ArrowDown') ? 1 : 0) + (GAME.climb || 0), -1, 1), wx = clamp(input.left - input.right, -1, 1), go = (v, to) => v + clamp(to - v, -1, 1) * Math.min(1, dt * (Math.abs(to) < Math.abs(v) || to * v < 0 ? 9 : K.k * 1.6)); c.sy = go(c.sy, wy); c.sx = go(c.sx, wx); if (!wy && Math.abs(c.sy) < 0.01) c.sy = 0; if (!wx && Math.abs(c.sx) < 0.01) c.sx = 0;
+  const s = surfaceAt(c.x, c.z, c.y + 0.8), water = s.kind === 2, rf = roofUnder(c.x, c.z, c.y), gy = Math.max(water ? 0 : s.h, rf), h = c.y - gy, thin = 1 - 0.85 * smoothstep(950, 1400, c.y), v0 = c.vf; let V;
+  if (c.flying) {
+    flyAxes(c.fq); const X = F.X, Y = F.Y, Z = F.Z, t = GAME.t, gu = (flyGust[ENV.wx] ?? 0.5) * K.gust * clamp(h / 25, 0, 1);
+    // ---- the air it meets, bumps in it included
+    const lift1 = gu * (0.55 * Math.sin(t * 1.7 + c.x * 0.011) + 0.45 * Math.sin(t * 2.9 + c.z * 0.013 + 1)), ux = c.vx, uy = c.vy - lift1, uz = c.vz; V = Math.max(1, Math.hypot(ux, uy, uz));
+    const vf = -(ux * Z[0] + uy * Z[1] + uz * Z[2]), vr = ux * X[0] + uy * X[1] + uz * X[2], vu = ux * Y[0] + uy * Y[1] + uz * Y[2], al = Math.atan2(-vu, vf), be = Math.asin(clamp(vr / V, -1, 1)), q = V / st, Q = G * q * q, [cl, sep] = flyWing(al, K, c.flap), low = Math.exp(-((h / (0.35 * K.span)) ** 2));
+    const L = clamp(Q * cl * (1 + 0.08 * low), -9 * G, 9 * G), n = L / G, fast = 1 + 2.5 * Math.max(0, V / vt - 1.05), D = K.d0 * V * V * (1 + 1.6 * c.flap + 0.22 * (1 - c.pow)) * fast + K.d1 * n * n / (V * V) * (1 - 0.45 * low) + 1.15 * Q * sep * Math.sin(al) ** 2 + 1.9 * c.spoil * Math.min(1, (q / 1.5) ** 2), S = -Q * K.side * be, T = K.T * c.pow * thin * (1 - 0.45 * Math.min(1.6, (V / vt) ** 2));
+    const lx = (X[1] * uz - X[2] * uy) / V, ly = (X[2] * ux - X[0] * uz) / V, lz = (X[0] * uy - X[1] * ux) / V, ax = lx * L - ux / V * D + X[0] * S - Z[0] * T, ay = ly * L - uy / V * D + X[1] * S - Z[1] * T - G, az = lz * L - uz / V * D + X[2] * S - Z[2] * T;
+    // ---- what the hands ask for, as a load
+    const phi = Math.atan2(X[1], Y[1]), sg = clamp(c.vy / V, -1, 1), gam = Math.asin(sg), cg = Math.sqrt(1 - sg * sg), own = K.home ? 1 : smoothstep(1.35, 0.95, Math.abs(phi)) * smoothstep(1.25, 0.95, Math.abs(gam)), cp = Math.max(Math.cos(phi), 0.48);
+    if (Math.abs(c.sy) > 0.05) c.gh = gam; else {      // hands off it keeps going the way it goes and slowly comes level. Too slow for that, the nose goes down by itself
+      const trim = q < 1.35 ? (q - 1.35) * 0.6 : 0; c.gh += (trim - c.gh) * (1 - Math.exp(-dt / lerp(1, K.home ? 4.5 : 8, smoothstep(1.15, 1.7, q)))); if (K.home && h < 14 && q > 1.02) c.gh = Math.max(c.gh, -(0.75 + h * 0.28) / V);
+    }
+    const nb = own * (cg + V * clamp((c.gh - gam) * 1.8, -0.4, 0.4) / G) / cp + (1 - own) * Y[1]; let nw = c.sy >= 0 ? lerp(nb, K.g[0], c.sy) : lerp(nb, K.g[1], -c.sy); if (K.climb < 3) nw = clamp(nw, (cg + V * clamp((-0.80 - gam) * 2, -0.9, 0.5) / G) / cp, Math.max(0.3, (cg + V * clamp((lerp(0.10, K.climb, smoothstep(1.12, 2.0, q)) - gam) * 2, -0.5, 0.9) / G) / cp));      // slow, it will not climb steeper than the engine can carry
+    // ---- a stall: the nose drops, and one wing before the other
+    if (sep > 0.34 && c.brk <= 0 && al > 0) { c.brk = 0.9; c.drop = Math.random() < 0.5 ? -1 : 1; } if (c.brk > 0) c.brk -= dt;
+    let aw = (nw * G / Q - 0.28 * c.flap) * (F.AS + K.inc) - K.inc; aw = clamp(aw, -F.AS * 0.82, F.AS + (c.sy > 0.5 && q < 1.18 && F.t > 3 ? 0.055 : -0.025)); if (c.brk > 0.1) aw = Math.min(aw, F.AS - 0.17);      // pulled hard it gives all the wing has; it only lets go when it is slow
+    const auth = clamp(q / 0.7, 0.12, 1), px = clamp((ax * Y[0] + ay * Y[1] + az * Y[2]) / V, -1.2, 1.2), py = clamp(-(ax * X[0] + ay * X[1] + az * X[2]) / V, -1.2, 1.2), wxT = clamp(px + K.a * wrapAng(aw - al), -2.6, 2.6) * auth, wyT = (py - 2.6 * be - 0.05 * c.wz * (K.home ? 1 : 0)) * auth, A2 = Math.abs(phi); let wzT;
+    if (Math.abs(c.sx) > 0.02) wzT = c.sx * K.p * clamp(q / 1.5, 0.25, 1) * (1 - 0.6 * sep) * (c.sx * phi > 0 ? clamp((K.bank - A2) / 0.22, 0, 1) : 1); else wzT = K.home ? -K.home * phi : A2 < 0.22 ? -1.4 * phi : A2 < 0.9 ? -0.38 * phi : A2 > 2.9 ? 1.2 * (Math.sign(phi) * Math.PI - phi) : 0;
+    if (A2 > K.bank) wzT -= Math.sign(phi) * 1.4 * (A2 - K.bank); if (c.brk > 0.35) wzT += c.drop * (K.home ? 0.35 : 1.3); wzT += gu * 0.055 * Math.sin(t * 1.3 + c.z * 0.009) * Math.sin(t * 0.7 + 2);
+    c.wx += (wxT - c.wx) * (1 - Math.exp(-dt / K.ta)); c.wy += (wyT - c.wy) * (1 - Math.exp(-dt / 0.12)); c.wz += (wzT - c.wz) * (1 - Math.exp(-dt / K.tp));
+    F.dq.set(c.wx * dt / 2, c.wy * dt / 2, c.wz * dt / 2, 1); c.fq.multiply(F.dq).normalize(); flyPose(c);
+    c.vx += ax * dt; c.vy += ay * dt; c.vz += az * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; if (c.y > 1400) { c.y = 1400; c.vy = Math.min(c.vy, 0); }
+    const idle = thD && c.thp <= 0; c.spoil += clamp((idle ? 1 : 0) - c.spoil, -dt * 2.5, dt * 1.6); c.flap += clamp(K.flap * (c.thp < 0.55 ? 1 : 0.4) * smoothstep(idle ? 2.6 : 2.05, 1.6, q) - c.flap, -dt * 0.4, dt * 0.5);
+    F.warn = smoothstep(F.AS - 0.085, F.AS - 0.02, al); F.buf = Math.max(sep, smoothstep(1.14, 1.3, V / vt) * 0.5); F.n = n; F.be = be; F.up = Y[1];
+    c.ele = clamp((aw - al) * 2.5 + c.sy * 0.55 + c.wx * 0.10, -1, 1); c.ail = clamp((wzT - c.wz) / K.p * 0.7 + c.sx * 0.55, -1, 1); c.rud = clamp(-be * 3 + c.sx * 0.25, -1, 1); V = Math.hypot(c.vx, c.vy, c.vz);
+    if (c.y <= gy + 0.02 && !flyTouch(c, sp, s, gy, water, rf, V)) return;
+    c.vf = V;
+  } else {
+    // ---- on its wheels, or on its floats
+    const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), grass = !water && s.kind === 0; let v = c.vx * fx + c.vz * fz; const q = Math.abs(v) / st, tilt = water ? [0, 0] : flyTilt(c, sp, dt), al = c.pitch - tilt[0], [cl] = flyWing(al, K, c.flap), Q = G * q * q, L = Q * cl, load = clamp(1 - L / G, 0, 1);
+    v += (K.T * c.pow * (1 - 0.45 * Math.min(1.6, (v / vt) ** 2)) - G * Math.sin(tilt[0]) - Math.sign(v) * (K.d0 * v * v * (1 + 1.6 * c.flap) + K.d1 * (L / G) ** 2 / Math.max(v * v, 60) * 0.55)) * dt;
+    const rub = (water ? 0.5 + 1.5 * Math.exp(-(((Math.abs(v) - 6.5) / 3.5) ** 2)) : grass ? 0.7 : 0.25) * (0.3 + 0.7 * load) + (thD && c.thp <= 0 ? (water ? 2.2 : 6.0) * (0.35 + 0.65 * load) : 0) + (!water && c.thp <= 0 && c.pow < 0.1 && Math.abs(v) < 1 ? 4 : 0); v -= Math.sign(v) * Math.min(Math.abs(v), rub * dt); if (thD && c.thp <= 0 && v < 0.6) v = Math.max(v - 2 * dt, -3);
+    c.yawRate += (wx * clamp(v / 6, -1, 1) * 0.75 / (1 + Math.abs(v) / 22) - c.yawRate) * (1 - Math.exp(-dt * 5)); c.yaw = wrapAng(c.yaw + c.yawRate * dt);
+    const lift = c.sy > 0.05 ? 0.21 * c.sy * smoothstep(0.62, 0.98, q) : q > 1.5 && c.thp > 0.5 ? 0.115 : 0, pt = tilt[0] + lift, bump = (water ? 0.004 : grass ? 0.006 : 0.0015) * Math.min(1, Math.abs(v) / 12) * Math.sin(GAME.t * 23 + c.x) ; c.pitch += (pt - c.pitch) * (1 - Math.exp(-dt * (pt > c.pitch ? 2.4 : 1.1))) + bump * dt * 20; c.roll += (tilt[1] - clamp(c.yawRate * v * 0.006, -0.08, 0.08) - c.roll) * (1 - Math.exp(-dt * 5));
+    c.y = lerp(c.y, gy + (water ? waveAt(c.x, c.z, GAME.t) : 0), 1 - Math.exp(-dt * 14)); c.vx = -Math.sin(c.yaw) * v; c.vz = -Math.cos(c.yaw) * v; c.vy = 0; c.x += c.vx * dt; c.z += c.vz * dt; V = v; c.fq.setFromEuler(F.e.set(c.pitch, c.yaw, c.roll, 'YXZ')); c.fk = flyKey(c);
+    c.flap += clamp(K.flap * (c.thp > 0.3 ? 0.5 : v > 4 ? 1 : 0) - c.flap, -dt * 0.4, dt * 0.5); c.spoil = 0; F.warn = F.buf = 0; F.n = 1; F.be = 0; F.up = 1; F.t = 0; c.bnc = 0; c.ele = c.sy * 0.9; c.ail = c.sx * 0.9; c.rud = c.sx * 0.8; c.vf = v;
+    c.stk = Math.max(0, (c.stk || 0) - dt); if (L > G * 1.01 && q > 0.95 && (!c.stk || c.sy > 0.3 || c.thp > 0.6) || c.y - gy > 0.7 && q > 0.5) { c.flying = true; c.vy = 0.25; c.y = Math.max(c.y, gy + 0.05); c.wx = c.wy = c.wz = 0; c.wy = c.yawRate; c.gh = 0.07; c.brk = 0; }
+  }
+  c.speed = Math.abs(V); c.onGround = !c.flying; c.air = 0; c.sink = 0; c.surf = water ? 2 : 1; c.slip = 0; c.accel = c.latAcc = 0; c.ga = lerp(c.ga || 0, clamp((c.vf - v0) / dt, -9, 9), 1 - Math.exp(-dt * 5)); c.steer = c.sx * 0.3; if (c.flying) c.yawRate = c.wy;
+  const M = W.M, m = 40; if (c.x < M.minx + m || c.x > M.minx + M.w - m || c.z < M.minz + m || c.z > M.minz + M.h - m) {
+    const v = Math.max(Math.abs(c.vf), c.flying ? st * 1.4 : 0); c.yaw = Math.atan2(c.x - (M.minx + M.w / 2), c.z - (M.minz + M.h / 2)); c.roll = 0; c.pitch = c.flying ? 0.04 : 0; c.x = clamp(c.x, M.minx + m + 5, M.minx + M.w - m - 5); c.z = clamp(c.z, M.minz + m + 5, M.minz + M.h - m - 5); c.vx = -Math.sin(c.yaw) * v; c.vz = -Math.cos(c.yaw) * v; c.vy = 0; toast('Edge of the map', 'Turned back towards town'); camState.init = false;
+  }
+  c.pvx = c.flying ? c.vx : null; c.pvz = c.vz;
+}
+// how the ground lies under it: [nose up, right side up], asked now and then
+function flyTilt(c, sp, dt) {
+  const F = FLY; if (!c.tilt) c.tilt = [0, 0]; if ((c.tiltT = (c.tiltT || 0) - dt) < 0) { c.tiltT = 0.05; const T = tiltAt(c.x, c.z, c.yaw, Math.min(5, sp.wb)); c.tw = [clamp(T[1], -0.4, 0.4), clamp(T[2], -0.4, 0.4)]; } const k = 1 - Math.exp(-dt * 9); c.tilt[0] += (c.tw[0] - c.tilt[0]) * k; c.tilt[1] += (c.tw[1] - c.tilt[1]) * k; return c.tilt;
+}
+// the wheels or the floats meet the ground. False: that was a crash
+function flyTouch(c, sp, s, gy, water, rf, V) {
+  const e = 2.5, hill = !water && s.kind === 0 && rf < s.h, nx = hill ? (terrainH(c.x - e, c.z) - terrainH(c.x + e, c.z)) / (2 * e) : 0, nz = hill ? (terrainH(c.x, c.z - e) - terrainH(c.x, c.z + e)) / (2 * e) : 0, nl = Math.hypot(nx, 1, nz), into = -(c.vx * nx + c.vy + c.vz * nz) / nl, slope = Math.hypot(nx, nz), F = FLY;
+  c.y = gy; if (into > 7.5 || F.up < 0.80 || Math.abs(c.roll) > 0.6 || c.pitch < -0.32 || water && !sp.floats || slope > 0.42 && V > 11) { craftCrash(); return false; }
+  const hard = into > 1.7 && (c.bnc || 0) < 3 && V > sp.stall * 0.6; if (GAME.t > F.tch) { F.tch = GAME.t + 0.25; flyThump(c, sp, water, into, V, s.kind); } if (into > 2.2) camState.shake = Math.max(camState.shake, clamp(into * 0.11, 0.2, 0.75));
+  if (hard) { c.bnc = (c.bnc || 0) + 1; const up = Math.min(2.1, into * 0.32); c.vx += nx / nl * (into + up); c.vy += (into + up) / nl; c.vz += nz / nl * (into + up); c.y = gy + 0.03; c.wx *= 0.4; c.gh = 0; return true; }      // it hops
+  const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), v = c.vx * fx + c.vz * fz; c.flying = false; c.vx = fx * v; c.vz = fz * v; c.vy = 0; c.yawRate = 0; c.stk = 1.6; if (GAME.mission) GAME.mission.landed = 1; return true;
+}
+function flyThump(c, sp, water, into, V, kind) {
+  const k = clamp(into / 5, 0.12, 1), q = clamp(V / 30, 0.2, 1.4); if (water) return;      // (the splash is made by the wake)
+  thud(120 - 50 * k, 0.10 + 0.22 * k, 0.12 + 0.1 * k, 'sine'); if (kind) blip((x, t) => { sNoise(x, t, AU.master, { v: 0.10 * q, d: 0.16 + 0.12 * q, f0: 2600, f1: 1300, type: 'bandpass', q: 3 }); });
+  const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), tr = sp.track / 2; if (V > 9) for (const d of [-tr, tr]) for (let i = 0; i < 2; i++) puff(c.x + cs * d + sn * i * 0.7, c.y + 0.35, c.z - sn * d + cs * i * 0.7, 0.9 + 0.8 * k, 0, kind ? '#d9dcde' : '#a99a7d');
+}
+
+// ------------------------------------------------------------ what you feel and hear of it, once a frame
+function flyFeel(dt) {
+  const F = FLY, c = car; F.t += dt; if (c.flying) { if (F.buf > 0.05) camState.shake = Math.max(camState.shake, 0.18 + 0.34 * Math.min(1, F.buf)); } else if (c.vf > 6 && c.surf !== 2) camState.shake = Math.max(camState.shake, clamp(c.vf / 90, 0, 0.32) * 0.62);
+  const u = c.model.bodyMat.userData.u; if (u.ctl) { const k = 1 - Math.exp(-dt * 16), v = u.ctl.value; v.x += ((c.ail || 0) - v.x) * k; v.y += ((c.ele || 0) - v.y) * k; v.z += ((c.rud || 0) - v.z) * k; v.w += ((c.flap || 0) - v.w) * k; }
+}
+function flySound(playing) {
+  const on = playing && car.spec.kind === 'plane' && !FOOT.on && RIDE.id == null; if (!on && !AU.horn) return; const x = AU.ctx, t = x.currentTime; if (!AU.horn) { const g = AU.horn = x.createGain(), f = x.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 820; f.Q.value = 1.1; g.gain.value = 0; for (const hz of [411, 416]) { const o = x.createOscillator(); o.type = 'square'; o.frequency.value = hz; o.connect(f); o.start(); } f.connect(g); g.connect(AU.master); }
+  AU.horn.gain.setTargetAtTime(on && car.flying && FLY.warn > 0.5 ? 0.035 : 0, t, 0.02); if (!on) return; const c = car, r = Math.abs(c.vf) / c.spec.vmax, pw = c.pow || 0;
+  AU.wGain.gain.setTargetAtTime(c.flying ? 0.02 + 0.17 * Math.min(1.3, r * r) + 0.10 * c.spoil + 0.10 * FLY.buf : 0.05 * Math.min(1, r * 2), t, 0.12); AU.wFilt.frequency.setTargetAtTime(380 + 700 * r, t, 0.15);
+  AU.rGain.gain.setTargetAtTime(!c.flying && c.surf !== 2 ? 0.03 + 0.14 * Math.min(1, Math.abs(c.vf) / 24) : 0.03 + 0.03 * pw, t, 0.06);
+  if (c.spec.model === 'jet') { for (const [o, m] of AU.osc) o.frequency.setTargetAtTime((150 + 330 * pw) * m, t, 0.1); AU.eFilt.frequency.setTargetAtTime(260 + 240 * pw, t, 0.1); AU.bFilt.frequency.setTargetAtTime(420 + 1500 * pw, t, 0.1); AU.bGain.gain.setTargetAtTime(0.9 + 1.5 * pw, t, 0.1); AU.eGain.gain.setTargetAtTime(0.018 + 0.085 * pw, t, 0.1); }      // a jet hisses and roars
+}
+
+// ------------------------------------------------------------ the camera behind it. It looks along the way you fly, comes round a moment later, leans a little with the wings, and goes over the top with you
+const _fcF = new THREE.Vector3(), _fcU = new THREE.Vector3(), _fcR = new THREE.Vector3(), _fcT = new THREE.Vector3(), _fcQ = new THREE.Quaternion(), _fcD = new THREE.Vector3(), _fcP = new THREE.Vector3();
+// o: where it is, q: how it lies, v: which way it goes; S keeps the frame of the camera: cf forward, cu up
+function flyFrame(S, q, vx, vy, vz, air, dt) {
+  const V = Math.hypot(vx, vy, vz); _fcT.set(0, 0, -1).applyQuaternion(q); _fcP.set(0, 1, 0).applyQuaternion(q); const nose = _fcP.y; if (!air) { _fcT.y = 0; _fcT.normalize(); _fcP.set(0, 1, 0); } else if (V > 12) { _fcD.set(vx / V, vy / V, vz / V); if (_fcD.dot(_fcT) > 0.2) _fcT.multiplyScalar(0.5).addScaledVector(_fcD, 0.5).normalize(); }
+  if (!S.cf) { S.cf = new THREE.Vector3(); S.cu = new THREE.Vector3(); S.fresh = true; } if (S.fresh) { S.fresh = false; S.cf.copy(_fcT); S.cu.set(0, 1, 0).addScaledVector(S.cf, -S.cf.y).normalize(); S.inv = 0; }
+  _fcF.copy(S.cf).lerp(_fcT, camEase(air ? 5.2 : 3.6, dt)); if (_fcF.lengthSq() < 0.01) _fcF.copy(_fcP); _fcF.normalize(); _fcQ.setFromUnitVectors(S.cf, _fcF); S.cu.applyQuaternion(_fcQ); S.cf.copy(_fcF);
+  S.inv = air && nose < 0.1 ? S.inv + dt : 0; const steep = S.cf.y * S.cf.y, w = (1 - steep) * (S.inv > 0 ? S.inv > 3.4 ? 0.45 : 0 : 1); if (w > 0.01) { _fcU.set(0, 1, 0); if (air && nose > 0.1) _fcU.lerp(_fcP, 0.18); _fcU.addScaledVector(S.cf, -_fcU.dot(S.cf)).normalize(); _fcR.crossVectors(S.cu, _fcU); const a = Math.atan2(_fcR.dot(S.cf), S.cu.dot(_fcU)); _fcQ.setFromAxisAngle(S.cf, a * camEase(3.6 * w, dt)); S.cu.applyQuaternion(_fcQ); }
+  S.cu.addScaledVector(S.cf, -S.cu.dot(S.cf)).normalize();
+}
+// puts the camera d away from (x, y, z), turned by lx and up by lp from straight behind
+function flyPlace(S, x, y, z, d, lx, lp, solid) {
+  _fcR.crossVectors(S.cf, S.cu); const a = clamp(lp, -1.3, 1.45), ca = Math.cos(a), sx = Math.sin(lx), cx = Math.cos(lx); _fcD.copy(S.cf).multiplyScalar(-cx * ca).addScaledVector(_fcR, sx * ca).addScaledVector(S.cu, Math.sin(a)); let k = 1;
+  if (solid) { const n = Math.ceil(d / 1.1); for (let i = 1; i <= n; i++) { const u = i / n * d, X = x + _fcD.x * u, Y = y + _fcD.y * u, Z = z + _fcD.z * u; if (u > 5 && insideBuilding(X, Z) && Y < roofUnder(X, Z, Y + 30) + 0.2) { k = Math.max(0.3, (i - 1) / n); break; } } } S.pk = lerp(S.pk ?? 1, k, 0.12);
+  const P = camera.position.set(x + _fcD.x * d * S.pk, y + _fcD.y * d * S.pk, z + _fcD.z * d * S.pk), g = Math.max(0, surfaceAt(P.x, P.z, Math.max(P.y, y) + 2).h) + 0.7; if (P.y < g) P.y = g; camera.up.copy(S.cu); camera.lookAt(x, y, z); camera.up.set(0, 1, 0);
+}
+function flyCam(dt) {
+  const c = car, sp = c.spec, S = camState, big = sp.len / 4.2, V = Math.abs(c.vf); if (!c.fq) { c.fq = new THREE.Quaternion().setFromEuler(FLY.e.set(c.pitch, c.yaw, c.roll, 'YXZ')); } if (!S.init) { S.init = true; S.fresh = true; S.lx = S.lp = 0; S.z = S.zoom; S.fov = 60; S.hand = 9; S.gl = 0; S.pk = 1; }
+  if (!S.lock && S.hand > 1.5 && V > 2.2) { const k = camEase(2.4, dt); S.lx -= S.lx * k; S.lp -= S.lp * k; } S.z += (S.zoom - S.z) * camEase(11, dt); S.gl += ((c.ga || 0) - S.gl) * camEase(2.2, dt);
+  flyFrame(S, c.fq, c.vx, c.vy, c.vz, c.flying, dt); const D = (4.4 + 2.7 * big) * (1 + clamp(V / 45, 0, 1) * 0.1 + S.gl * 0.014) * S.z, tall = 2.1 * 0.92 + 0.16 * S.z + D * 0.035; flyPlace(S, c.x, c.y + tall, c.z, D, S.lx, CAM.base + S.lp, !c.flying); S.yaw = wrapAng(Math.atan2(-S.cf.x, -S.cf.z) + S.lx); S.kept = S.yaw; S.pitch = CAM.base;
+}
+// a friend's plane between two messages: turned the short way round, also over the top
+const _fpA = new THREE.Quaternion(), _fpB = new THREE.Quaternion(), _fpE = new THREE.Euler();
+const flyPeer = (m, s, q, k, dt, v) => { const g = m.group;  _fpA.setFromEuler(_fpE.set(s[5] || 0, s[4], s[6] || 0, 'YXZ')); _fpB.setFromEuler(_fpE.set(q[5] || 0, q[4], q[6] || 0, 'YXZ')); g.quaternion.slerpQuaternions ? g.quaternion.slerpQuaternions(_fpA, _fpB, k) : g.quaternion.copy(_fpA).slerp(_fpB, k); flyPeerCtl(m, g.quaternion, dt, Math.abs(v)); };
+// what its ailerons, elevator and rudder must be doing, by how it turns
+function flyPeerCtl(m, q, dt, v) {
+  const u = m.bodyMat.userData.u.ctl, sp = CARS[m.type]; if (!u || !sp || dt <= 0) return; if (!m.fq) m.fq = q.clone(); _fpA.copy(m.fq).invert().multiply(q); m.fq.copy(q); const s = (_fpA.w < 0 ? -2 : 2) / dt, e = 1 - Math.exp(-dt * 5), g = v > 4 ? 1 : 0, U = u.value;
+  U.x += (clamp(_fpA.z * s * 0.55, -1, 1) * g - U.x) * e; U.y += (clamp(_fpA.x * s * 0.9, -1, 1) * g - U.y) * e; U.z += (clamp(_fpA.y * s * 0.5, -1, 1) * g - U.z) * e; U.w += ((1 - smoothstep(sp.stall * 1.3, sp.stall * 1.9, v)) * g - U.w) * e * 0.3;
+}
+// riding along in a friend's plane: the same camera behind it, or out of your own seat
+function flyRide(p, md, sp, dt) {
+  const R = RIDE, C = FOOT.cam, W = R.fly || (R.fly = {}), v = Math.abs(p.v || 0); if (W.p !== p || W.in !== R.in) { Object.assign(W, { p, in: R.in, fresh: true, lx: 0, lp: 0, yaw: C.yaw, pitch: C.pitch, pk: 1, y: p.y, vy: 0 }); }
+  W.lx = wrapAng(W.lx + wrapAng(C.yaw - W.yaw)); W.lp += C.pitch - W.pitch; if (!camState.lock && C.t > (R.in ? 2.2 : 1.4) && v > 2) { const k = camEase(2.6, dt); W.lx -= W.lx * k; W.lp -= W.lp * k; } if (dt > 0) { W.vy += (clamp((p.y - W.y) / dt, -120, 120) - W.vy) * camEase(8, dt); W.y = p.y; } md.group.updateMatrixWorld(true);
+  if (R.in) {
+    W.lx = clamp(W.lx, -2.7, 2.7); W.lp = clamp(W.lp, -0.6, 0.8); const o = (OPENSEAT[md.type] || {})[R.seat] || [0, 0.1, 0, 0, 0.9]; camera.position.set(o[0], o[1] + (Array.isArray(o[4]) ? 1.15 * o[4][1] : 0.92), o[2]).applyMatrix4(md.body.matrixWorld); md.body.getWorldQuaternion(camera.quaternion).multiply(_cfq.setFromEuler(_cfe.set(-0.08 - W.lp, W.lx, 0, 'YXZ'))); W.yaw = wrapAng(p.yaw + W.lx); W.pitch = W.lp;
+  } else {
+    const air = p.y > Math.max(0, surfaceAt(p.x, p.z, p.y + 1).h) + 0.7, z = C.d / 7, D = (4.4 + 2.7 * sp.len / 4.2) * z * (1 + clamp(v / 45, 0, 1) * 0.1), tall = 2.1 * 0.92 + 0.16 * z + D * 0.035; W.lp = clamp(W.lp, -1.2, 1); flyFrame(W, md.group.quaternion, p.vx, W.vy, p.vz, air, dt); flyPlace(W, p.x, p.y + tall, p.z, D, W.lx, CAM.base + W.lp, !air); W.yaw = wrapAng(Math.atan2(-W.cf.x, -W.cf.z) + W.lx); W.pitch = 0.2 + W.lp;
+  }
+  C.yaw = W.yaw; C.pitch = W.pitch;
 }
 
 </script>
