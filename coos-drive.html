@@ -577,7 +577,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.57a994b868.bin", 2251173], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.18895cd0b9.bin", 7664353], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798344834</script>
+<script>window.COOS_BUILT = 1798345739</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -1068,7 +1068,7 @@ function postPass(m, target) { POST.quad.material = m; renderer.setRenderTarget(
 function renderFrame() {
   if (!POST.scene) postInit();
   postSize(); skyTick(GAME.t); lightFrame();
-  mirBefore(); drawPlan(); renderer.setRenderTarget(POST.rt); renderer.clear(); if (HD.on) homeDraw(); else renderer.render(scene, camera); FAST.on = false; mirAfter();
+  wakeDraw(); mirBefore(); drawPlan(); renderer.setRenderTarget(POST.rt); renderer.clear(); if (HD.on) homeDraw(); else renderer.render(scene, camera); FAST.on = false; mirAfter();
   POST.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
   rearFrame();
   const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
@@ -1415,10 +1415,10 @@ const MIRROR = `
   vec4 mirror(vec3 p, vec3 r, float soft, float jit) {
     float far = 3000.0; vec4 a = mirM * vec4(p, 1.0), b = mirM * vec4(p + r * far, 1.0); if (uL[14].x < 0.5 || a.w < 0.3) return vec4(0.0); if (b.w < 0.28) { float k = (a.w - 0.28) / (a.w - b.w); b = mix(a, b, k); far *= k; }
     float ka = 1.0 / a.w, kb = 1.0 / b.w; vec2 u0 = a.xy * ka * 0.5 + 0.5, d = b.xy * kb * 0.5 + 0.5 - u0; d += vec2(lessThan(abs(d), vec2(1e-6))) * 1e-6; vec2 lim = (step(vec2(0.0), d) - u0) / d; float m = min(1.0, min(lim.x, lim.y)); if (m <= 0.0) return vec4(0.0);
-    float t0 = 0.0, z0 = a.w, hit = -1.0, under = -1.0, lift = 0.10 / max(abs(r.y), 0.02);      // (what it meets before it is a hand off the ground is the ground itself)
+    float t0 = 0.0, z0 = a.w, hit = -1.0, under = -1.0, lift = 0.10 / max(abs(r.y), 0.02), row = 2.4 * uL[9].y / max(uL[8].y - p.y, 0.5);      // (what it meets before it is a hand off the ground is the ground itself)
     for (int i = 1; i <= MIRN; i++) {
       float t = m * (float(i) - jit) / float(MIRN), zr = 1.0 / mix(ka, kb, t), zs = textureLod(mirZ, u0 + d * t, 0.0).x;
-      if (zr > zs * 1.003 + 0.06 && zr - zs < max(zr - z0, 0.35) * 1.6 + zs * 0.02 && t * kb * zr * far > lift) { hit = t; break; } if (under < 0.0 && zr > zs + 0.25 && zr - zs < 2.2) under = t; t0 = t; z0 = zr;
+      if (zr > zs * 1.003 + 0.06 && zr - zs < max(zr - z0, 0.35) * 1.6 + zs * 0.02 && t * kb * zr * far > lift) { hit = t; break; } if (under < 0.0 && zr > zs + 0.25 + zs * zs * row && zr - zs < 2.2) under = t; t0 = t; z0 = zr;
     }
     if (hit < 0.0) { if (under < 0.0) return vec4(0.0); vec2 v = u0 + d * under; return vec4(min(textureLod(mirC, v, 3.0).rgb, vec3(6.0)) * 0.30, 0.9 * min(1.0, min(v.x, 1.0 - v.x) * 14.0)); }      // in under a car, say: too close to be sky
     for (int i = 0; i < 4; i++) { float t = (t0 + hit) * 0.5, zr = 1.0 / mix(ka, kb, t); if (zr > textureLod(mirZ, u0 + d * t, 0.0).x * 1.003 + 0.06) hit = t; else t0 = t; }
@@ -2104,39 +2104,52 @@ function buildWater() {
   dt.magFilter = dt.minFilter = THREE.LinearFilter; dt.needsUpdate = true;
   waterUni.depthTex.value = dt;
   waterUni.wmin.value.set(M.minx, M.minz); waterUni.wsize.value.set(M.w, M.h);
-  const mat = new THREE.ShaderMaterial({
+  const make = defines => { const mat = new THREE.ShaderMaterial({ defines,
     uniforms: waterUni, fog: true,
-    vertexShader: `varying vec3 vW;
+    vertexShader: `varying vec3 vW; ${WAKE_DECL}
       #include <fog_pars_vertex>
-      void main(){ vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;
+      void main(){ vec4 wp=modelMatrix*vec4(position,1.);
+      #ifdef WKPATCH
+        wp.xz = position.xz + wkQ.xy; float fine, k = 1.0 - smoothstep(0.74, 0.98, max(abs(position.x), abs(position.z)) / wkQ.z); if (k > 0.0) wp.y = wkAt(wp.xz, fine).y * k;
+      #endif
+      vW=wp.xyz; vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
       }`,
     fragmentShader: `#define OWNLIGHT
-      uniform float time, rain; uniform vec3 deep, shallow; uniform sampler2D depthTex; uniform vec4 boatP[2]; uniform float boatL[2], boatW[26]; uniform vec2 wmin, wsize; varying vec3 vW;
+      uniform float time, rain; uniform vec3 deep, shallow; uniform sampler2D depthTex; uniform vec4 boatP[2]; uniform float boatL[2], boatW[26]; uniform vec2 wmin, wsize; varying vec3 vW; ${WAKE_DECL}
       #include <common>
       #include <fog_pars_fragment>
       ${SKY_PIC}
       ${WAVES} ${MIRROR}
       void main() {
         for (int i = 0; i < 2; i++) if (boatL[i] > 0.0) { vec2 d = vW.xz - boatP[i].xy; float z = dot(d, boatP[i].zw) / boatL[i] + 0.5; if (z > 0.0 && z < 1.0) { float q = z * 12.0; int k = i * 13 + int(q); if (abs(d.x * boatP[i].w - d.y * boatP[i].z) < mix(boatW[k], boatW[k + 1], fract(q))) discard; } }      // not inside a boat
+        #ifndef WKPATCH
+          if (wkQ.w > 0.5 && abs(vW.y) < 0.05) { vec2 d = abs(vW.xz - wkQ.xy); if (max(d.x, d.y) < wkQ.z - 0.02) discard; }      // (here lies the piece that moves, p124-wake)
+        #endif
         vec2 p = vW.xz; vec3 v = cameraPosition - vW; float dist = length(v); v /= dist;
-        float m2; vec3 n = waves(p, dist, m2); float nv = max(dot(n, v), 0.02), fres = 0.02 + 0.98 * pow(1.0 - max(nv, sqrt(m2) * 0.55), 5.0);
-        vec2 uv = (p - wmin) / wsize; float dep = 1.0; if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) dep = texture2D(depthTex, uv).r; if (vW.y > 0.3) dep = 0.22;
-        vec3 lt = uL[1].rgb * max(uL[0].y, 0.0) + uL[7].rgb, base = mix(shallow, deep, smoothstep(0.0, 0.5, dep)) * lt;
+        float m2; vec3 n = waves(p, dist, m2); ${WAKE_BEND}
+        float nv = max(dot(n, v), 0.02), fres = 0.02 + 0.98 * pow(1.0 - max(nv, sqrt(m2) * 0.55), 5.0);
+        vec2 uv = (p - wmin) / wsize; float dep = 1.0; if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) dep = texture2D(depthTex, uv).r; 
+        #ifndef WKPATCH
+          if (vW.y > 0.3) dep = 0.22;
+        #endif
+       
+        vec3 lt = uL[1].rgb * max(uL[0].y, 0.0) + uL[7].rgb, base = mix(shallow, deep, smoothstep(0.0, 0.5, dep)) * lt; base = mix(base, vec3(0.034, 0.070, 0.068) * lt, air * 0.72);
         // from a rough surface you see the sky from a little higher up
-        vec3 r = reflect(-v, n); r.y = abs(r.y) + sqrt(m2) * 0.8 * (1.0 - nv); r = normalize(r); vec4 sk = skyPic(r); if (nv < 0.75) { vec3 r2 = reflect(-v, normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35))); r2.y = abs(r2.y) + 0.004; vec4 mi = mirror(vW, normalize(r2), 0.02 + sqrt(m2) * 0.9, 0.5); mi.a *= 1.0 - 0.45 * smoothstep(0.004, 0.02, m2); sk = mix(sk, vec4(mi.rgb, 0.0), mi.a); }
-        vec3 col = mix(base, sk.rgb, fres), h = normalize(v + uL[0].xyz); float nh = max(dot(n, h), 1e-3), t2 = (1.0 - nh * nh) / (nh * nh), vh = max(dot(v, h), 0.0);
+        vec3 r = reflect(-v, n); r.y = abs(r.y) + sqrt(m2) * 0.8 * (1.0 - nv); r = normalize(r); vec4 sk = skyPic(r); if (nv < 0.75) { vec3 r2 = reflect(-v, normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35))); r2.y = abs(r2.y) + 0.004; vec4 mi = mirror(vW + vec3(0.0, rise, 0.0), normalize(r2), 0.02 + sqrt(m2) * 0.9, 0.5); mi.a *= 1.0 - 0.45 * smoothstep(0.004, 0.02, m2); sk = mix(sk, vec4(mi.rgb, 0.0), mi.a); }
+        vec3 col = mix(base, sk.rgb, fres), h = normalize(v + uL[0].xyz); float spark = rise > 0.0 ? mix(1.0, 0.05 + 1.1 * smoothstep(0.50, 0.80, vn(p * 6.1 + time * 1.9) * 0.55 + vn(p.yx * 14.0 - time * 2.3) * 0.45), smoothstep(0.0, 0.2, rise)) : 1.0, nh = max(dot(n, h), 1e-3), t2 = (1.0 - nh * nh) / (nh * nh), vh = max(dot(v, h), 0.0);
         // the glitter of the sun or the moon: how many of the little faces are turned just so
-        col += uL[1].rgb * sk.a * smoothstep(-0.02, 0.05, uL[0].y) * min(exp(-t2 / m2) / (m2 * nh * nh * nh * nh) * (0.02 + 0.98 * pow(1.0 - vh, 5.0)) / (4.0 * max(nv, 0.12)), 60.0);
+        col += uL[1].rgb * sk.a * smoothstep(-0.02, 0.05, uL[0].y) * min(exp(-t2 / m2) / (m2 * nh * nh * nh * nh) * (0.02 + 0.98 * pow(1.0 - vh, 5.0)) / (4.0 * max(nv, 0.12)), 60.0) * spark;
         float foam = (1.0 - smoothstep(0.0, 0.05, dep)) * smoothstep(0.45, 0.8, vn(p * 0.8 + vec2(time * 0.3, 0.0)) * 0.6 + vn(p * 3.1 - time * 0.2) * 0.4 + 0.12 * sin(time * 0.9 + dep * 90.0)); col = mix(col, vec3(0.30, 0.32, 0.32) * lt, foam * 0.55);
+        ${WAKE_WHITE}
         gl_FragColor = vec4(col, 0.0);
         #include <fog_fragment>
       }`,
-  });
+  }); mat.rich = true; mat.polygonOffset = true; mat.polygonOffsetFactor = 0; mat.polygonOffsetUnits = 5; return mat; }, mat = make({});
   // a flat sheet as far as you can see, in squares that grow with the distance and travel with the camera. As two triangles 60 km wide its depth came out a little different in every picture, and from the air low fields flashed like water. Where water and ground lie too close together to tell apart, the ground wins
   const L = [25, 60, 130, 280, 600, 1250, 2600, 5400, 11000, 30000], A = [...L.map(v => -v).reverse(), 0, ...L], n = A.length, pos = [], ix = []; for (const z of A) for (const x of A) pos.push(x, 0, z); for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < n; j++) { const a = i * n + j; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix);
-  mat.rich = true; mat.polygonOffset = true; mat.polygonOffsetFactor = 0; mat.polygonOffsetUnits = 5; const m = WSHEET.m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0;
+  wakePatch(make({ WKPATCH: 1 })); const m = WSHEET.m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0;
   scene.add(m); buildLakes(mat);
 }
 // from high up behind the car nothing is close by: a nearer plane further out tells what lies close together (water and low ground, a road and its paint) apart much better
@@ -15492,7 +15505,7 @@ const PREP = { l: [], near: null, soon: null, side: null, later: null };
 // what does not need the map at all: the sky, the mirror picture of the car paint, the steps from the drawn picture to the screen
 function prepFirst() {
   if (!SKY.scene) skyInit(); renderer.compile(SKY.scene, SKY.cam); carEnvInit(); renderer.compile(CAR_ENV.scene, SKY.cam); if (!POST.scene) postInit();
-  const g = POST.quad.geometry; renderer.prepare(POST.scene, POST.cam, Object.keys(POST).filter(k => POST[k] && POST[k].isMaterial).map(k => new THREE.Mesh(g, POST[k]))).forEach(job => job());
+  const g = POST.quad.geometry; renderer.prepare(POST.scene, POST.cam, Object.keys(POST).filter(k => POST[k] && POST[k].isMaterial).map(k => new THREE.Mesh(g, POST[k])).concat(wkShaders())).forEach(job => job());
   // Firefox makes them one after another, and any question to the graphics card waits for all that were asked for before it. So what has to be asked is asked now, while the line is short, and nothing after this until the end
   if (!GLWAIT()[1]) { evStudio(); CAR_ENV.pm.fromScene(CAR_ENV.scene, 0.02).dispose(); renderer.prepare(new THREE.Scene(), camera, [0, 1].map(n => new THREE.Mesh(g, bakeMat(n)))).forEach(job => job()); for (const p of renderer.info.programs) { p.getUniforms(); p.getAttributes(); }
   }
@@ -16343,7 +16356,7 @@ class Patrol {
   tick(dt, m) {
     this.t += dt; this.cool -= dt; const dx = car.x - this.x, dz = car.z - this.z, d = Math.hypot(dx, dz), to = Math.atan2(-dx, -dz); this.sw = this.hunt > 0 ? to : this.yaw + Math.sin(this.t * 0.55) * 1.15; const inn = d < PATR.len && Math.abs(wrapAng(to - this.sw)) < PATR.half && this.cool < 0; if (this.hunt <= 0) { this.see = clamp(this.see + (inn ? dt / (0.5 + d / PATR.len) : -dt * 0.4), 0, 1); if (this.see >= 1) { this.hunt = 30; this.hold = 0; playSiren(); toast('The Coast Guard has seen you', 'Get out of their light and keep moving'); } } else { this.hunt -= dt; if (inn && d < 55) this.hunt = Math.max(this.hunt, 7); if (d > 150 || this.hunt <= 0) { this.hunt = 0; this.see = 0; this.cool = 6; toast('They lost you', ''); } }
     let want = this.yaw, sp = 7; if (this.hunt > 0) { want = Math.atan2(-(dx + car.vx * 0.6), -(dz + car.vz * 0.6)); sp = d < 14 ? Math.min(car.speed + 2, 17) : 17.5; } else if (Math.hypot(this.x - this.cx, this.z - this.cz) > 150) want = Math.atan2(-(this.cx - this.x), -(this.cz - this.z)); this.yaw += clamp(wrapAng(want - this.yaw), -1.1 * dt, 1.1 * dt); this.v += clamp(sp - this.v, -9 * dt, 6 * dt); const nx = this.x - Math.sin(this.yaw) * this.v * dt, nz = this.z - Math.cos(this.yaw) * this.v * dt; if (wet(nx - Math.sin(this.yaw) * 5, nz - Math.cos(this.yaw) * 5, 0.5)) { this.x = nx; this.z = nz; } else { this.yaw += dt * 1.6; this.v *= 0.96; }
-    if (this.hunt > 0 && d < 13) { this.hold += dt; if (this.hold > 3.4) { this.hold = 0; this.hunt = 0; this.see = 0; this.cool = 14; m.lose(); } } else this.hold = Math.max(0, this.hold - dt * 0.5); const y = waveAt(this.x, this.z, GAME.t), g = this.g; g.visible = d < 900; g.position.set(this.x, y, this.z); g.rotation.set(clamp(this.v / 23, 0, 1) * 0.07, this.yaw, Math.sin(this.t) * 0.02, 'YXZ'); const on = Math.floor(GAME.t * 5) % 2; this.lamp.visible = this.hunt > 0 ? !!on : true; this.lamp.material.color.set(this.hunt > 0 && on ? '#ff3b2f' : '#3f7fff'); if (d < 400) { JB.lamps.push([this.x, 3.1, this.z, 26, ...(this.hunt > 0 && on ? [9, 0.7, 0.4] : [0.5, 1.4, 8])]); JB.lamps.push([this.x, 3, this.z, PATR.len, 96, 90, 72, 4, -Math.sin(this.sw), -0.05, -Math.cos(this.sw), 0.962]); }
+    if (this.hunt > 0 && d < 13) { this.hold += dt; if (this.hold > 3.4) { this.hold = 0; this.hunt = 0; this.see = 0; this.cool = 14; m.lose(); } } else this.hold = Math.max(0, this.hold - dt * 0.5); const y = waveAt(this.x, this.z, GAME.t), g = this.g; g.visible = d < 900; if (d < 900) wakeFrom(this, this.x, this.z, this.yaw, this.v, 6.8, 2.3); g.position.set(this.x, y, this.z); g.rotation.set(clamp(this.v / 23, 0, 1) * 0.07, this.yaw, Math.sin(this.t) * 0.02, 'YXZ'); const on = Math.floor(GAME.t * 5) % 2; this.lamp.visible = this.hunt > 0 ? !!on : true; this.lamp.material.color.set(this.hunt > 0 && on ? '#ff3b2f' : '#3f7fff'); if (d < 400) { JB.lamps.push([this.x, 3.1, this.z, 26, ...(this.hunt > 0 && on ? [9, 0.7, 0.4] : [0.5, 1.4, 8])]); JB.lamps.push([this.x, 3, this.z, PATR.len, 96, 90, 72, 4, -Math.sin(this.sw), -0.05, -Math.cos(this.sw), 0.962]); }
     const f = this.fan; f.visible = d < 420; if (!f.visible) return; const p = f.geometry.attributes.position, c = f.geometry.attributes.color, n = ENV.lampsOn ? 0.32 : 1.7, f0 = ENV.lampsOn ? 0.34 : 0.5, a = this.see, R = lerp(1, 1.1, a) * n, G = lerp(0.9, 0.12, this.hunt > 0 ? 1 : a) * n, B = lerp(0.62, 0.06, a) * n; p.setXYZ(0, this.x, 0.5, this.z); c.setXYZW(0, R, G, B, f0); for (let i = 0; i <= PATR.n; i++) { const q = this.sw + (i / PATR.n * 2 - 1) * PATR.half; p.setXYZ(i + 1, this.x - Math.sin(q) * PATR.len, 0.35, this.z - Math.cos(q) * PATR.len); c.setXYZW(i + 1, R, G, B, f0 * 0.12); } p.needsUpdate = c.needsUpdate = true;
   }
 }
@@ -21867,10 +21880,6 @@ function makeCraftModel(spec, paint, o = {}) {
     propTex = propTex || canvasTex(256, 256, c => { c.clearRect(0, 0, 256, 256); const q = c.createRadialGradient(128, 128, 10, 128, 128, 126); q.addColorStop(0, 'rgba(30,30,32,.5)'); q.addColorStop(0.93, 'rgba(40,40,44,.16)'); q.addColorStop(0.95, 'rgba(220,180,40,.4)'); q.addColorStop(1, 'rgba(220,180,40,0)'); c.fillStyle = q; c.fillRect(0, 0, 256, 256); });
     const [n, y, z, R] = X.prop; r.disc = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ map: propTex, transparent: true, side: THREE.DoubleSide, depthWrite: false })); r.disc.position.set(0, y, z); r.disc.renderOrder = 4; r.disc.visible = false; body.add(r.disc); r.prop = cfMesh(cfGeo(n, lod, 1, 0).full, bodyMat, body); r.prop.position.set(0, y, z);
   }
-  if (spec.kind === 'boat' && !o.dry) {
-    const t = canvasTex(128, 512, gg => { gg.clearRect(0, 0, 128, 512); const q = rng(5); for (let k = 0; k < 900; k++) { const y = q() * 512, w = 10 + y / 512 * 50, e = q() < 0.7 ? (q() < 0.5 ? -1 : 1) * w * (0.75 + q() * 0.25) : (q() - 0.5) * w * 1.6; gg.fillStyle = `rgba(255,255,255,${(0.5 * (1 - y / 512)).toFixed(2)})`; gg.beginPath(); gg.ellipse(64 + e, y, 2 + q() * 4, 2 + q() * 6, 0, 0, TAU); gg.fill(); } });
-    r.wake = new THREE.Mesh(new THREE.PlaneGeometry(spec.wid * 3.4, spec.len * 4).rotateX(-Math.PI / 2).translate(0, 0.05, spec.len * 2.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); g.add(r.wake);
-  }
   r.spot = lampFor(spec.len, 1, 140, 0.5); return r;
 }
 const craftStill = (id, paint, lod = 1) => makeCraftModel(CARS[id], paint, { lod, dry: 1 }).group;
@@ -21887,7 +21896,7 @@ function craftAct(md, dt, o, v, on, thp) {
   }
 }
 function craftModel(dt) {
-  const md = car.model, sp = car.spec; md.group.position.set(car.x, car.y, car.z); md.group.rotation.set(car.pitch, car.yaw, car.roll, 'YXZ'); if (md.wake) { const k = clamp(Math.abs(car.vf) / 9, 0, 1); md.wake.material.opacity = k * 0.8; md.wake.rotation.set(-car.pitch, 0, -car.roll); md.wake.scale.set(1, 1, 0.4 + k * 0.6); md.wake.position.y = -car.y; }
+  const md = car.model, sp = car.spec; md.group.position.set(car.x, car.y, car.z); md.group.rotation.set(car.pitch, car.yaw, car.roll, 'YXZ'); if (sp.kind === 'boat') wakeFrom('me', car.x, car.z, car.yaw, car.vf, sp.len, sp.wid); else floatWake('me', sp, car.x, car.y, car.z, car.yaw, car.vf);
   craftAct(md, dt, car, car.vf, car.lights, car.thp); md.spot.intensity = car.lights ? 4 : 0; boatHole(0, sp.kind === 'boat' ? sp.model : null, car.x, car.y, car.z, car.yaw, car.pitch, car.roll);
 }
 function drawVehicleIcon(cv, id, paint) {
@@ -21901,7 +21910,7 @@ function boatHole(i, id, x, y, z, yaw, pitch, roll) {
 }
 const HOLE = { who: 0, d: 1e9 };
 function peerCraft(p, md, dt, v, on, dist) {      // a friend's boat or plane
-  craftAct(md, dt, p, v, on, null); if (md.kind !== 'boat') return; if (dist < 90 && (HOLE.who === p.id || dist < HOLE.d - 4 || HOLE.t < GAME.t - 1)) { HOLE.who = p.id; HOLE.d = dist; HOLE.t = GAME.t; const r = md.group.rotation; boatHole(1, md.type, p.x, p.y, p.z, p.yaw, r.x, r.z); }
+  craftAct(md, dt, p, v, on, null); const sp = CARS[md.type]; if (sp && dist < 1500) { if (md.kind === 'boat') wakeFrom(p.id, p.x, p.z, p.yaw, v, sp.len, sp.wid); else floatWake(p.id, sp, p.x, p.y, p.z, p.yaw, v); } if (md.kind !== 'boat') return; if (dist < 90 && (HOLE.who === p.id || dist < HOLE.d - 4 || HOLE.t < GAME.t - 1)) { HOLE.who = p.id; HOLE.d = dist; HOLE.t = GAME.t; const r = md.group.rotation; boatHole(1, md.type, p.x, p.y, p.z, p.yaw, r.x, r.z); }
 }
 
 // ------------------------------------------------------------ the ones that stand somewhere for good: finer the closer you are
@@ -22064,6 +22073,160 @@ const _nvV = new THREE.Vector3();
 function waySay(s, d) {
   const L = NAV.line, mph = GAME.units === 'mph', n = v => `${Math.round(Math.abs(v) * (mph ? 3.281 : 1) / 10) * 10} ${mph ? 'ft' : 'm'}`; if (!L || L.k !== 'plane') return fmtDist(wayLeft(d)); if (s.act === 'land') { const l = L.end - L.s; return !car.flying ? 'Brake with S' : l < 1500 && car.vf > car.spec.stall * 2.1 ? `${fmtDist(l)} to the runway \u00b7 slow down` : `${fmtDist(l)} to the runway, or anywhere safe`; }
   const dy = (NAV.goal ? NAV.goal.y : 0) - car.y; return `${fmtDist(wayLeft(d))} \u00b7 ${dy > 18 ? `climb ${n(dy)}` : dy < -18 ? `down ${n(dy)}` : 'height is right'}`;
+}
+
+// ============================================================ the wake: what a boat does to the water behind it
+// Every boat draws two lines as it goes: where its bow opens the water (from there waves run out to both sides) and where its propeller churns it (foam and bubbles).
+// Once a frame both are painted from above into two pictures round the camera, a fine one and a wide one: how much foam, how high the water stands, how many bubbles are in it.
+// The water reads them: it bends, whitens and turns pale there, and close to the camera a finely meshed piece of it really goes up and down. Nothing is carried over from
+// one picture to the next, so it looks the same however fast the game runs, and a trail bends just the way the boat went.
+const WK = { T: new Map(), F: new Map(), R: [], scene: null, rt: null, nv: 0, ni: 0, box: [0, 0, 0, 0], patch: null, PH: 32 }, WKN = LITE ? 120 : 200, WKV = LITE ? 4000 : 9000, WKLIFE = [15, 27];
+Object.assign(waterUni, { wkA: { value: null }, wkB: { value: null }, wkN: { value: null }, wkO: { value: new THREE.Vector4() }, wkP: { value: new THREE.Vector4() }, wkQ: { value: new THREE.Vector4() } });
+// for the water: the two pictures (middle x z, one over the size, metres to a pixel or 0 = off), the lace of the foam, the piece that moves (middle x z, half its size, on)
+const WAKE_DECL = `uniform sampler2D wkA, wkB, wkN; uniform vec4 wkO, wkP, wkQ;
+  // x: foam, y: how high (m), z: bubbles, w: anything here at all
+  vec4 wkAt(vec2 p, out float fine) {
+    vec2 a = abs(p - wkO.xy) * wkO.z, b = abs(p - wkP.xy) * wkP.z; vec4 r = vec4(0.0); fine = 1.0 - smoothstep(0.40, 0.49, max(a.x, a.y)); if (fine > 0.0) r = textureLod(wkA, (p - wkO.xy) * wkO.z + 0.5, 0.0) * fine;
+    if (fine < 1.0) { float k = (1.0 - smoothstep(0.42, 0.49, max(b.x, b.y))) * (1.0 - fine); if (k > 0.0) r += textureLod(wkB, (p - wkP.xy) * wkP.z + 0.5, 0.0) * k; } return r;
+  }`;
+// in the water's own shader, once its small waves (n) are known. white: how much of it is foam, air: how much bubbles make it pale, lace: how thick the foam is just here
+const WAKE_BEND = `float white = 0.0, air = 0.0, lace = 0.0, rise = 0.0; if (wkO.w > 0.0) { float fine, o; vec4 wk = wkAt(p, fine); if (wk.w > 0.002) {
+        float e = mix(wkP.w, wkO.w, fine), cl = 1.0 - smoothstep(14.0, 120.0, dist), fr = 1.0 - smoothstep(90.0, 700.0, dist); vec2 g = vec2(wkAt(p + vec2(e, 0.0), o).y - wkAt(p - vec2(e, 0.0), o).y, wkAt(p + vec2(0.0, e), o).y - wkAt(p - vec2(0.0, e), o).y) / (2.0 * e);
+        vec4 t1 = texture2D(wkN, p * 0.18 + time * vec2(0.010, -0.007)), t2 = texture2D(wkN, p.yx * 0.47 - time * vec2(0.012, 0.016)); air = min(wk.z, 1.0); rise = 0.32 * min(1.0, wk.w * 3.0); lace = t1.r * 0.74 + t2.r * 0.26; float f = clamp(wk.x, 0.0, 1.0);
+        white = mix(smoothstep(0.88 - f * 0.98, 1.24 - f * 0.98, lace), f * 0.70, 1.0 - cl) * smoothstep(0.0, 0.05, f);
+        g = g * fr + (t1.ba * 1.1 + t2.ba * 0.9 - 1.0) * (air * 0.62 * (1.0 - white * 0.6)) * cl - n.xz / n.y * (1.0 - 0.55 * air); n = normalize(vec3(-g.x, 1.0, -g.y)); m2 += air * 0.010 + (1.0 - fr) * wk.w * 0.004; } }`;
+const WAKE_WHITE = `if (white > 0.0) { vec3 E = uL[1].rgb * (max(dot(n, uL[0].xyz), 0.0) * 0.75 + 0.25 * max(uL[0].y, 0.0)) + uL[7].rgb * (0.62 + 0.38 * lace); col = mix(col, vec3(0.275, 0.292, 0.295) * E * (0.58 + 0.68 * lace), white * 0.96); }`;
+
+// ------------------------------------------------------------ the pictures
+const WK_VS = 'attribute vec4 aS, aB; uniform vec4 o; varying vec4 vS, vB; varying vec3 vP; void main() { vS = aS; vB = aB; vP = position; gl_Position = vec4((position.xy - o.xy) * o.z, 0.0, 1.0); }';
+// vS: across (m), how old (s), how far behind the boat (m), how fast it went; vB: half the width of the hull, its length, how strong
+const WK_FS = `varying vec4 vS, vB; varying vec3 vP;
+  float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + 1.0), f.x), f.y); }
+  float bell(float x, float w) { x /= w; return exp(-x * x); }
+  void main() {
+    float a = vS.y, D = vS.z, v = vS.w, b = vB.x, L = vB.y, k = vB.z, foam = 0.0, h = 0.0, air = 0.0, on = 0.0, pl = smoothstep(2.5, 8.0, v); vec2 p = vP.xy;
+    if (vP.z < 0.5) {      // the waves that run out to both sides: a steep one in front that breaks, more and longer ones behind it the older it gets
+      float q = abs(vS.x), sa = b * (0.12 + 0.98 * smoothstep(0.0, 0.42 * L, D)) + min(0.33 * v, 2.6) * a, sg = 0.30 + 0.40 * pow(a, 0.85), kk = 6.2832 / (1.30 + 0.45 * pow(a, 0.8)), u = q - sa, ph = kk * (u + D * mix(0.34, 0.07, pl)) + 0.5, cs = cos(ph), env = bell(u, sg);
+      float A = k * (0.045 + 0.105 * smoothstep(1.0, 7.0, v)) * (0.45 + 0.55 * b) * pow(1.0 + a / 0.7, -0.6) * (1.0 - smoothstep(8.0, 14.5, a)), br = vn(p * 1.9) * 0.6 + vn(p * 5.3) * 0.4; h = A * env * (cs + 0.24 * cos(2.0 * ph));
+      foam = k * pl * (1.55 * exp(-a / 1.15) * bell(u, 0.14 + 0.50 * sg) * smoothstep(-0.7, 0.6, cs) * (0.45 + 0.95 * br) + 0.40 * exp(-a / 2.8) * smoothstep(0.25, -0.5, u) * smoothstep(b * 0.5, b * 1.1, q) * smoothstep(0.35, 0.78, br));
+      air = foam * 0.35; on = max(env * smoothstep(0.0, 0.006, A), foam);
+    } else if (vP.z < 1.5) {      // where the propeller went: white, then lace, then only pale water with two lines of foam along its edges
+      float w = b * 0.78 + 0.50 * (1.0 - exp(-a / 0.9)) + 0.13 * a, q = abs(vS.x + (vn(p * 0.37) - 0.5) * 0.9 * (1.0 - exp(-a * 1.4))) / w, in_ = 1.0 - smoothstep(0.50, 1.10, q), n1 = vn(p * 0.62), n2 = vn(p * 1.9 + 7.0), big = 0.55 + 0.62 * n1 + 0.30 * n2;
+      foam = k * (in_ * (0.62 * exp(-a / 0.55) + 0.30 * exp(-a / 2.2) + (0.36 + 0.24 * bell(q, 0.32)) * exp(-a / 7.0) * big) + 0.30 * bell(q - 0.86, 0.15) * exp(-a / 8.0) * big) * smoothstep(-0.1, 0.55, D) * (1.0 - smoothstep(16.0, 26.0, a));
+      float hol = -0.22 * bell(D, 0.10 * v + 0.6) * bell(vS.x, 0.85 * b), rid = 0.25 * bell(D - 0.27 * v, 0.13 * v + 0.35) * bell(vS.x, 0.60 * b), tr = 0.030 * b * (1.0 - 0.75 * pl) * smoothstep(1.5, 4.0, v) * cos(D * 9.81 / (v * v + 0.5)) * exp(-a / 6.0) * bell(q, 1.2);
+      h = k * (pl * (hol + rid) * (0.6 + 0.4 * b) + tr + 0.075 * exp(-a / 1.7) * (n2 + vn(p * 4.1) * 0.6 - 0.8) * in_); air = k * (1.0 - smoothstep(0.7, 1.25, q)) * exp(-a / 7.5) * 1.1; on = max(max(foam, air), in_ * 0.01);
+    } else {      // something fell in: a ring runs out, foam in the middle
+      float r = length(vS.xz), rr = 0.3 + 2.3 * a, R = 0.5 + 1.5 * k * (1.0 - exp(-a / 0.5)), lam = 6.2832 / (0.9 + 0.35 * a); h = 0.13 * k * exp(-a / 2.0) * bell(r - rr, 0.35 + 0.30 * a) * cos(lam * (r - rr)); foam = min(k, 1.2) * exp(-a / 2.4) * (1.0 - smoothstep(0.55 * R, R, r + (vn(p * 2.3) - 0.5) * 0.8)); air = foam; on = max(foam, abs(h) * 30.0);
+    }
+    gl_FragColor = vec4(foam, h, air, on);
+  }`;
+// the lace: walls between bubbles of three sizes, and in b and a which way a churned surface leans. It repeats
+const WK_NOISE = `varying vec2 vUv;
+  vec2 hh(vec2 p, float n) { p = mod(p, n); vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+  float vv(vec2 p, float n) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i, n).x, hh(i + vec2(1.0, 0.0), n).x, f.x), mix(hh(i + vec2(0.0, 1.0), n).x, hh(i + 1.0, n).x, f.x), f.y); }
+  float wall(vec2 p, float n) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(float(x), float(y)), r = o + hh(i + o, n) * 0.86 + 0.07 - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
+  float bump(vec2 u) { return vv(u * 9.0, 9.0) * 0.5 + vv(u * 21.0, 21.0) * 0.3 + vv(u * 47.0, 47.0) * 0.2; }
+  void main() {
+    vec2 u = vUv, w = vec2(vv(u * 6.0, 6.0), vv(u * 6.0 + 2.5, 6.0)) - 0.5 + 0.55 * (vec2(vv(u * 15.0, 15.0), vv(u * 15.0 + 4.5, 15.0)) - 0.5) + 0.3 * (vec2(vv(u * 37.0, 37.0), vv(u * 37.0 + 3.5, 37.0)) - 0.5);
+    float A = 1.0 - smoothstep(0.0, 0.50, wall((u + w * 0.075) * 7.0, 7.0)), B = 1.0 - smoothstep(0.0, 0.52, wall((u + w * 0.05) * 18.0, 18.0)), C = 1.0 - smoothstep(0.0, 0.60, wall((u + w * 0.02) * 45.0, 45.0)), M = vv(u * 5.0 + 1.5, 5.0) * 0.6 + vv(u * 12.0, 12.0) * 0.4;
+    float P = clamp(0.44 * A + 0.30 * B * (0.55 + 0.45 * A) + 0.16 * C + (M - 0.5) * 0.55 + 0.06, 0.0, 1.0), e = 1.0 / 512.0, h0 = bump(u); gl_FragColor = vec4(P, C, 0.5 + (bump(u + vec2(e, 0.0)) - h0) * 26.0, 0.5 + (bump(u + vec2(0.0, e)) - h0) * 26.0);
+  }`;
+function wkInit() {
+  if (WK.scene) return; const V = THREE, S = WK.S = LITE ? 512 : 1024, o = { type: V.HalfFloatType, format: V.RGBAFormat, minFilter: V.LinearFilter, magFilter: V.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false };
+  WK.rt = [0, 1].map(() => new V.WebGLRenderTarget(S, S, o)); WK.nt = new V.WebGLRenderTarget(512, 512, { minFilter: V.LinearMipmapLinearFilter, magFilter: V.LinearFilter, wrapS: V.RepeatWrapping, wrapT: V.RepeatWrapping, anisotropy: LITE ? 1 : 8, depthBuffer: false, stencilBuffer: false, generateMipmaps: true });
+  const g = WK.g = new V.BufferGeometry(), at = (n, k) => { const a = new V.BufferAttribute(new Float32Array(WKV * k), k); a.setUsage(V.DynamicDrawUsage); g.setAttribute(n, a); return a.array; }; WK.P = at('position', 3); WK.A = at('aS', 4); WK.B = at('aB', 4); g.setIndex(new V.BufferAttribute(new Uint16Array(WKV * 3), 1)); g.index.setUsage(V.DynamicDrawUsage); WK.I = g.index.array;
+  WK.m = new V.ShaderMaterial({ side: V.DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: V.CustomBlending, blendEquation: V.AddEquation, blendSrc: V.OneFactor, blendDst: V.OneFactor, uniforms: { o: { value: new V.Vector4() } }, vertexShader: WK_VS, fragmentShader: WK_FS });
+  const m = new V.Mesh(g, WK.m); m.frustumCulled = false; WK.scene = new V.Scene(); WK.scene.add(m); WK.cam = new V.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const q = new V.BufferGeometry(); q.setAttribute('position', new V.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); WK.nm = new V.Mesh(q, new V.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position, 1.0); }', fragmentShader: WK_NOISE })); WK.nm.frustumCulled = false;
+  waterUni.wkA.value = WK.rt[0].texture; waterUni.wkB.value = WK.rt[1].texture; waterUni.wkN.value = WK.nt.texture;
+}
+// the shaders, while the map is still loading
+const wkShaders = () => { wkInit(); return [WK.scene.children[0], WK.nm]; };
+
+// ------------------------------------------------------------ the lines
+// one line: where it was drawn, which way is across, when, how fast, how far along, how strong. The last point moves with the boat
+class WkPen {
+  constructor() { this.d = new Float64Array(WKN * 8); this.h = new Float64Array(8); this.n = this.i = this.arc = 0; this.on = false; this.lx = this.lz = this.lt = 0; }
+  to(x, z, nx, nz, t, v, k) {
+    const h = this.h; if (this.on) this.arc += Math.hypot(x - h[0], z - h[1]); h[0] = x; h[1] = z; h[2] = nx; h[3] = nz; h[4] = t; h[5] = v; h[6] = this.arc; h[7] = k;
+    if (this.on && Math.hypot(x - this.lx, z - this.lz) < Math.max(0.45, v * 0.115) && t - this.lt < 1.2) return; this.on = true; this.lx = x; this.lz = z; this.lt = t; this.d.set(h, this.i * 8); this.i = (this.i + 1) % WKN; this.n = Math.min(this.n + 1, WKN);
+  }
+}
+// somebody's boat (id: anything) is at x z and does v metres a second. L W: how big it is. o.k: how much it stirs up, o.spray: 0 none
+function wakeFrom(id, x, z, yaw, v, L, W2, o = {}) {
+  const t = GAME.t, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx; let q = WK.T.get(id); if (q && (Math.hypot(x - q.x, z - q.z) > 30 || t < q.t)) { WK.T.delete(id); q = null; } const s = Math.max(0, v), K = o.k || 1;
+  if (!q) { if (s < 0.5) return; WK.T.set(id, q = { x, z, yaw, t, em: 0, pen: [new WkPen(), new WkPen()] }); } const dt = clamp(t - q.t, 0, 0.1), w = dt > 0 ? wrapAng(yaw - q.yaw) / dt : 0; q.x = x; q.z = z; q.t = t; q.yaw = yaw; q.b = W2 * 0.42; q.L = L; q.v = s;
+  const pl = smoothstep(2.5, 8, s), root = L * lerp(0.47, 0.22, pl * (o.flat ?? (L < 9 ? 1 : 0.25))), back = -L * 0.5; q.pen[0].to(x + fx * root, z + fz * root, rx, rz, t, s, K * smoothstep(0.5, 3.5, s)); q.pen[1].to(x + fx * back, z + fz * back, rx, rz, t, s, K * (0.22 * smoothstep(0.4, 2.5, s) + 0.78 * smoothstep(2.5, 9, s)));
+  // drops: a sheet off each side of the bow, more on the outside of a turn, and a tail behind the propeller
+  if (s < 4 || o.spray === 0 || dt <= 0) return; const c = camera.position, d = Math.hypot(c.x - x, c.z - z); if (d > 150) return; const kv = clamp(s / 16, 0.3, 1.5), low = LITE || QUALITY.level === 'low'; q.em += dt * pl * (low ? 60 : 330) * K * (d < 45 ? 1 : 0.4) * (0.5 + 0.5 * kv); let n = 0;
+  while (q.em > 1 && n++ < 24) {
+    q.em--; const r = Math.random, lag = r() * s * dt, T = r(); let a, u, h, vy, vf, vr, S, L0, al;
+    if (T < 0.68) { const sd = r() < 0.5 + clamp(w * 0.5, -0.4, 0.4) ? 1 : -1; a = root - r() * L * 0.34; u = sd * q.b * (0.70 + 0.55 * r()); h = 0.06 + r() * 0.12; vf = s * (0.50 + 0.34 * r()); vr = sd * (1.2 + 2.9 * r()) * kv; vy = (0.5 + 1.7 * r()) * kv; S = 0.13 + 0.24 * r(); L0 = 0.28 + 0.42 * r(); al = 0.55 + 0.40 * r(); }
+    else { a = back - 0.15 - r() * 0.5; u = (r() - 0.5) * q.b * 1.1; h = 0.04; vf = s * (0.34 + 0.40 * r()); vr = (r() - 0.5) * 1.6; vy = (0.8 + 2.6 * r() * r()) * kv; S = 0.15 + 0.28 * r(); L0 = 0.38 + 0.5 * r(); al = 0.50 + 0.40 * r(); }
+    const e = 0.6 + 0.4 * clamp(W2 / 2.3, 0.6, 1.6); spray(x + fx * (a - lag) + rx * u, h, z + fz * (a - lag) + rz * u, fx * vf + rx * vr, vy, fz * vf + rz * vr, L0, S * e, al * K, 1.1 + r() * 1.2);
+  }
+}
+// a plane on its floats: two small wakes in one, and a splash where it comes down
+function floatWake(id, sp, x, y, z, yaw, v) { if (!sp.floats) return; const u = WK.F.get(id) || 0; if (y > 0.35 || !wet(x, z, 0.3)) { if (y > u) WK.F.set(id, y); return; } if (u > 1.5 && v > 5) wakeSplash(x + Math.sin(yaw) * 0.6, z + Math.cos(yaw) * 0.6, 0.8); WK.F.set(id, 0); const c = Math.cos(yaw) * 1.18, s = Math.sin(yaw) * 1.18; for (const d of [-1, 1]) wakeFrom(id + (d < 0 ? 'l' : 'r'), x + c * d + Math.sin(yaw) * -0.35, z - s * d + Math.cos(yaw) * -0.35, yaw, v, 5.0, 1.25, { k: 0.8 }); }
+// something heavy hits the water. k: 0.3 a stone, 1 a car
+function wakeSplash(x, z, k = 1) {
+  if (WK.R.length > 7) WK.R.shift(); WK.R.push({ x, z, k, t: GAME.t }); const n = Math.round((LITE ? 24 : 70) * Math.min(k, 1.6)), r = Math.random;
+  for (let i = 0; i < n; i++) { const a = r() * TAU, d = (0.3 + 0.9 * r()) * Math.sqrt(k), o = (0.8 + 2.6 * r()) * Math.sqrt(k); spray(x + Math.cos(a) * d, 0.05, z + Math.sin(a) * d, Math.cos(a) * o, (2 + 4.2 * r()) * Math.sqrt(k), Math.sin(a) * o, 0.7 + 0.7 * r(), (0.3 + 0.5 * r()) * Math.sqrt(k), 0.35 + 0.3 * r(), 0.9 + r()); }
+}
+// all lines as strips, across and back in age
+function wkBuild() {
+  const t = GAME.t, P = WK.P, A = WK.A, B = WK.B, I = WK.I, X = WK.box; let nv = 0, ni = 0; X[0] = X[1] = 1e9; X[2] = X[3] = -1e9;
+  const put = (x, z, kind, s, a, D, v, b, L, k) => { const i = nv * 3, j = nv * 4; P[i] = x; P[i + 1] = z; P[i + 2] = kind; A[j] = s; A[j + 1] = a; A[j + 2] = D; A[j + 3] = v; B[j] = b; B[j + 1] = L; B[j + 2] = k; B[j + 3] = 0; nv++; if (x < X[0]) X[0] = x; if (z < X[1]) X[1] = z; if (x > X[2]) X[2] = x; if (z > X[3]) X[3] = z; };
+  for (const [id, q] of WK.T) {
+    if (t - q.t > WKLIFE[1] || t < q.t) { WK.T.delete(id); continue; }
+    for (let k = 0; k < 2; k++) {
+      const p = q.pen[k]; let was = -1; for (let j = 0; j <= p.n; j++) {
+        const o = j < p.n ? (p.i - p.n + j + WKN) % WKN * 8 : -1, d = o < 0 ? p.h : p.d, e = Math.max(o, 0), a = t - d[e + 4]; if (a > WKLIFE[k] || nv > WKV - 4) continue; const v = d[e + 5], fade = p.n === WKN ? Math.min(1, j / 14) : 1;
+        const S = k ? (q.b * 0.78 + 0.5 * (1 - Math.exp(-a / 0.9)) + 0.13 * a) * 1.28 + 0.15 : q.b * 1.1 + Math.min(0.33 * v, 2.6) * a + (0.30 + 0.40 * Math.pow(Math.max(a, 0), 0.85)) * 2.1 + 0.2;
+        put(d[e] - d[e + 2] * S, d[e + 1] - d[e + 3] * S, k, -S, a, p.arc - d[e + 6], v, q.b, q.L, d[e + 7] * fade); put(d[e] + d[e + 2] * S, d[e + 1] + d[e + 3] * S, k, S, a, p.arc - d[e + 6], v, q.b, q.L, d[e + 7] * fade);
+        if (was >= 0) { I[ni++] = was; I[ni++] = was + 1; I[ni++] = nv - 2; I[ni++] = nv - 2; I[ni++] = was + 1; I[ni++] = nv - 1; } was = nv - 2;
+      }
+    }
+  }
+  for (let i = WK.R.length - 1; i >= 0; i--) { const r = WK.R[i], a = t - r.t; if (a > 7 || a < 0) { WK.R.splice(i, 1); continue; } if (nv > WKV - 4) break; const H = 1.8 + 2.3 * a + 0.9 * a + 1.6 * r.k, o = nv; for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(r.x + sx * H, r.z + sz * H, 2, sx * H, a, sz * H, 0, 1, 1, r.k * (1 - smoothstep(4.5, 7, a))); I[ni++] = o; I[ni++] = o + 1; I[ni++] = o + 2; I[ni++] = o + 2; I[ni++] = o + 1; I[ni++] = o + 3; }
+  WK.nv = nv; WK.ni = ni;
+}
+// before the world is drawn
+function wakeDraw() {
+  const u = waterUni, O = u.wkO.value, F = u.wkP.value, Q = u.wkQ.value; O.w = F.w = Q.w = 0; if (WK.patch) WK.patch.visible = false; sprayTick(); if (!WK.T.size && !WK.R.length || HD.on) return; wkInit(); wkBuild(); if (!WK.ni) return;
+  const c = camera.position, e = camera.matrixWorld.elements, fl = Math.hypot(e[8], e[10]), fx = fl > 1e-3 ? -e[8] / fl : 0, fz = fl > 1e-3 ? -e[10] / fl : 0, up = Math.pow(2, Math.ceil(Math.log2(clamp(Math.abs(c.y) / 13, 1, 16)))), R0 = 44 * up, R1 = Math.min(R0 * 9, 2600), S = WK.S, X = WK.box, ahead = Math.min(1, fl * 1.4) * 0.72;
+  const mid = (R, q) => { const m = 2 * R / S; return [Math.round((c.x + fx * R * q) / m) * m, Math.round((c.z + fz * R * q) / m) * m, m]; }, [bx, bz, bm] = mid(R1, ahead * 0.8); if (X[2] < bx - R1 || X[0] > bx + R1 || X[3] < bz - R1 || X[1] > bz + R1) return; const [ax, az, am] = mid(R0, ahead);
+  const g = WK.g; g.setDrawRange(0, WK.ni); for (const n of ['position', 'aS', 'aB']) { const a = g.attributes[n]; a.updateRange.count = WK.nv * a.itemSize; a.needsUpdate = true; } g.index.updateRange.count = WK.ni; g.index.needsUpdate = true;
+  const rt = renderer.getRenderTarget(), cc = renderer.getClearColor(WK.cc || (WK.cc = new THREE.Color())), ca = renderer.getClearAlpha(), ac = renderer.autoClear, sh = renderer.shadowMap.autoUpdate; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0);
+  if (!WK.lace) { WK.lace = 1; const s = new THREE.Scene(); s.add(WK.nm); renderer.setRenderTarget(WK.nt); renderer.render(s, WK.cam); }
+  const near = !(X[2] < ax - R0 || X[0] > ax + R0 || X[3] < az - R0 || X[1] > az + R0), o = WK.m.uniforms.o.value; for (const [i, x, z, R] of [[0, ax, az, R0], [1, bx, bz, R1]]) { o.set(x, z, 1 / R, 0); renderer.setRenderTarget(WK.rt[i]); renderer.clear(); if (i || near) renderer.render(WK.scene, WK.cam); }
+  renderer.setRenderTarget(rt); renderer.setClearColor(cc, ca); renderer.autoClear = ac; renderer.shadowMap.autoUpdate = sh; O.set(ax, az, 0.5 / R0, am); F.set(bx, bz, 0.5 / R1, bm);
+  if (WK.patch && near && c.y < 40 && QUALITY.level !== 'low') { const H = WK.PH, st = 2 * H / WK.PN, px = Math.round((c.x + fx * H * 0.74) / st) * st, pz = Math.round((c.z + fz * H * 0.74) / st) * st; if (!(X[2] < px - H || X[0] > px + H || X[3] < pz - H || X[1] > pz + H)) { Q.set(px, pz, H, 1); WK.patch.visible = true; } }
+}
+// the piece of water that really moves (m: the water's own material, told so)
+function wakePatch(m) { if (LITE) return; WK.PN = 200; const g = new THREE.PlaneGeometry(WK.PH * 2, WK.PH * 2, WK.PN, WK.PN).rotateX(-Math.PI / 2), p = WK.patch = new THREE.Mesh(g, m); p.frustumCulled = false; p.visible = false; p.renderOrder = 0; scene.add(p); }
+
+// ------------------------------------------------------------ the drops: thrown once, the graphics card works out where each is now
+const WKD = { N: LITE ? 260 : 1100, i: 0, m: null, t0: 0, last: -9, lo: 1e9, hi: -1 };
+function sprayInit() {
+  const N = WKD.N, g = new THREE.InstancedBufferGeometry(), at = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }; g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3]); WKD.a = [at('aP', 4), at('aV', 4), at('aK', 4)]; for (let i = 0; i < N; i++) WKD.a[0].array[i * 4 + 3] = -99;
+  // four little clouds of drops, not puffs of wool
+  const pic = canvasTex(256, 256, c => { const r = rng(11); for (let k = 0; k < 4; k++) { const x0 = 64 + (k & 1) * 128, y0 = 64 + (k >> 1) * 128, q = c.createRadialGradient(x0, y0, 2, x0, y0, 54); q.addColorStop(0, 'rgba(255,255,255,.34)'); q.addColorStop(0.5, 'rgba(255,255,255,.10)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(x0 - 64, y0 - 64, 128, 128); for (let i = 0; i < 95; i++) { const a = r() * TAU, d = Math.pow(r(), 0.75) * 52, s = 0.7 + r() * r() * 4.2 * (1 - d / 80); c.fillStyle = `rgba(255,255,255,${(0.35 + 0.6 * r()).toFixed(2)})`; c.beginPath(); c.arc(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, s, 0, TAU); c.fill(); } } }, false);
+  const m = WKD.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { t: { value: 0 }, lit: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector4() }, pic: { value: pic } },
+    vertexShader: `attribute vec4 aP, aV, aK; uniform float t; uniform vec4 sun; varying vec3 vU; varying float vG, vH;
+      void main() {
+        float q = (t - aP.w) / max(aV.w, 0.01); vU = vec3(0.0); vG = vH = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); if (q < 0.0 || q >= 1.0) return; float T = q * aV.w, k = aK.w, s = exp(-k * T), e = (1.0 - s) / k; vec3 p = aP.xyz + vec3(aV.x, aV.y + 9.81 / k, aV.z) * e; p.y = max(p.y - 9.81 * T / k, 0.03);
+        vec4 mv = viewMatrix * vec4(p, 1.0); vec2 d = (mat3(viewMatrix) * vec3(aV.x * s, aV.y * s - 9.81 * e, aV.z * s)).xy; float l = length(d); d = l > 0.05 ? d / l : vec2(1.0, 0.0); vec2 c = position.xy * vec2(1.0 + min(l * 0.05, 0.8), 1.0) * aK.x * (0.42 + 1.35 * sqrt(q)); vec2 o = d * c.x + vec2(-d.y, d.x) * c.y; mv.xy += o; vH = p.y + dot(viewMatrix[1].xy, o);
+        vU = vec3((position.xy * 0.5 + 0.5 + vec2(mod(aK.z, 2.0), floor(aK.z * 0.5))) * 0.5, aK.y * smoothstep(0.0, 0.07, q) * pow(1.0 - q, 1.25) * smoothstep(0.5, 1.8, -mv.z)); vec3 v = normalize(p - cameraPosition); vG = pow(max(dot(v, sun.xyz), 0.0), 6.0) * sun.w; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: 'uniform sampler2D pic; uniform vec3 lit; varying vec3 vU; varying float vG, vH; void main() { gl_FragColor = vec4(lit * (1.0 + vG), texture2D(pic, vU.xy).a * vU.z * smoothstep(-0.02, 0.24, vH)); }' })); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
+}
+function spray(x, y, z, vx, vy, vz, life, size, al, drag) {
+  if (!WKD.m) sprayInit(); if (GAME.t - WKD.last > 3 || GAME.t < WKD.last) { WKD.t0 = GAME.t; const b = WKD.a[0].array; for (let i = 3; i < b.length; i += 4) b[i] = -99; WKD.lo = 0; WKD.hi = WKD.N - 1; } WKD.last = GAME.t; const i = WKD.i; WKD.i = (i + 1) % WKD.N; const [a, b, c] = WKD.a, j = i * 4; a.array[j] = x; a.array[j + 1] = y; a.array[j + 2] = z; a.array[j + 3] = GAME.t - WKD.t0; b.array[j] = vx; b.array[j + 1] = vy; b.array[j + 2] = vz; b.array[j + 3] = life; c.array[j] = size; c.array[j + 1] = al; c.array[j + 2] = i & 3; c.array[j + 3] = drag; if (i < WKD.lo) WKD.lo = i; if (i > WKD.hi) WKD.hi = i;
+}
+function sprayTick() {
+  const m = WKD.m; if (!m) return; m.visible = GAME.t - WKD.last < 2.2 && GAME.t >= WKD.last && !HD.on; if (WKD.hi >= WKD.lo) { for (const a of WKD.a) { a.updateRange.offset = WKD.lo * 4; a.updateRange.count = (WKD.hi - WKD.lo + 1) * 4; a.needsUpdate = true; } WKD.lo = 1e9; WKD.hi = -1; } if (!m.visible) return;
+  const u = m.material.uniforms, sy = Math.max(UL[1], 0); u.t.value = GAME.t - WKD.t0; u.lit.value.set(...[0, 1, 2].map(k => 0.50 * (UL[4 + k] * (0.42 + 0.45 * sy) * smoothstep(-0.02, 0.05, UL[1]) + UL[28 + k]))); u.sun.value.set(UL[0], UL[1], UL[2], 1.1 * smoothstep(0, 0.08, UL[1]));
 }
 
 </script>
