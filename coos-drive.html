@@ -262,7 +262,8 @@ body:has(#hud.br) #toast{top:17%}#hud.drv #brslots,#hud.drv #brammo,#hud.drv #br
 .brs{position:fixed;inset:0;z-index:36;display:grid;place-items:center;background:rgba(12,14,15,.8)}.brs .win{background:var(--a1);border:1px solid var(--ln);border-radius:16px;padding:24px 28px;max-width:min(1060px,calc(96*var(--vw)));max-height:calc(96*var(--vh));overflow:auto}.brs h2{margin:0 0 8px;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}.brs p{margin:0 0 16px;color:var(--t2);max-width:52ch}.brs p b{color:var(--t1);font-weight:600}
 #brpick{background:var(--a0)}#brpick .win{display:grid;grid-template-columns:min(calc(74*var(--vh)),calc(54*var(--vw))) minmax(280px,380px);gap:36px;align-items:center;background:none;border:0}#brchart{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden}#brpickc{width:100%;height:100%;display:block}#brpins .pin{position:absolute;transform:translate(-50%,-50%);background:var(--a1);border:0;border-radius:6px;padding:7px 10px 4px;font-weight:600;font-size:14px;line-height:1.2;min-height:30px;white-space:nowrap}#brpins .pin:hover{background:var(--a3)}#brpins .pin[aria-pressed=true]{background:var(--green);box-shadow:inset 0 0 0 1px var(--green),inset 0 0 0 2.5px #fff;padding:9px 14px 6px;font-weight:700;z-index:2}#brpins em{color:var(--blue);font-style:normal;margin-left:6px}#brpins [aria-pressed=true] em{color:#fff}
 /* the owner's panel */
-#ownsure{position:fixed;inset:0;z-index:41;display:grid;place-items:center;padding:12px;background:rgba(12,14,15,.6)}#ownsure[hidden]{display:none}#ownsure .win{width:min(480px,100%);background:var(--a1);border:1px solid var(--ln);border-radius:14px;padding:20px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}#ownsure header b{font-size:24px;line-height:30px;font-weight:700;overflow-wrap:anywhere}#ownsure .note{margin:0;font-size:16px;line-height:23px;color:var(--t1);overflow-wrap:anywhere}#ownsure .row{display:flex;flex-wrap:wrap;gap:10px}#ownsure .row button{flex:1;white-space:nowrap}
+:is(#ownsure,#updask){position:fixed;inset:0;z-index:41;display:grid;place-items:center;padding:12px;background:rgba(12,14,15,.6)}:is(#ownsure,#updask)[hidden]{display:none}:is(#ownsure,#updask) .win{width:min(480px,100%);background:var(--a1);border:1px solid var(--ln);border-radius:14px;padding:20px;display:grid;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}:is(#ownsure,#updask) header b{font-size:24px;line-height:30px;font-weight:700;overflow-wrap:anywhere}:is(#ownsure,#updask) .note{margin:0;font-size:16px;line-height:23px;color:var(--t1);overflow-wrap:anywhere}:is(#ownsure,#updask) .row{display:flex;flex-wrap:wrap;gap:10px}:is(#ownsure,#updask) .row button{flex:1;white-space:nowrap}
+#updask .row .go{flex-basis:100%}:is(#upd,#updm,#updp){background:#f08b1d;color:#101112;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #f08b1d,inset 0 0 0 4px #101112,0 8px 24px rgba(0,0,0,.35);font-weight:700}#upd{position:absolute;z-index:2;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(640px,calc(92*var(--vw)));padding:12px 10px 12px 22px;pointer-events:auto;transform-origin:50% 0;animation:hang .7s cubic-bezier(.3,.7,.3,1)}:is(#upd,#updm,#updp)[hidden]{display:none}#upd b{display:block;font-size:20px;line-height:25px}#upd small{display:block;font-size:15px;line-height:20px;font-weight:600}#upd>div{padding-right:8px}#updb{display:flex;align-items:center;gap:10px;flex:none;min-height:44px;background:#101112;color:#fff;border:0;border-radius:6px;padding:4px 18px 2px 10px;font-size:17px;font-weight:700}#updb kbd{background:#f08b1d;color:#101112;border:0;box-shadow:none;min-width:28px;height:28px;font-size:16px;text-shadow:none}#updb:hover{background:#2b2f31}#updx{flex:none;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:#101112;padding:0}#updx:hover{background:rgba(16,17,18,.14)}#hud:has(#obj:not([hidden])) #upd{top:108px}#hud:has(#netbar:not([hidden])) #upd{top:108px}#updp{min-height:48px;padding:14px 18px 12px;font-size:17px;line-height:1.1}#updm span{font-weight:600;font-size:15px}#updp:hover,#updm:hover{background:#ffa03a}#updm{position:absolute;right:calc(clamp(16px,calc(3*var(--vw)),48px) + 290px);top:clamp(16px,calc(3*var(--vh)),28px);min-height:56px;display:flex;align-items:center;gap:18px;padding:12px 20px 9px;font-size:17px;pointer-events:auto}#updm span{border-left:2px solid #101112;padding-left:18px}.mob #updb kbd,.mob #upd small{display:none}.mob #upd{top:10px;gap:8px;padding:6px 6px 6px 18px}.mob #updb{padding:4px 14px 2px}.mob #hud:has(#obj:not([hidden])) #upd{top:76px}#mrig #updm{position:static;width:100%;justify-content:space-between;margin-bottom:12px;box-shadow:inset 0 0 0 2px #f08b1d,inset 0 0 0 4px #101112}.updrow{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--a2);border-radius:10px;padding:14px 14px 12px 18px}.updrow b{display:block;font-size:17px;line-height:22px}.updrow small{display:block;font-size:15px;line-height:21px;color:var(--t2)}.updrow button{flex:none;white-space:nowrap}
 .ghost.red{background:var(--red);border-color:var(--red);color:#fff}.ghost.red:hover{background:#b92f27}.ghost.red:disabled{opacity:.45}.ownin{display:flex;gap:8px;flex-wrap:wrap}.ownin .inp{flex:1;min-width:180px;max-width:320px}.own .osay:empty{display:none}.own .osay{color:var(--t1);font-weight:600}.own>.pl{margin-top:16px}.own .pl b{overflow-wrap:anywhere}.own .pl .ghost{flex:none}@media(max-width:560px){.own .pl:has(.ghost){grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.own .pl:has(.ghost) .dimt{grid-column:1;text-align:left}.own .pl .ghost{grid-area:1/2/3/3;align-self:center;padding:9px 14px 6px}}
 /* hide and seek */
 #hud.hn :is(#tips,#sign,#area,#stats,#streets,#speedo,#crgun,#crwant,#crcall,#bag,#ptools,#ptmsg){display:none!important}
@@ -441,7 +442,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 /* everything over the picture grows and shrinks with the screen */
 /* the big map on a phone: the list of places opens over it when asked for */
 .mob #map .hdr .gsign{padding:9px 14px 6px 13px}.mob #map .hdr b{font-size:15px;line-height:18px}.mob #mapzoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.mob #mapzoom button{width:46px;height:46px;border-radius:9px;border:0;background:var(--plate);display:grid;place-items:center;padding:0}.mob #mapzoom svg{width:24px;height:24px;stroke-width:2.200}.mob #mapme svg{width:21px;height:21px}.mob #mapplaces{position:absolute;display:block;left:12px;bottom:12px;min-height:46px;padding:11px 20px 8px;background:var(--plate);z-index:1}.mob #map.places #mapplaces{background:var(--t1);color:var(--a0)}.mob #map:not(.places) #legend{display:none}.mob #map #legend{left:12px;right:auto;top:62px;bottom:66px;width:230px;height:auto}.mob #map #legend button{min-height:38px;font-size:14px}.port #map #legend{top:auto;height:52%;width:260px}
-:is(#mapzoom,#mapplaces,#load .box,#menu,#hud,#pad,#touch,#brtouch,#tmenu,#toast,#map .hdr,#legend,#shop,#wear,#give,#ownsure,#crend,#pause,.brs){zoom:var(--z)}:is(#cas,#pc){zoom:var(--zc)}body:has(:is(#pc,#pno):not([hidden])) #toast{visibility:hidden}
+:is(#mapzoom,#mapplaces,#load .box,#menu,#hud,#pad,#touch,#brtouch,#tmenu,#toast,#map .hdr,#legend,#shop,#wear,#give,#ownsure,#updask,#crend,#pause,.brs){zoom:var(--z)}:is(#cas,#pc){zoom:var(--zc)}body:has(:is(#pc,#pno):not([hidden])) #toast{visibility:hidden}
 #mg,#brpickc,#hnmapc,#brmapc,#brscope{zoom:var(--iz)}#mg,#brscope,#brmapc{--vw:1vw;--vh:1vh}
 /* the viewfinder of the paper's camera, and the front page */
 #vf{position:absolute;z-index:1;left:50%;top:50%;height:calc(80*var(--vh));aspect-ratio:3/2;max-width:calc(96*var(--vw));transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,10,11,.62)}#vf[hidden]{display:none}#vf i{position:absolute;width:44px;height:44px;border:3px solid #f3efe2}#vf i:nth-child(1){left:14px;top:14px;border-right:0;border-bottom:0}#vf i:nth-child(2){right:14px;top:14px;border-left:0;border-bottom:0}#vf i:nth-child(3){left:14px;bottom:14px;border-right:0;border-top:0}#vf i:nth-child(4){right:14px;bottom:14px;border-left:0;border-top:0}#vf.ok i{border-color:var(--paint)}#vf u{position:absolute;left:0;bottom:-10px;height:5px;background:var(--paint);max-width:100%}#vf b{position:absolute;right:72px;top:20px;color:#f3efe2;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}#vf span{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);color:#f3efe2;font-weight:700;font-size:18px;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.8)}#vf.flash{background:#fff}.mob #vf span,.mob #vf b{font-size:14px}.mob #vf b{top:12px}.mob #vf i{width:28px;height:28px}
@@ -479,7 +480,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
   </div>
   <a id="toBeeside" href="/" hidden title="Back to BeeSide Studio's"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>BeeSide</a>
   <div id="mtop"><label for="mname">Your name</label><input class="inp" id="mname" maxlength="16" placeholder="Player" autocomplete="off" spellcheck="false"></div>
-  <button id="appsign" hidden></button>
+  <button id="appsign" hidden></button><button id="updm" hidden>Update ready<span>Update now</span></button>
   <div id="mrig"><div id="mcar"></div><div class="paints" id="paints"></div><div id="mset"></div></div>
   <p class="about">A free GTA-style game of the real Coos Bay and North Bend, Oregon: drive the real streets and bridges, take jobs, outrun the police and play online with friends, right in your browser.</p>
   <p class="credit">Map © OpenStreetMap contributors (ODbL). Aerial photos and elevation: USDA, USGS, DOGAMI</p>
@@ -490,6 +491,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <div id="hud" hidden>
   <div id="stats"><span id="money">$0</span><span id="buoys">0<small> of 30 buoys</small></span><span id="netn" hidden></span></div>
   <div id="obj" hidden><div id="obja"></div><span class="t" id="objt"></span><div><b id="objh"></b><small id="objs"></small></div></div>
+  <div id="upd" role="status" hidden><div><b>Update ready</b><small id="updw"></small></div><button id="updb"><kbd>U</kbd>Update now</button><button id="updx" aria-label="Not now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="tips"></div>
   <div id="streets"><div id="sign"></div><div id="area"></div></div>
   <div id="mini"><canvas id="minic" width="420" height="420"></canvas></div>
@@ -510,6 +512,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
   <div id="chat"><div id="chatlog" aria-live="polite"></div><input id="chatin" class="inp" maxlength="140" placeholder="Say something, Enter to send" aria-label="Chat" hidden></div>
   <div id="mg" hidden><header><b id="mgh"></b><small id="mgs"></small><button class="ghost" id="mgx">Quit shift</button></header><canvas id="mgc"></canvas></div>
 </div>
+<div id="updask" hidden></div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
 
@@ -559,7 +562,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <div id="pause" role="dialog" aria-label="Menu" hidden>
   <aside id="prail"><div class="gsign" id="pme"><b id="pwho"></b><span id="pcash"></span></div>
     <div class="tabs" role="tablist" id="ptabs"></div>
-    <div class="pfoot"><button class="go" id="resume">Keep driving</button><button class="ghost" id="tomenu">Main menu</button></div></aside>
+    <div class="pfoot"><button id="updp" hidden>Update now</button><button class="go" id="resume">Keep driving</button><button class="ghost" id="tomenu">Main menu</button></div></aside>
   <main id="pmain"><div><h2 id="ptitle"></h2><div id="ppanel"></div></div></main>
 </div>
 
@@ -571,7 +574,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.57a994b868.bin", 2251173], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.18895cd0b9.bin", 7664353], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798337384</script>
+<script>window.COOS_BUILT = 1798338935</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -3728,7 +3731,17 @@ function carMat(o = {}) {
             else if (vFin < 10.5) cb *= mix(1.0, 0.86 + 0.24 * fract(sin(floor(q.y * 1400.0) * 12.9898) * 43758.5453), clamp(1.3 - px * 700.0, 0.0, 1.0));
             else if (vFin > 11.5) cb = rearOn > 0.5 ? vec3(1.0) : cb;      // mirror glass
             else { vec2 c = q * 260.0, f = fract(c); float t = step(mod(floor(c.x) + floor(c.y), 4.0), 1.5); cb = mix(vec3(0.045), mix(vec3(0.018), vec3(0.10), t * (0.4 + 0.6 * (t > 0.5 ? f.x : f.y))), clamp(1.4 - px * 260.0, 0.0, 1.0)); }
-          } else if (shM.r > 0.5) discard; else if (!gl_FrontFacing) { cb = vec3(0.010); shC = shM = vec4(0.0); }
+          }
+          #ifndef CFSOLID
+            else if (shM.r > 0.5) discard;
+          #endif
+            else if (!gl_FrontFacing) {
+          #ifdef LINED
+            cb = vec3(0.30, 0.30, 0.29);
+          #else
+            cb = vec3(0.010);
+          #endif
+            shC = shM = vec4(0.0); }
         #endif
         #ifdef EVGLASS
           if (shM.r < 0.5) discard;
@@ -5125,7 +5138,7 @@ function cardLost() {
   $('load').hidden = false; $('loadmsg').textContent = n > 3 ? 'The graphics keep stopping. Close some other tabs or apps, then open this page again.' : 'Starting the graphics again\u2026'; if (n <= 3) { runMark(false); setTimeout(() => location.reload(), 400); }
 }
 canvas.addEventListener('webglcontextlost', () => { GAME.lost = true; setTimeout(cardLost, 300); });
-function backToPlace() { try { const q = JSON.parse(sessionStorage.getItem('coosdrive.back') || 'null'); if (!q || !q.go || Date.now() - q.t > 90000) return; q.go = false; sessionStorage.setItem('coosdrive.back', JSON.stringify(q)); startDriving(); placeCar(q.x, q.z, q.yaw || 0); } catch (e) {} }
+function backToPlace() { try { const q = JSON.parse(sessionStorage.getItem('coosdrive.back') || 'null'); if (!q || !q.go && !q.upd || Date.now() - q.t > (q.upd ? 900000 : 90000)) return; sessionStorage.setItem('coosdrive.back', JSON.stringify(Object.assign({}, q, { go: false, upd: 0 }))); if (q.upd) return updBack(q); startDriving(); placeCar(q.x, q.z, q.yaw || 0); } catch (e) {} }
 
 // ------------------------------------------------------------ boot
 async function boot() {
@@ -9179,8 +9192,8 @@ function fillTab(id) {
     row('Time of day', TODS, GAME.tod, v => { GAME.tod = v; env(); }); row('Weather', WXS, GAME.wx, v => { GAME.wx = v; env(); }); list.append(uiEl('p', 'note', 'Day and night and the changing weather are the same for everybody online. Go to bed in a house of yours and the game skips to the morning, or to the night'));
     row('Speed in', [['mph', 'mph'], ['kmh', 'km/h']], GAME.units, v => { GAME.units = v; save(); }); row('Sound', [['on', 'On'], ['off', 'Off']], GAME.sound ? 'on' : 'off', v => { GAME.sound = v === 'on'; setVolume(GAME.sound); save(); }); row('Camera', [['follow', 'Swings back behind you'], ['stay', 'Stays where you point it']], camState.lock ? 'stay' : 'follow', v => camLock(v === 'stay', true)); if (!UI.mob) row('Shift lock', [['on', 'On'], ['off', 'Off'], ['never', 'Off, and Ctrl does nothing']], GAME.sl === 'never' ? 'never' : MOUSE.lock ? 'on' : 'off', v => { shiftLock(v === 'on', true); GAME.sl = v; save(); updateTips(); }); row('Play online', [['on', 'Join the public server by itself'], ['off', 'Stay offline']], GAME.auto === false ? 'off' : 'on', v => { GAME.auto = v === 'on'; save(); if (v === 'on') { NET.hold = 0; autoOnline(); } else if (NET.state !== 'off' && !GAME.br) goOffline(); });
     { const e = uiEl('div', 'seg'), again = uiEl('button', '', 'Start from nothing'); let sure = 0; again.onclick = () => { if (!sure) { sure = 1; again.textContent = 'Sure? No car, $60'; return; } newGame(); }; e.append(again); if (hasOldGame()) { const b = uiEl('button', '', 'Bring my old game back'); b.onclick = oldGame; e.append(b); } list.append(uiEl('div', '', uiEl('p', 'lab', 'Start over'), e, uiEl('p', 'note', hasOldGame() ? 'Your old game is kept until you start over again' : 'Your game is kept, so you can bring it back'))); }
-    ownRow(list);
-    if (window.COOS_BUILT) list.append(uiEl('p', 'note', `This version is from ${new Date(COOS_BUILT * 1000).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`));
+    list.append(updRow()); ownRow(list);
+    if (window.COOS_BUILT && !updCan()) list.append(uiEl('p', 'note', `This version is from ${new Date(COOS_BUILT * 1000).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`));
   }
   p.append(list); uiStagger(list); uiAnim($('ptitle'), { transform: 'translateX(-12px)', opacity: 0 }, 300); const at = [...$('ptabs').children].find(b => b.getAttribute('aria-selected') === 'true'); if (at) $('ptabs').style.setProperty('--ty', at.offsetTop + 'px');
 }
@@ -21192,6 +21205,67 @@ function makeFireEngine(paint) {
 for (const id of scCells()) if (CARS[id] && !ARTL[id]) ARTL[id] = CARS[id].name;
 // (sent by number when you ride along: new ones only ever go at the end)
 for (const id of ['f150', 'silverado', 'ram', 'tacoma', 'rav4', 'crv', 'camry', 'civic', 'accord', 'yukon', 'pacifica', 'wrangler', 'bronco', 'mustanggt', 'camaro', 'challenger', 'typer', 'corvette', 'supra', 'mustang65', 'heron', 'osprey', 'pod', 'anvil', 'roadster', 'interceptor']) if (!TRTYPE.includes(id)) TRTYPE.push(id);
+
+// ============================================================ a new version while the game is open: a road sign offers it, and you come back where you were
+// coos-app/ver.json names the version that is out; the page knows its own (COOS_BUILT). In the app the new files are on the disk by then, on the website the server has them: opening the page again is all it takes
+const UPD = { on: false, t: 45, show: 0, rest: 0, free: 0, after: false, gone: false, asking: false, what: '', had: null, net: '' };
+const updCan = () => !!window.COOS_FILES && !window.claude && /^https?:$/.test(location.protocol), updGet = async f => { const r = await fetch('/coos-app/' + f, { cache: 'no-store' }); if (!r.ok) throw 0; return r.json(); };
+// true: there is one. false: this is the newest. null: no answer
+async function updLook() {
+  if (UPD.on) return true; if (!updCan() || UPD.asking) return null; UPD.asking = true; let r = null;
+  try {
+    const v = await updGet('ver.json'); r = v.b > window.COOS_BUILT; const N = await updGet('news.json').catch(() => []), first = N[0] ? N[0].h : '';
+    if (!r) UPD.had = first; else { const k = UPD.had == null ? -1 : N.findIndex(n => n.h === UPD.had); UPD.what = N.slice(0, clamp(k, 0, 2)).map(n => n.h).join('. '); UPD.on = true; UPD.rest = 0; updSigns(); }
+  } catch (e) { /* no internet, or a copy without the list */ }
+  UPD.asking = false; return r;
+}
+// what would be lost by it, in words
+function updBusy() {
+  if (GAME.br || BR.on) return 'You leave the match'; if (NET.race && NET.race.me) return 'You leave the race'; if (NET.chase && (NET.chase.run === NET.id || CR.chase)) return 'You leave the chase'; const m = GAME.mission;
+  if (m || SHIFT.on || MG.on) return m && /race|lap|sprint/i.test(m.type || '') ? 'You leave the race' : 'Your job ends without pay'; if (CR.loot > 0) return 'You lose the money you are carrying'; if (CR.stars > 0 || CR.out) return 'You leave the chase';
+  if (CR.duty) return 'Your shift ends'; if (WS.cas) return 'Your bet on the table is gone'; return '';
+}
+const updHands = () => GAME.state !== 'drive' && GAME.state !== 'menu' && GAME.state !== 'pause' || FSH.on || WATCH.id || driven() || car.flying || car.fly || !$('board').hidden;      // not lost by it, but no moment for a sign either
+function updSigns() {
+  const on = UPD.on && !UPD.gone; $('updm').hidden = $('updp').hidden = !on; if (on) $('appsign').hidden = true; if (on && UI.mob && $('updm').parentNode !== $('mrig')) $('mrig').prepend($('updm')); const up = on && UPD.show > 0 && GAME.state === 'drive'; if ($('upd').hidden === up) { $('upd').hidden = !up; if (up) { $('updw').textContent = UPD.what ? 'New: ' + UPD.what : 'You come back right here'; blip((c, t) => { for (const [f, d] of [[660, 0], [880, 0.11]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.09, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.35); o.connect(g); g.connect(AU.master); o.start(t + d); o.stop(t + d + 0.4); } }); } }
+}
+function updTick() {      // once a second
+  if (!updCan() || GAME.state === 'load' || UPD.gone) return; if (NET.state === 'on' && UPD.net === 'dial') UPD.t = Math.min(UPD.t, 4); if (NET.state === 'on' || NET.state === 'dial' && UPD.net) UPD.net = NET.state;      // a server that comes back often has something new
+  if (!UPD.on && --UPD.t <= 0 && !document.hidden) { UPD.t = 170; if (APPH) appTell({ t: 'check' }); updLook(); } if (!UPD.on) return;
+  UPD.free = updBusy() || updHands() ? 0 : UPD.free + 1; if (UPD.after && UPD.free > 2) return updGo(); if (UPD.free === 3 && UPD.rest <= 0 && GAME.state === 'drive') { UPD.show = 24; UPD.rest = 600; } if (!UPD.free) UPD.show = 0; UPD.show--; UPD.rest--; if (UPD.free > 3 && UPD.rest <= 0) UPD.free = 2; updSigns();
+}
+setInterval(updTick, 1000);
+if (APPH) APPH.addEventListener('message', e => { const m = e.data; if (m && m.t === 'state' && (m.st === 'new' || m.st === 'ready') && GAME.state !== 'load') updLook(); });
+
+function updAsk() {
+  if (!UPD.on || UPD.gone) return; const w = updBusy(); if (!w) return updGo(); if (GAME.state === 'drive' && !GAME.br) openPause('jobs'); const B = $('updask'), btn = (t, c, f) => { const b = uiEl('button', c, t); b.onclick = f; return b; }, off = () => { B.hidden = true; };
+  B.innerHTML = ''; const win = uiEl('div', 'win'); win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Update now'); const later = btn('When I am done', 'go', () => { UPD.after = true; off(); if (GAME.state === 'pause') closePause(); toast('Later, then', 'It updates by itself when you are done'); });
+  win.append(uiEl('header', '', uiEl('b', '', 'Update now')), uiEl('p', 'note', `${w} if you update right now. Everything else is kept`), uiEl('div', 'row', later, btn('Update now', 'ghost', updGo), btn('Cancel', 'ghost', off))); B.append(win); B.hidden = false; later.focus();
+}
+// save, write down where you are, and open the page again
+function updGo() {
+  if (UPD.gone) return; UPD.gone = true; const F = FOOT.on, P = FOOT.park, own = p => p && GAME.owned.has(p.id), r = n => +(+n).toFixed(2), go = GAME.state !== 'menu' && GAME.state !== 'load' && !GAME.br;
+  const q = { t: Date.now(), n: 0, upd: 1, go, x: r(car.x), y: r(car.y), z: r(car.z), yaw: r(car.yaw), id: car.id, foot: F ? 1 : 0, park: F && own(P) ? [P.x, P.y, P.z, P.yaw].map(r) : 0, fl: car.flying ? 1 : 0, ev: car.fly === 1 ? 1 : 0, v: r(car.vf || 0), mode: camState.mode, cy: r(F ? FOOT.cam.yaw : camState.yaw), dest: NAV.dest && !GAME.mission && !SHIFT.on ? [...NAV.dest.map(r), NAV.label] : 0, room: NET.want && NET.kind === 'world' ? NET.code : '', what: UPD.what };
+  try { save(); sessionStorage.setItem('coosdrive.back', JSON.stringify(q)); } catch (e) { /* storage blocked: it starts on the front page */ } try { if (P2.room) P2.room.close(); } catch (e) { /* not hosting */ }
+  $('updask').hidden = $('upd').hidden = true; $('load').hidden = false; $('loadmsg').textContent = 'Getting the new version\u2026'; runMark(false); setTimeout(() => location.reload(), 450);
+}
+// the other side of it
+function updBack(q) {
+  if (q.go) {
+    startDriving(); const P = q.park, put = (x, y, z, yaw) => { placeCar(x, z, yaw); const h = surfaceAt(x, z, y + 1).h; car.y = Math.abs(h - y) < 6 || y < h ? h : y; }, same = car.id === q.id;
+    if (!q.foot) { if (q.fl && same && car.spec.kind === 'plane') { placeCar(q.x, q.z, q.yaw); Object.assign(car, { y: q.y, flying: true, vf: q.v, speed: q.v, vx: -Math.sin(q.yaw) * q.v, vz: -Math.cos(q.yaw) * q.v, thp: 1, thr: 1 }); } else if (!car.spec.kind || same) { put(q.x, q.y, q.z, q.yaw); if (q.ev && same && car.spec.flies) { car.y = Math.max(car.y, q.y); evFly(true); } } else { const n = nearestNode(q.x, q.z, 4, 3000); if (n >= 0) footStart(W.nx[n], W.nz[n], undefined, q.yaw); } if (q.mode >= 0) camState.mode = q.mode; camState.yaw = q.cy; }
+    else { if (P && !noCar()) put(P[0], P[1], P[2], P[3]); const K = P && !noCar() ? { x: car.x, y: car.y, z: car.z, yaw: car.yaw, pitch: 0, roll: 0, id: car.id, len: car.spec.len, wid: car.spec.wid || car.spec.len * 0.3, kind: car.spec.kind || 'car' } : null; footStart(q.x, q.z, q.y, q.yaw); FOOT.park = K; if (!K && car.model) car.model.group.visible = false; FOOT.cam.yaw = q.cy; updateTips(); }
+    if (q.dest) setDestination(q.dest[0], q.dest[1], q.dest[2]);
+  }
+  if (q.room) goOnline('world', q.room, true); setTimeout(() => toast('Updated', q.what || (q.go ? 'You are right where you were' : 'You have the newest version')), 900);
+}
+// Settings: which one this is, and a button to look for a newer one
+function updRow() {
+  if (!updCan() || !window.COOS_BUILT) return ''; const d = new Date(window.COOS_BUILT * 1000), say = uiEl('small', '', `This one is from ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`), b = uiEl('button', UPD.on ? 'go' : 'ghost', UPD.on ? 'Update now' : 'Check for updates');
+  b.onclick = async () => { if (UPD.on) return updAsk(); b.disabled = true; say.textContent = 'Looking'; if (APPH) { appTell({ t: 'check' }); await new Promise(r => setTimeout(r, 3500)); } const k = await updLook(); b.disabled = false; say.textContent = k ? 'A new version is ready' : k === false ? 'You have the newest version' : 'No answer. Check your internet and try again'; if (k) { b.className = 'go'; b.textContent = 'Update now'; } }; return uiEl('div', 'updrow', uiEl('div', '', uiEl('b', '', 'Version'), say), b);
+}
+addEventListener('keydown', e => { if (e.repeat) return; const B = $('updask'); if (!B.hidden) { if (e.code === 'Escape') { B.hidden = true; e.preventDefault(); e.stopImmediatePropagation(); } return; } if (e.code !== 'KeyU' || !UPD.on || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || PNO.on || GAME.br || !/^(drive|menu|pause)$/.test(GAME.state)) return; e.preventDefault(); updAsk(); }, true);
+$('updb').onclick = $('updm').onclick = $('updp').onclick = updAsk; $('updx').onclick = () => { UPD.show = 0; updSigns(); canvas.focus(); };
 
 </script>
 </body>

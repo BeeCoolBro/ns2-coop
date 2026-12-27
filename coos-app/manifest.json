@@ -1,9 +1,9 @@
 {
-"v": 1798337385,
+"v": 1798338937,
 "files": {
 "coos-drive.html": [
-4424876,
-"fa80f9fef3e5dffb19dd670815bce7f365f2b2a491441623b5876420e3a35e6d"
+4437209,
+"9324602a16634cb7f05936ba8a651bedef5551f50bf1a0ea957eb5606e80ee57"
 ],
 "coos-data/big.18895cd0b9.bin": [
 7664353,
@@ -106,8 +106,8 @@
 "cfed343345c655b54878575bac63ed5a4bfe72ccc10867ef48e6c1877f55b8f1"
 ],
 "coos-app/news.json": [
-9966,
-"ccb2e2c5fc991e5e7d1f710c965586f0c8eb7dd2fafa784a19a2b269596beda4"
+10296,
+"cd5c2e1e34af83d3a51532ad2f20d56b760107d5e0a17188d0417fb24b5f4c8f"
 ],
 "coos-app/night.webp": [
 87738,
@@ -116,6 +116,10 @@
 "coos-app/sunset.webp": [
 116946,
 "f97dd55047c127c276a0969fd3b94797c804222ea8a7a58e19e46b2df5a9e93e"
+],
+"coos-app/ver.json": [
+18,
+"06fca04dc5ebd889fd1d68d67f8a0561a127b2433ed1c35a6b3b5c4492113f5c"
 ]
 }
 }
