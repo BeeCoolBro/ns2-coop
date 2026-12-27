@@ -55,6 +55,14 @@ except Exception as e:
     coos_relay = None
     print('!! coos_relay.py could not be loaded (%s): Coos Bay Drive online is off' % e, flush=True)
 
+# And beside it: the next version, lying ready until the players have voted for it, and the bug reports they send.
+try:
+    import coos_release
+    import coos_reports
+except Exception as e:
+    coos_release = coos_reports = None
+    print('!! coos_release.py or coos_reports.py could not be loaded (%s): no votes, no bug reports' % e, flush=True)
+
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = 'index.html'              # BeeSide Studio's: the way into both
@@ -2315,9 +2323,31 @@ COOS = coos_relay and coos_relay.Arena(
     resets=coos_relay.Resets(gh, LINKS_REPO, urllib.parse.quote(LINKS_BRANCH, safe=''), lambda: make_branch(), log))
 
 
+COOS_NEXT = COOS and coos_release and coos_release.Release(
+    HERE, gh, LINKS_REPO, urllib.parse.quote(LINKS_BRANCH, safe=''), lambda: make_branch(), log, COOS, GITHUB_TOKEN, land=os.environ.get('COOS_LAND', '1') != '0')
+COOS_REPORTS = False            # bug reports open together with the big update: then True
+COOS_BUGS = COOS_REPORTS and COOS and coos_reports and coos_reports.Reports(gh, LINKS_REPO, os.environ.get('COOS_REPORT_KEY') or GITHUB_TOKEN, log, GITHUB_TOKEN)
+if COOS_NEXT:
+    COOS.release = COOS_NEXT
+
+
+def coos_next(op, me):
+    """The owner's part about the next version: how things stand, ask everybody, send it anyway, call it off, take it back."""
+    if not COOS_NEXT:
+        return 400, {'ok': False, 'why': 'op'}
+    act = {'rel': None, 'rel-ask': COOS_NEXT.begin, 'rel-anyway': COOS_NEXT.anyway, 'rel-stop': COOS_NEXT.stop, 'rel-back': COOS_NEXT.back}
+    if op not in act:
+        return 400, {'ok': False, 'why': 'op'}
+    done = act[op]() if act[op] else True
+    if done is not True:
+        return 409, {'ok': False, 'why': done}
+    return 200, dict(COOS_NEXT.panel(coos_relay.Resets.who(me)), bugs=COOS_BUGS.new() if COOS_BUGS else 0)
+
+
 def coos_admin(ip, key, raw):
     """The owner's panel in the game: the dev key, checked every time, then {op: 'list'}
-    or {op: 'reset', who: a player or 'all', buoys: whether those go too}."""
+    or {op: 'reset', who: a player or 'all', buoys: whether those go too}; 'rel...' and
+    'report...' are the next version and the bug reports."""
     now = time.time()
     with BB_LOCK:                   # wrong keys are counted together with the ones typed into Bounce Brawl
         f = BB_ADMIN_FAILS.get(ip)
@@ -2339,6 +2369,11 @@ def coos_admin(ip, key, raw):
         return 400, {'ok': False, 'why': 'op'}
     if msg.get('op') == 'list':
         return 200, dict(COOS.people(coos_relay.Resets.who(msg.get('me'))), ok=True, saves=bool(GITHUB_TOKEN))
+    op = msg.get('op') if isinstance(msg.get('op'), str) else ''
+    if op.startswith('rel'):
+        return coos_next(op, msg.get('me'))
+    if op.startswith('report') and COOS_BUGS:
+        return COOS_BUGS.order(op, msg) or (400, {'ok': False, 'why': 'op'})
     who = msg.get('who')
     if msg.get('op') != 'reset' or not isinstance(who, str) or not (who == 'all' or re.fullmatch(r'[0-9a-f]{16}', who)):
         return 400, {'ok': False, 'why': 'op'}
@@ -2409,7 +2444,10 @@ class Handler(SimpleHTTPRequestHandler):
             path = '/' + COOSDRIVE
         elif route in ('/chess', '/chess/'):
             path = '/' + CHESS_PAGE
-        return SimpleHTTPRequestHandler.translate_path(self, path)
+        p = SimpleHTTPRequestHandler.translate_path(self, path)
+        if COOS_NEXT:           # the next version of Coos Drive: not there, or in the place of this one
+            p = COOS_NEXT.file(p, (self.headers.get('User-Agent') or '') == 'CoosDrive') or os.path.join(HERE, 'coos-next', '-')
+        return p
 
     def end_headers(self):
         # an ISOLATED page is cross-origin isolated, and so may be the game in it
@@ -2483,6 +2521,22 @@ class Handler(SimpleHTTPRequestHandler):
             COOS.resets.load()
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('p', [''])[0]
             return self.send_json(200, {'rs': COOS.resets.news(coos_relay.Resets.who(q))})
+        if route == '/api/coos-next' and COOS_NEXT:
+            return self.send_json(200, COOS_NEXT.brief())
+        if route.startswith('/coos-bug/') and COOS_BUGS:
+            # a bundle the owner's app asked for: an address nobody can guess, good for three minutes
+            hit = COOS_BUGS.link(route[10:])
+            if not hit:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', 'attachment; filename="%s"' % hit[0])
+            self.send_header('Content-Length', str(len(hit[1])))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(hit[1])
+            return
         if route == '/api/ideas':
             # the owner's list; nobody else is shown anyone's ideas
             if not owner_ok(self.headers.get('X-Dev-Key') or ''):
@@ -2557,7 +2611,42 @@ class Handler(SimpleHTTPRequestHandler):
         self.forever = route.startswith('/coos-data/') and os.path.isfile(self.translate_path(route))
         if route.endswith('.mp4') and route.startswith('/coos-') and self.headers.get('Range') and self.part(route):
             return
+        if route.startswith('/coos-') and COOS_NEXT and self.stand_in():
+            return
         return SimpleHTTPRequestHandler.do_GET(self)
+
+    def stand_in(self):
+        """A file of the new version at the old one's address. Both may carry the same date (that of the deploy), so a
+        browser that asks 'changed since?' must not be told no: this answers by a mark instead of the date."""
+        path = self.translate_path(self.path)
+        if path.endswith('coos-drive.html') and COOS_NEXT.unsure():
+            self.revalidate = False
+            self.send_response(503)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(coos_release.WAIT)))
+            self.send_header('Retry-After', '3')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(coos_release.WAIT)
+            return True
+        mark = COOS_NEXT.stands_in(path)
+        if not mark or not os.path.isfile(path):
+            return False
+        tag = '"%s"' % mark
+        if self.headers.get('If-None-Match') == tag:
+            self.send_response(304)
+            self.send_header('ETag', tag)
+            self.end_headers()
+            return True
+        with open(path, 'rb') as f:
+            body = f.read()
+        self.send_response(200)
+        self.send_header('Content-Type', self.guess_type(path))
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('ETag', tag)
+        self.end_headers()
+        self.wfile.write(body)
+        return True
 
     def part(self, route):
         """A stretch of a film (Range: bytes=a-b): Safari plays no other way, and it
@@ -2624,7 +2713,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_OPTIONS(self):
         self.revalidate = False
         self.isolate = False
-        if self.path.split('?')[0] in ('/api/links', '/api/lyrics', '/api/suggest', '/api/idea', '/api/ideas', '/api/play', '/api/coos-admin'):
+        if self.path.split('?')[0] in ('/api/links', '/api/lyrics', '/api/suggest', '/api/idea', '/api/ideas', '/api/play', '/api/coos-admin', '/api/coos-report'):
             self.send_response(204)
             self.cors()
             self.send_header('Content-Length', '0')
@@ -2647,6 +2736,28 @@ class Handler(SimpleHTTPRequestHandler):
                 self.close_connection = True
                 return self.send_json(400, {'ok': False})
             code, reply = play_post(self.client_ip(), self.rfile.read(n))
+            return self.send_json(code, reply)
+        if route == '/api/coos-report' and COOS_BUGS:
+            # a bug report: a picture and a few words, half a megabyte at most, three at a time
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n <= 0 or n > coos_reports.BODY or 'coos-drive' in closed_places():
+                self.close_connection = True
+                return self.send_json(413 if n > coos_reports.BODY else 400, {'ok': False, 'why': 'bad'})
+            if not COOS_BUGS.at_once.acquire(blocking=False):
+                self.close_connection = True
+                return self.send_json(503, {'ok': False, 'why': 'busy', 'wait': 20})
+            try:
+                self.connection.settimeout(60)
+                code, reply = COOS_BUGS.post(self.client_ip(), self.rfile.read(n))
+                self.connection.settimeout(None)
+            except OSError:         # it stopped in the middle
+                self.close_connection = True
+                return
+            finally:
+                COOS_BUGS.at_once.release()
             return self.send_json(code, reply)
         if route == '/api/coos-admin' and COOS:
             try:
@@ -3258,6 +3369,8 @@ def main():
     threading.Thread(target=brawl_loop, daemon=True).start()
     if COOS:
         threading.Thread(target=COOS.resets.load, daemon=True).start()
+    if COOS_NEXT:
+        COOS_NEXT.start()
     if CHESS is not None:
         threading.Thread(target=CHESS.loop, daemon=True).start()
     if not os.environ.get('RENDER'):

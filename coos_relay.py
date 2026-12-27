@@ -8,7 +8,10 @@ computer players of a battle royale, the storm, who won).
 Text frames, a letter and then JSON:
   from a player                              to a player
   J {n name, k world|br|duel, c code or 'NEW',    W {id, k, c, h host, k0 room state, m [[id, name, dress]..]}
-     d dress}                                X {why}            could not join
+     d dress, v version, u can it vote      X {why}            could not join
+     (0 no, 1 page, 2 app, 3 app that is
+     still fetching, 4 a file), b its build,
+     e 1: the owner's early copy}
   S [..]   where I am (numbers, short words) B {t, s [[id, state]..], g host's list}
   D {..}   my car and clothes changed        M {h, m}           who is here now
   E {..}   something happened                E {i from, e event}
@@ -18,6 +21,7 @@ Text frames, a letter and then JSON:
   L 0|1    host only: closed to newcomers
   A 0|1    my tab is hidden (never host then)
                                            R [..]             the owner reset games (see Resets)
+  V {n, y 1|0}  my vote, or {u}               V {s ..}           the vote on the next version (coos_release.py)
   P ..     ping                              P ..               the same back
 """
 import base64
@@ -54,6 +58,11 @@ def safe(v, depth=0):
     if depth < 5 and isinstance(v, dict):
         return {k: safe(x, depth + 1) for k, x in list(v.items())[:60] if isinstance(k, str) and WORD.match(k)}
     return None
+
+
+def fam(ver):
+    """From version 7 on, copies of the game only meet copies of the same version, in the open world as well."""
+    return ver if ver >= 7 else 0
 
 
 def dumps(o):
@@ -159,6 +168,7 @@ class Peer(object):
         self.id, self.name, self.dress, self.room = 0, 'Player', {}, None
         self.state, self.away, self.alive = None, False, True
         self.who = ''               # a hash of the id in their save; empty: a copy of the game from before resets
+        self.can, self.built, self.early = 0, 0, False      # can it show a vote and change over; which build it is
         self.last = self.joined = time.time()
         self.tokens, self.at = 80.0, time.time()
         self.said, self.last_said = deque(maxlen=6), ''
@@ -210,6 +220,7 @@ class Arena(object):
     def __init__(self, clean_name, clean_text, muted, log, resets=None):
         self.clean_name, self.clean_text, self.muted, self.log = clean_name, clean_text, muted, log
         self.resets, self.seen = resets, {}         # who -> [name, when they were last here], only in memory
+        self.release = None                         # coos_release.Release, if the server has it
         self.lock = threading.RLock()
         self.rooms, self.next_id, self.ticker = [], 1, None
 
@@ -225,9 +236,9 @@ class Arena(object):
             if c not in used:
                 return c
 
-    # matches only bring together copies of the game of the same version (ver); the open world takes everybody
-    def find(self, kind, code, ver=0):
-        ver = 0 if kind == 'world' else ver
+    # matches only bring together copies of the game of the same version (ver); the open world too, from version 7 on
+    def find(self, kind, code, ver=0, can=0):
+        ver = fam(ver) if kind == 'world' else ver
         if code:
             code = code.upper()
             if code == 'NEW':
@@ -235,9 +246,13 @@ class Arena(object):
                 self.rooms.append(r)
                 return r, None
             for r in self.rooms:
-                if r.code == code:
+                if r.code == code and fam(r.ver) == fam(ver):
                     return (None, 'full') if len(r.peers) >= KINDS[r.kind] else (r, None)
-            return None, 'nocode'
+            if self.release and self.release.carried(code, fam(ver) or can):     # open when the version changed: the first one back opens it again
+                r = Room(kind, code, ver)
+                self.rooms.append(r)
+                return r, None
+            return None, 'ver' if fam(ver) and any(r.code == code for r in self.rooms) else 'nocode'
         for r in self.rooms:
             if r.kind == kind and r.ver == ver and r.code is None and not r.locked and len(r.peers) < KINDS[kind]:
                 return r, None
@@ -268,7 +283,9 @@ class Arena(object):
             here = [q for r in self.rooms for q in r.peers]
             if len(here) >= MAX_PEERS or sum(q.ip == p.ip for q in here) >= MAX_PER_IP:
                 return p.send('X' + dumps({'why': 'full'}))
-            r, why = self.find(kind, code[:8], ver)
+            u, b = j.get('u'), j.get('b')
+            p.can, p.built, p.early = u if type(u) is int and 0 <= u <= 4 else 0, b if type(b) is int and 0 <= b < 10 ** 11 else 0, j.get('e') == 1
+            r, why = self.find(kind, code[:8], ver, p.can)
             if r is None:
                 return p.send('X' + dumps({'why': why}))
             p.id = self.next_id
@@ -289,10 +306,17 @@ class Arena(object):
             rs = self.resets and self.resets.news(p.who)
             if rs:
                 hello['rs'] = rs
+            if self.release and self.release.since():
+                hello['rl'] = self.release.since()
+            if self.release and p.can and self.release.waiting():
+                hello['nx'] = self.release.waiting()
             if self.ticker is None or not self.ticker.is_alive():
                 self.ticker = threading.Thread(target=self.run, daemon=True)
                 self.ticker.start()
         p.send('W' + dumps(hello))
+        news = self.release and self.release.hello(p)
+        if news:
+            p.send('V' + dumps(news))
         self.tell(r)
         self.log('coos: %s joined a %s room (%d in it)' % (p.name, r.kind, len(r.peers)))
 
@@ -320,6 +344,13 @@ class Arena(object):
         for p in to:
             p.send('R' + dumps(self.resets.news(p.who)))
         return len(to)
+
+    def every(self, text):
+        """To every game that can show a vote, in all rooms."""
+        with self.lock:
+            to = [p for r in self.rooms for p in r.peers if p.can]
+        for p in to:
+            p.send(text)
 
     def drop(self, p):
         p.alive = False
@@ -391,7 +422,7 @@ class Arena(object):
                 to = [q for q in r.peers if q.id == v.get('to')]
             for q in to:
                 q.send('E' + dumps({'i': p.id, 'e': safe(v.get('e'))}))
-        elif k == 'D' and isinstance(v, dict) and len(body) <= 1500:
+        elif k == 'D' and isinstance(v, dict) and len(body) <= 3000:
             p.dress = safe(v)
             self.tell(r)
         elif k in 'GKL' and r.host is p:
@@ -408,6 +439,8 @@ class Arena(object):
                 self.pick_host(r)
             if r.host is not was:
                 self.tell(r)
+        elif k == 'V' and isinstance(v, dict) and self.release:
+            self.release.hear(p, v)
 
     def pass_on(self, r, p, v):
         text = 'E' + dumps({'i': p.id, 'e': safe(v)})

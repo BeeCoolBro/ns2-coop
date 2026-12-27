@@ -8090,7 +8090,7 @@ function autoOnline() { if (GAME.auto === false || NET.blocked || NET.state !== 
 function goOnline(kind = 'world', code = '', quiet = false) { goOffline(true); NET.quiet = quiet; NET.want = { kind, code }; NET.tries = 0; dial(); }
 function dial() {
   const w = NET.want; if (!w) return; NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : NET.tries ? 'Waking the server. This can take a minute' : 'Connecting'; netAsk(); let ws; try { ws = netDial(); } catch (e) { NET.state = 'off'; NET.want = null; NET.note = 'This page is not allowed to connect. Online play works in the downloaded game file'; netUI(); return; }
-  NET.ws = ws; const T = setTimeout(() => ws.close(), 25000); ws.onopen = () => { clearTimeout(T); NET.off = null; NET.sentName = netName(); netSend('J', { n: netName(), k: w.kind, c: w.code, v: NETV, p: GAME.pid, d: myDress() }); }; ws.onmessage = m => { try { netHear(m.data); } catch (e) { console.error(e); } };
+  NET.ws = ws; const T = setTimeout(() => ws.close(), 25000); ws.onopen = () => { clearTimeout(T); NET.off = null; NET.sentName = netName(); netSend('J', { n: netName(), k: w.kind, c: w.code, v: NETV, p: GAME.pid, d: myDress(), ...relJ() }); }; ws.onmessage = m => { try { netHear(m.data); } catch (e) { console.error(e); } };
   ws.onclose = () => { clearTimeout(T); if (NET.ws !== ws) return; NET.ws = null; const was = NET.state; dropPeers(); if (!NET.want) { NET.state = 'off'; netUI(); return; } if (was === 'on') NET.tries = 0; if (++NET.tries > 3) netFell(); if (NET.tries > 7) { NET.state = 'off'; NET.want = null; NET.hold = 40; NET.note = 'No answer from the server. Trying again in a moment'; netEnd(); netUI(); return; } NET.state = 'dial'; NET.note = netWay() === 'p2p' ? 'Looking for other players' : 'Waking the server. This can take a minute'; if (NET.code) NET.want.code = NET.code; setTimeout(() => { if (NET.want && !NET.ws) dial(); }, Math.min(9000, 1200 * NET.tries)); netUI(); }; netUI();
 }
 function goOffline(quiet) { NET.want = null; const w = NET.ws; NET.ws = null; if (w) w.close(); const was = NET.state; NET.state = 'off'; NET.code = ''; dropPeers(); netEnd(); if (was === 'on' && !quiet) { NET.note = ''; toast('Offline', 'You left the room'); } netUI(); }
@@ -8098,9 +8098,9 @@ function netEnd() { if (NET.race) endNetRace(); if (BR.net) brEnd(); }
 function dropPeers() { for (const p of NET.peers.values()) p.gone(); NET.peers.clear(); }
 function netHear(s) {
   const k = s[0], v = JSON.parse(s.slice(1)); if (k === 'P') { NET.lat = lerp(NET.lat || 80, performance.now() - v, 0.3); return; }
-  if (k === 'X') { NET.want = null; NET.state = 'off'; NET.hold = 6; NET.note = v.why === 'nocode' ? 'No room with that code' : 'That room is full'; const w = NET.ws; NET.ws = null; w.close(); netUI(); toast(NET.note, ''); return; }
-  if (k === 'R') { resetHear(v); return; }
-  if (k === 'W') { if (v.rs) setTimeout(() => resetHear(v.rs), 0); else if (netWay() !== 'p2p') resetAsk(); NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : netWay() === 'p2p' ? 'In the public world' : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
+  if (k === 'X') { NET.want = null; NET.state = 'off'; NET.hold = 6; NET.note = v.why === 'nocode' ? 'No room with that code' : v.why === 'ver' ? 'That room plays another version of the game' : 'That room is full'; const w = NET.ws; NET.ws = null; w.close(); netUI(); toast(NET.note, ''); return; }
+  if (k === 'R') { resetHear(v); return; } if (k === 'V') { relHear(v); return; }
+  if (k === 'W') { relHello(v); if (v.rs) setTimeout(() => resetHear(v.rs), 0); else if (netWay() !== 'p2p') resetAsk(); NET.state = 'on'; NET.tries = 0; if (v.t != null) NET.off = v.t - performance.now(); NET.id = v.id; NET.kind = v.k; NET.code = v.c; NET.k0 = v.k0; NET.note = ''; roster(v); clockJoin(v); if (!(NET.quiet && GAME.state === 'menu')) toast(v.k === 'br' ? 'Battle royale lobby' : v.k === 'duel' ? '1v1 lobby' : v.c ? `Private room ${v.c}` : netWay() === 'p2p' ? 'In the public world' : 'On the public server', v.m.length > 1 ? `${v.m.length - 1} other${v.m.length > 2 ? 's' : ''} here` : v.c ? 'Give your friends the code' : 'Nobody else here yet'); if (v.k !== 'world') brJoined(); netUI(); return; }
   if (k === 'M') { roster(v); netUI(); return; }
   if (k === 'B') { const now = performance.now(), o = v.t - now; if (NET.off == null || Math.abs(o - NET.off) > 1500) { netShift(o - (NET.off || 0), NET.off == null); NET.off = o; } else if (o > NET.off) NET.off = o; else NET.off += (o - NET.off) * 0.01; for (const [id, st] of v.s) { const p = NET.peers.get(id); if (p) p.take(v.t, st); } if (v.g && NET.hear.g) NET.hear.g(v.g, v.t); return; }
   if (k === 'E') { const f = NET.hear[v.e && v.e.t]; if (f) f(v.e, v.i, NET.peers.get(v.i)); return; } if (k === 'C') { say(v.n, v.x, v.i === NET.id); const p = NET.peers.get(v.i); if (p) p.speak(v.x); }
@@ -16539,13 +16539,13 @@ class P2Room {
     const p = c.peer; if (typeof s !== 'string' || !s || s.length > 8192) return; const k = s[0], body = s.slice(1); if (p) { const t = performance.now(); p.last = t; p.tok = Math.min(80, p.tok + (t - p.at) * 0.045); p.at = t; if (p.tok < 1) return; p.tok--; } if (k === 'P') { c.send('P' + body.slice(0, 24)); return; }
     if (k === 'C') { if (p) this.say(p, body); return; } let v; try { v = body ? JSON.parse(body) : null; } catch (e) { return; } if (k === 'J') { if (!p && v && typeof v === 'object') this.join(c, v); return; } if (!p) return;
     if (k === 'S' && Array.isArray(v) && v.length <= 32) p.state = p2Safe(v).filter(x => typeof x !== 'object'); else if (k === 'E' && v && body.length <= 2048) { const t = 'E' + JSON.stringify({ i: p.id, e: p2Safe(v) }); for (const q of this.peers) if (q !== p && q.conn) q.conn.send(t); }
-    else if (k === 'T' && v && body.length <= 2048) { const q = this.peers.find(q => q.id === v.to); if (q && q.conn) q.conn.send('E' + JSON.stringify({ i: p.id, e: p2Safe(v.e) })); } else if (k === 'D' && v && body.length <= 1500) { p.dress = p2Safe(v); this.tell(); }
+    else if (k === 'T' && v && body.length <= 2048) { const q = this.peers.find(q => q.id === v.to); if (q && q.conn) q.conn.send('E' + JSON.stringify({ i: p.id, e: p2Safe(v.e) })); } else if (k === 'D' && v && body.length <= 3000) { p.dress = p2Safe(v); this.tell(); }
     else if (k === 'A') { p.away = !!v; const h = this.host; this.pick(); if (h !== this.host) this.tell(); } else if (this.host === p) { if (k === 'G') this.g = p2Safe(v); else if (k === 'K') { this.k = p2Safe(v); this.line(); } else if (k === 'L') { this.locked = !!v; this.line(); this.advert(); } }
   }
   say(p, x) { x = p2Text(x); const t = performance.now(); if (!x || x === p.lastSaid || p.said.length === 6 && t - p.said[0] < 12000) return; p.said.push(t); if (p.said.length > 6) p.said.shift(); p.lastSaid = x; const s = 'C' + JSON.stringify({ i: p.id, n: p.name, x }); for (const q of this.peers) if (q.conn) q.conn.send(s); }
   close() { if (this.dead) return; this.dead = true; if (this.clock) this.clock.terminate(); clearInterval(this.iv); P2.mq && P2.mq.unsub(this.topic); for (const p of this.peers) if (p.conn && p.p2 !== P2.me) { p.conn.send('~{"bye":1}'); const c = p.conn; setTimeout(() => c.close(), 250); } if (P2.room === this) P2.room = null; }
 }
-const p2Lobby = (kind, ver, code) => topicOf(code ? 'c' + code : 'r' + kind + (kind === 'world' ? 0 : ver));
+const p2Lobby = (kind, ver, code) => topicOf(code ? 'c' + code + (ver > 6 ? ver : '') : 'r' + kind + (kind === 'world' && ver < 7 ? 0 : ver));      // from version 7 on, only the same version meets
 // one line between two games: a sure one for what must arrive, a quick one for where everybody is
 class P2Link {
   constructor(pc) { this.pc = pc; pc.addEventListener('connectionstatechange', () => { if (/failed|closed/.test(pc.connectionState)) this.gone(); else if (pc.connectionState === 'disconnected') setTimeout(() => { if (pc.connectionState === 'disconnected') this.gone(); }, 4000); }); }
@@ -16565,7 +16565,7 @@ class P2Socket {
   // who is out there? every room answers within a moment
   look(topic, ms, room, early) { return new Promise(r => { const L = new Map(), done = () => { clearInterval(iv); clearTimeout(T); if (!P2.room || P2.room.topic !== topic) P2.mq && P2.mq.unsub(topic); r([...L.values()]); }, ask = () => P2.mq && P2.mq.pub(topic, { q: 1, h: P2.me, ...(room ? { r: room } : {}) }), T = setTimeout(done, ms), iv = setInterval(ask, 900); P2.mq.sub(topic, m => { if (!m.a || m.h === P2.me || !/^[0-9a-f]{16}$/.test(m.h) || typeof m.k !== 'string' || typeof m.r !== 'string') return; L.set(m.h, m); if (early && early(m)) done(); }); ask(); }); }
   async find() {
-    const j = this.j, kind = P2MAX[j.k] ? j.k : 'world', ver = kind === 'world' ? 0 : j.v | 0; let code = String(j.c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
+    const j = this.j, kind = P2MAX[j.k] ? j.k : 'world', ver = kind === 'world' && j.v < 7 ? 0 : j.v | 0; let code = String(j.c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
     if (code === 'NEW') { code = Array.from(crypto.getRandomValues(new Uint8Array(4)), x => P2CODE[x % 20]).join(''); return this.hold({ kind, ver, code }); }
     for (let k = 0; k < 4 && this.readyState === 1; k++) {
       const T = Date.now(), L = (await this.look(p2Lobby(kind, ver, code), code ? 3200 : 1500, null, code ? () => true : null)).filter(m => !(P2.bad.get(m.h) > T)).sort((a, b) => b.n - a.n || (a.r < b.r ? -1 : 1)), O = L.filter(m => m.n < m.m && (!m.l || code)); if (this.readyState !== 1) return;
@@ -20086,6 +20086,7 @@ const OWNROOM = { world: 'In the world', br: 'In a battle royale', duel: 'In a 1
 const agoT = s => s < 90 ? 'Left a minute ago' : s < 5400 ? `Left ${Math.round(s / 60)} minutes ago` : s < 172800 ? `Left ${Math.round(s / 3600)} hours ago` : `Left ${Math.round(s / 86400)} days ago`;
 function ownTab(list) {
   list.className = 'netp own'; if (!OWN.ok) { list.append(uiEl('p', 'lede', 'Type the dev key in Settings to open this')); return; }
+  relOwn(list); if (typeof repOwn === 'function') repOwn(list); list.append(uiEl('h3', 'ghead', 'Resets'));
   const say = uiEl('p', 'lede osay', OWN.say), all = uiEl('div', 'pl'), sb = uiEl('div', 'seg'), body = uiEl('div'); OWN.say = ''; say.setAttribute('role', 'status');
   const ab = uiEl('button', 'ghost red', 'Reset everyone'); ab.onclick = () => ownAsk('all', 'everyone', say, load); all.append(uiEl('b', '', 'Every player'), uiEl('span', 'dimt', 'Offline ones too, the next time they play'), ab);
   seg(sb, [[0, 'Keep their buoys'], [1, 'Take the buoys too']], OWN.buoys ? 1 : 0, v => { OWN.buoys = !!+v; });
@@ -21351,7 +21352,7 @@ const updCan = () => !!window.COOS_FILES && !window.claude && /^https?:$/.test(l
 async function updLook() {
   if (UPD.on) return true; if (!updCan() || UPD.asking) return null; UPD.asking = true; let r = null;
   try {
-    const v = await updGet('ver.json'); r = v.b > window.COOS_BUILT; const N = await updGet('news.json').catch(() => []), first = N[0] ? N[0].h : '';
+    const v = await updGet('ver.json'); r = relNewer(v); const N = await updGet('news.json').catch(() => []), first = N[0] ? N[0].h : '';
     if (!r) UPD.had = first; else { const k = UPD.had == null ? -1 : N.findIndex(n => n.h === UPD.had); UPD.what = N.slice(0, clamp(k, 0, 2)).map(n => n.h).join('. '); UPD.on = true; UPD.rest = 0; updSigns(); }
   } catch (e) { /* no internet, or a copy without the list */ }
   UPD.asking = false; return r;
@@ -21384,7 +21385,7 @@ function updGo() {
   if (UPD.gone) return; UPD.gone = true; const F = FOOT.on, P = FOOT.park, own = p => p && GAME.owned.has(p.id), r = n => +(+n).toFixed(2), go = GAME.state !== 'menu' && GAME.state !== 'load' && !GAME.br;
   const q = { t: Date.now(), n: 0, upd: 1, go, x: r(car.x), y: r(car.y), z: r(car.z), yaw: r(car.yaw), id: car.id, foot: F ? 1 : 0, park: F && own(P) ? [P.x, P.y, P.z, P.yaw].map(r) : 0, fl: car.flying ? 1 : 0, ev: car.fly === 1 ? 1 : 0, v: r(car.vf || 0), mode: camState.mode, cy: r(F ? FOOT.cam.yaw : camState.yaw), dest: NAV.dest && !GAME.mission && !SHIFT.on ? [...NAV.dest.map(r), NAV.label] : 0, room: NET.want && NET.kind === 'world' ? NET.code : '', what: UPD.what };
   try { save(); sessionStorage.setItem('coosdrive.back', JSON.stringify(q)); } catch (e) { /* storage blocked: it starts on the front page */ } try { if (P2.room) P2.room.close(); } catch (e) { /* not hosting */ }
-  $('updask').hidden = $('upd').hidden = true; $('load').hidden = false; $('loadmsg').textContent = 'Getting the new version\u2026'; runMark(false); setTimeout(() => location.reload(), 450);
+  $('updask').hidden = $('upd').hidden = true; $('load').hidden = false; $('loadmsg').textContent = 'Getting the new version\u2026'; runMark(false); setTimeout(relOpen, 450);
 }
 // the other side of it
 function updBack(q) {
@@ -23026,6 +23027,216 @@ function updateSignals(dt) {
     const d = Math.hypot(g.x - E.x, g.z - E.z), near = d < 560; if (near && !g.box && !made) { made = 1; sgMake(g); } if (!g.box) continue; if (g.box.visible !== near) g.box.visible = near; if (!near) continue;
     for (const s of [0, 1]) { const c = 2 - (s ? tfLight(g, g.uz, -g.ux) : tfLight(g, g.ux, g.uz)); g.lamps[s].forEach((e, i) => { const v = i === (c === 2 ? 0 : c === 0 ? 2 : 1); if (e && e.visible !== v) e.visible = v; }); }
   }
+}
+
+// ============================================================ the next version: a sign over the road asks everybody, and then everybody goes over together
+// The server runs it (coos_release.py) and says what happens: 'ask' with the count and the clock, 'wait', 'go' with the change, 'no', 'off', 'fail', 'back'. A game only ever answers {n, y: 1 or 0}.
+// No message names an address: a game opens its own page again, and in the Windows app the page with that version's number, which the app has fetched beforehand (coos-app/next-<b>.html).
+// b is a version's build number (COOS_BUILT in its page), r the moment it was sent out from the owner's panel. Never decide by b alone which of two is the newer one: the owner's own app plays builds
+// that are not out yet (COOS_EARLY). This file is also in the version before it (the carrier), so it only uses what both of them have
+const REL = { s: '', n: 0, b: 0, r: 0, h: '', x: '', how: '', end: 0, of: 30, y: 0, no: 0, all: 0, yes: [], nay: [], mine: new Map(), push: false, to: 0, undo: false, next: 0, has: 0, asked: 0, got: 0, up: false, slim: false, out: 0, sec: -1, pad: 0, box: null, heads: new Map(), draw: 0, begun: false, film: 0, did: 0, late: false, look2: 0 };
+
+// ------------------------------------------------------------ what this copy is, and what it knows about a release
+function relMark() { try { const q = JSON.parse(localStorage.getItem('coosdrive.rel') || 'null'); return q && q.b > 0 && q.r > 0 ? q : null; } catch (e) { return null; } }
+// the owner's app with a build that is not out yet. Once the release has reached it, it is a copy like any other. (p24 asks this before anything else here has run)
+function relEarly() { if (!window.COOS_EARLY) return false; const q = relMark(); return !(q && q.r > (window.COOS_BUILT || 0)); }
+// which version it stands for
+const relB = () => window.COOS_EARLY && !relEarly() ? relMark().b : window.COOS_BUILT || 0;
+// how it can change over: 1 a web page, 2 the app with everything here, 3 the app that is still fetching, 4 a file, which cannot
+const relCan = () => !updCan() ? 4 : !APPH ? 1 : window.COOS_EARLY || REL.has && REL.has === (REL.b || REL.next) ? 2 : 3;
+const relJ = () => Object.assign({ u: relCan(), b: relB() }, relEarly() ? { e: 1 } : {});
+// is the version the list names another one than this?
+function relNewer(v) { if (v.r > REL.r) REL.r = v.r; return v.b > (window.COOS_BUILT || 0) || v.r > (window.COOS_BUILT || 0) && v.b !== relB(); }
+const relPage = b => `/coos-app/next-${Math.floor(b)}.html`;
+async function relThere(b) { try { const q = await fetch(relPage(b), { cache: 'no-store' }); if (q.body) q.body.cancel().catch(() => {}); return q.ok; } catch (e) { return false; } }
+// in the app: is the next version's page here already? If not, the app looks at its list
+async function relReady() {
+  const b = REL.b || REL.next; if (!APPH || !b || REL.has === b || REL.look) return; REL.look = true; const ok = await relThere(b); REL.look = false;
+  if (ok) { REL.has = b; netSend('V', { u: relCan() }); } else if (Date.now() - REL.asked > 20000) { REL.asked = Date.now(); appTell({ t: 'check' }); }
+}
+// a window that has tried twice to get there and came back as the old one stays as it is for now
+const relTries = (b, n) => { try { const K = 'coosdrive.reltry', q = JSON.parse(sessionStorage.getItem(K) || 'null'), was = q && q.b === b && Date.now() - q.t < 900000 ? q.n : 0; if (n) sessionStorage.setItem(K, JSON.stringify({ b, n: was + 1, t: Date.now() })); return was; } catch (e) { return 0; } };
+
+// ------------------------------------------------------------ what the server says
+function relHello(v) { if (v.rl > REL.r) REL.r = v.rl; if (v.nx > 0) { REL.next = v.nx; relReady(); } }
+function relHear(v) {
+  if (!v || typeof v !== 'object') return; const int = x => typeof x === 'number' && x > 0 && x < 1e11 ? Math.floor(x) : 0, txt = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', left = clamp(+v.left || 0, 0, 120), now = performance.now();
+  const who = L => (Array.isArray(L) ? L : []).slice(0, 60).filter(Array.isArray).map(q => [int(q[0]), txt(q[1], 20), /^#[0-9a-f]{6}$/i.test(q[2]) ? q[2] : '']), n = int(v.n), b = int(v.b), s = v.s;
+  if (s === 'ask') {
+    if (!n || UPD.gone) return; const fresh = REL.s !== 'ask' || REL.n !== n; if (fresh) REL.did = 0; Object.assign(REL, { s, n, b, h: txt(v.h, 60), x: txt(v.x, 160), end: now + left * 1000, of: clamp(+v.of || 30, 5, 120), all: int(v.all), yes: who(v.yes), nay: who(v.nay), y: int(v.y), no: int(v.no) });
+    if (fresh) { relShow(); relReady(); if (REL.push) { REL.push = false; relVote(true); } } else relDraw();
+    const my = REL.mine.get(n); if (my != null && !(my ? REL.yes : REL.nay).some(q => q[0] === NET.id)) netSend('V', { n, y: my ? 1 : 0 });      // it has not got my answer: the server started anew, or the line broke
+    return;
+  }
+  if (s === 'wait') { if (REL.s === 'ask') { REL.s = s; REL.end = now + 15000; relDraw(); } return; }
+  if (s === 'go' || s === 'out') {
+    if (!b || UPD.gone || b === relB() && !relEarly()) return; if (int(v.r) > REL.r) REL.r = int(v.r); if (relTries(b) > 1) return;
+    Object.assign(REL, { s: 'go', n, b, h: txt(v.h, 60) || REL.h, how: txt(v.how, 8), y: int(v.y), no: int(v.no), end: now + left * 1000, of: Math.max(left, 1), sec: -1, late: false }); relReady(); relShow(); relTune(1); return;
+  }
+  if (s === 'no' || s === 'off' || s === 'fail') { REL.push = false; if (REL.s === 'ask' || REL.s === 'wait') { Object.assign(REL, { s, y: int(v.y), no: int(v.no), end: now + 6000, of: 6 }); relShow(); relTune(0); } return; }
+  if (s === 'back') {      // taken back: the version from before again, with the game as it was then
+    if (!b || UPD.gone || relEarly() || relB() !== b) return; try { sessionStorage.removeItem('coosdrive.reltry'); } catch (e) { /* storage blocked */ } Object.assign(REL, { s: 'go', how: 'back', b, h: '', end: now + 8000, of: 8, sec: -1 }); relShow(); relTune(0);
+  }
+}
+function relVote(y) { if (REL.s !== 'ask') return; const was = REL.mine.get(REL.n); REL.mine.set(REL.n, y); REL.did = performance.now(); netSend('V', { n: REL.n, y: y ? 1 : 0 }); if (was !== y) relTock(y ? 760 : 520, 0.16); relDraw(); }
+
+// ------------------------------------------------------------ going over
+function relGo() {
+  if (UPD.gone) return; if (REL.how === 'back') { REL.undo = true; REL.to = 0; UPD.what = 'The version from before is back'; } else { REL.to = REL.b; relTries(REL.b, 1); UPD.what = REL.h; } relShut(); updGo();
+}
+// the last step of updGo (p119) instead of a plain reload: what is written down now is what the next page goes by
+async function relOpen() {
+  const b = REL.to; MOUSE.cd = false; MOUSE.ct = -9999; if (REL.undo) $('loadmsg').textContent = 'Getting the version from before\u2026';      // (no "leave this page?")
+  if (REL.undo) relUndo(REL.b); else if (b) try { const s = APPH ? BOX.s : inBox(SAVE_KEY); localStorage.setItem('coosdrive.rel', JSON.stringify({ b, r: REL.r })); if (s) localStorage.setItem('coosdrive.before', JSON.stringify({ b, s })); } catch (e) { /* storage blocked: it still changes over */ }
+  if (APPH && b && b !== window.COOS_BUILT && await relThere(b)) { location.replace(relPage(b)); return; }
+  if (APPH && !/\/coos-drive\.html$/.test(location.pathname)) location.replace('/coos-drive.html'); else location.reload();
+}
+// version b was taken back: the game as it was the moment before, for a save of the newer version may hold things this one has never heard of
+function relUndo(b) {
+  GAME.wiped = 1; try { localStorage.removeItem('coosdrive.rel'); localStorage.removeItem('coosdrive.film'); const q = JSON.parse(localStorage.getItem('coosdrive.before') || 'null'); localStorage.removeItem('coosdrive.before'); if (q && q.s && q.b === b) { if (APPH) { BOX.s = q.s; appTell({ t: 'save', s: q.s }); } else localStorage.setItem(SAVE_KEY, q.s); } } catch (e) { /* storage blocked */ }
+}
+// A page that is older than what this player has had already. The app always opens coos-drive.html, and that is the old one until it has the final list: straight on to the new one.
+// The website: it was taken back while they were away, or the server had just woken up and did not know better
+(async function relJump() {
+  const q = relMark(); if (!q || window.COOS_EARLY || q.b === window.COOS_BUILT || !(q.r > (window.COOS_BUILT || 0)) || !updCan()) return;
+  if (APPH) { if (/\/coos-drive\.html$/.test(location.pathname) && await relThere(q.b)) location.replace(relPage(q.b) + location.hash); return; }
+  try { const a = await (await fetch(netHome() + '/api/coos-next', { cache: 'no-store' })).json(); if (a.undone === q.b) { relUndo(q.b); location.reload(); } else if (a.out === q.b && relTries(q.b) < 2) { relTries(q.b, 1); location.reload(); } } catch (e) { /* no answer: play this one */ }
+})();
+
+// ------------------------------------------------------------ the film about it: once for every player, and only when it really is out: the server, the list or the change-over has named the moment
+const RELFILM = 'big1';      // a new film gets a new word here
+function relFilm() {
+  if (REL.film || REL.s || typeof filmStart !== 'function' || !REL.r || relEarly() || UPD.gone || !/^(drive|menu)$/.test(GAME.state)) return; if (inBox('coosdrive.film') === RELFILM) { REL.film = 1; return; }
+  REL.film = 1; try { localStorage.setItem('coosdrive.film', RELFILM); } catch (e) { /* storage blocked: it comes again next time */ } filmStart();
+}
+
+// ------------------------------------------------------------ the sign
+const RELCSS = `
+#relv{position:fixed;left:0;right:0;top:0;z-index:44;zoom:var(--z);pointer-events:none;display:grid;justify-items:center;perspective:1100px;font-weight:600;color:#fff;transition:translate .5s cubic-bezier(.6,0,.8,.4)}#relv[hidden]{display:none}#relv.bye{translate:0 -130%}
+#relv .relbeam{position:absolute;left:50%;margin-left:-580px;width:1160px;top:0;height:44px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='44'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M0 38L36 6L72 38' stroke='%236d777a' stroke-width='5'/%3E%3Cpath d='M36 6V38M0 6V38M72 6V38' stroke='%23596265' stroke-width='4'/%3E%3Cpath d='M0 5H72M0 39H72' stroke='%239aa5a8' stroke-width='8'/%3E%3Cpath d='M0 2.500H72M0 36.500H72' stroke='%23c6d0d2' stroke-width='1.500'/%3E%3C/g%3E%3C/svg%3E") repeat-x 50% 0/72px 44px;filter:drop-shadow(0 7px 9px rgba(0,0,0,.45));animation:relfall .55s var(--ease)}
+#relv .relrow{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:18px;padding-top:58px;transform-style:preserve-3d}
+#relv .relsg{position:relative;background:var(--green);border:0;border-radius:12px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px #fff,0 12px 30px rgba(0,0,0,.42);color:#fff;text-align:left;transform-origin:50% -14px;animation:relhang .95s cubic-bezier(.3,.7,.3,1) backwards}
+#relv .relsg::before,#relv .relsg::after{content:"";position:absolute;top:-22px;width:7px;height:26px;background:linear-gradient(90deg,#7d888b,#c6d0d2 40%,#6d777a);border-radius:1px;z-index:-1}#relv .relsg::before{left:22%}#relv .relsg::after{right:22%}
+#relv .relside{width:236px;padding:18px 18px 14px;display:grid;gap:10px;pointer-events:auto;cursor:pointer;font:inherit;color:#fff;transition:opacity .25s,filter .25s}#relv .relside.y{animation-delay:.1s}#relv .relside.n{animation-delay:.18s}#relv .relside:hover{background:var(--green2);box-shadow:inset 0 0 0 3px var(--green2),inset 0 0 0 5px #fff,0 12px 30px rgba(0,0,0,.42)}#relv .relside:active{transform:none;scale:.985}
+#relv .reltop{display:flex;align-items:baseline;justify-content:space-between;padding:0 6px}#relv .reltop b{font-size:38px;line-height:40px;font-weight:700}#relv .reltop i{font:700 38px/40px var(--f);font-variant-numeric:tabular-nums}
+#relv .relheads{display:flex;gap:5px;align-items:flex-start;height:58px;padding:0 4px;overflow:hidden}#relv .relheads span{display:grid;justify-items:center;width:46px;flex:none;animation:relpop .42s cubic-bezier(.3,1.5,.5,1)}#relv .relheads canvas{width:42px;height:42px;border-radius:7px;background:rgba(0,0,0,.24)}#relv .relheads small{font-size:12px;line-height:15px;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5ebe0}#relv .relheads.many span{width:34px}#relv .relheads.many canvas{width:34px;height:34px}#relv .relheads.many small{display:none}#relv .relheads em{align-self:center;font-style:normal;font-size:16px;padding-top:2px}
+#relv .relkey{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;background:var(--paint);color:#101112;border-radius:5px;padding:4px 10px 2px;font-size:17px;font-weight:700;line-height:20px}#relv .relkey kbd{background:#101112;color:var(--paint);font-size:16px;min-width:26px;height:26px}#relv .relkey svg{width:20px;height:20px;stroke-width:3}#relv .relside[aria-pressed=true] .relkey{background:#fff}#relv .relside[aria-pressed=true]{outline:4px solid var(--paint);outline-offset:3px}#relv .relside.lost{opacity:.62;filter:saturate(.6)}
+#relv .relmid{width:472px;padding:22px 26px 18px;display:grid;gap:4px;animation-delay:.02s}#relv .reltab{position:absolute;right:16px;top:-25px;background:var(--green);border-radius:7px 7px 0 0;box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 3.500px #fff;padding:8px 16px 5px;font-size:16px;line-height:18px;font-weight:700;z-index:1}#relv .relmid>small{font-size:18px;line-height:23px;color:#d5ebe0}#relv .relmid>b{font-size:31px;line-height:35px;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}#relv .relx{font-size:16px;line-height:22px;color:#e6f3ec}#relv .relx:empty{display:none}
+#relv .relroad{position:relative;height:34px;margin:10px 0 0;border-radius:6px;background:#1d2123;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(255,255,255,.55);overflow:hidden}#relv .relroad i{position:absolute;left:0;right:62px;top:15px;height:4px;background:repeating-linear-gradient(90deg,var(--paint) 0 16px,transparent 16px 28px)}#relv .relroad u{position:absolute;top:0;bottom:0;left:0;background:#1d2123;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(255,255,255,.55)}#relv .relroad svg{position:absolute;top:5px;left:0;width:46px;height:24px;margin-left:-2px;fill:#fff;stroke:none;transition:transform .22s linear}#relv .relroad u{transition:width .22s linear}#relv .relroad b{position:absolute;right:0;top:0;bottom:0;min-width:58px;padding:4px 12px 0;background:#1d2123;display:grid;place-items:center;font:700 22px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--paint);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(255,255,255,.55)}#relv .relroad b.tick{animation:reltick .3s var(--ease)}
+#relv .relsay{font-size:16px;line-height:21px;margin-top:8px}#relv .relsay:empty{display:none}#relv.turn .relmid{animation:relturn .62s cubic-bezier(.3,.7,.3,1)}#relv.no .relmid,#relv.no .reltab{background:#3b4245;box-shadow:inset 0 0 0 3px #3b4245,inset 0 0 0 5px #fff,0 12px 30px rgba(0,0,0,.42)}#relv.no .reltab{box-shadow:inset 0 0 0 2px #3b4245,inset 0 0 0 3.500px #fff}
+#relv.slim .relbeam,#relv.slim .relx,#relv.slim .reltab,#relv.slim .relmid>small{display:none}#relv.slim .relrow{gap:8px;padding-top:14px}#relv.slim .relsg{border-radius:9px;box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 4px #fff,0 8px 22px rgba(0,0,0,.4)}#relv.slim.no .relmid{box-shadow:inset 0 0 0 2px #3b4245,inset 0 0 0 4px #fff,0 8px 22px rgba(0,0,0,.4)}#relv.slim .relsg::before,#relv.slim .relsg::after{top:-24px;height:27px;width:5px}
+#relv.slim .relside{width:144px;padding:11px 12px 10px;gap:5px}#relv.slim .reltop{padding:0 3px}#relv.slim .reltop b,#relv.slim .reltop i{font-size:21px;line-height:24px}#relv.slim .relheads{height:24px;gap:3px;padding:0 2px}#relv.slim .relheads span,#relv.slim .relheads canvas{width:24px;height:24px;border-radius:5px}#relv.slim .relheads small{display:none}#relv.slim .relheads em{font-size:13px}#relv.slim .relkey{min-height:26px;font-size:14px;line-height:16px;gap:7px;padding:3px 6px 1px}#relv.slim .relkey kbd{min-width:20px;height:20px;font-size:13px}#relv.slim .relkey svg{width:16px;height:16px}#relv.slim .relside[aria-pressed=true]{outline-width:3px;outline-offset:2px}
+#relv.slim .relmid{width:310px;padding:13px 16px 11px;gap:0}#relv.slim .relmid>b{font-size:18px;line-height:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#relv.slim .relroad{height:22px;margin-top:7px;border-radius:4px}#relv.slim .relroad i{top:9px;right:46px}#relv.slim .relroad svg{width:32px;height:16px;top:3px}#relv.slim .relroad b{font-size:16px;min-width:44px;padding:3px 8px 0}#relv.slim .relsay{font-size:14px;line-height:18px;margin-top:6px}
+html:has(#hud:not([hidden]) #obj:not([hidden])):not(.mob) #relv.slim .relrow{padding-top:104px}html:has(#hud:not([hidden]) #obj:not([hidden])):not(.mob) #relv.slim .relsg:is(*)::before,html:has(#hud:not([hidden]) #obj:not([hidden])):not(.mob) #relv.slim .relsg:is(*)::after{display:none}
+.mob #relv .relkey kbd{display:none}.mob #relv.slim .relside{min-height:78px}.port #relv.slim .relrow{flex-wrap:wrap;width:calc(94*var(--vw));gap:8px}.port #relv.slim .relmid{order:-1;width:100%}.port #relv.slim .relside{flex:1}.port #relv.slim .relside::before,.port #relv.slim .relside::after{display:none}.mob.land #relv.slim .relmid{width:250px}.mob.land #relv.slim .relside{width:116px}.mob.land #relv.slim .relrow{translate:clamp(0px,calc(50*var(--vw) - 314px),104px) 0}.mob #relv.slim .relkey{gap:4px;padding:3px 3px 1px;white-space:nowrap}
+.mob.land:has(#relv:not([hidden]):not(.bye)) #toast{top:46%}html:not(.mob):has(#relv:not([hidden]):not(.slim):not(.bye)) #toast{top:44%}html:not(.mob):has(#relv.slim:not([hidden]):not(.bye)) #toast{top:26%}html:not(.mob):has(#hud:not([hidden]) #obj:not([hidden])):has(#relv.slim:not([hidden]):not(.bye)) #toast{top:42%}
+@keyframes relfall{from{translate:0 -70px}}@keyframes relhang{0%{rotate:x -88deg;opacity:0}40%{opacity:1}56%{rotate:x 17deg}76%{rotate:x -8deg}90%{rotate:x 3deg}}@keyframes relturn{0%{rotate:x -92deg}55%{rotate:x 12deg}80%{rotate:x -4deg}}@keyframes relpop{from{scale:.2;opacity:0}}@keyframes reltick{40%{scale:1.22}}
+@media(prefers-reduced-motion:reduce){#relv *{animation:none!important}#relv{transition:none}}
+.relown{background:var(--green);border-radius:12px;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px #fff;color:#fff;padding:24px 28px 20px;display:grid;gap:14px;margin:2px 0 22px;max-width:760px}.relown.plain{background:var(--a1);box-shadow:none;padding:16px 18px 14px;gap:6px}.relown header{display:grid;gap:2px}.relown header small{font-size:17px;line-height:22px;color:#d5ebe0;font-weight:600}.relown.plain header small{color:var(--t2)}.relown header b{font-size:28px;line-height:33px;font-weight:700;overflow-wrap:anywhere}.relown.plain header b{font-size:19px;line-height:25px}.relown p{margin:0;font-size:16px;line-height:23px;max-width:62ch}.relown.plain p{color:var(--t2)}.relown .relwho{display:flex;flex-wrap:wrap;gap:8px}.relown .relwho span{background:rgba(0,0,0,.24);border-radius:6px;padding:8px 12px 5px;font-size:15px;line-height:19px;font-weight:700}.relown .relwho small{display:block;font-size:13px;line-height:17px;font-weight:600;color:#d5ebe0}.relown .relwho .wait small{color:var(--paint)}.relown .relwho .old small{color:#ffc3b3}
+.relown .relbig{min-height:64px;border:0;border-radius:8px;background:var(--paint);color:#101112;font-size:23px;line-height:28px;font-weight:700;padding:15px 24px 11px}.relown .relbig:hover{background:#ffd658}.relown .relbig:disabled{opacity:.55;cursor:default}.relown .relbtn{display:flex;flex-wrap:wrap;gap:10px}.relown .relbtn .relbig{flex:1 1 300px}.relown .relbtn .ghost{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.4);color:#fff}.relown.plain .relbtn .ghost{background:none}.relown .relcnt{display:flex;gap:26px;font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}.relown .relcnt small{font-size:16px;line-height:20px;font-weight:600;margin-right:8px}`;
+const RELCAR = 'M3 17.500c-1.200 0-1.800-.7-1.800-1.900v-3c0-1.400.8-2.200 2.200-2.500l5.800-1.100 5-4.600c1-.9 2-1.300 3.400-1.300h8.200c1.600 0 2.700.5 3.700 1.700l3.600 4.200 6.700.8c1.800.2 2.800 1.300 2.800 3v2.800c0 1.200-.7 1.900-1.900 1.900h-1.700a5 5 0 0 0-9.800 0H14.600a5 5 0 0 0-9.800 0zM9.700 14.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM34.100 14.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM13.500 9.200h7V5h-3c-.8 0-1.300.2-1.900.7zM22.300 9.200h9.600l-2.600-3.300c-.5-.6-1-.9-1.900-.9h-5.100z';
+const relSvg = (d, box = '0 0 24 24') => { const t = document.createElement('span'); t.style.display = 'contents'; t.innerHTML = `<svg class="ic" viewBox="${box}" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`; return t.firstChild; };
+function relStyle() { if ($('relcss')) return; const s = document.createElement('style'); s.id = 'relcss'; s.textContent = RELCSS; document.head.append(s); }
+function relBox() {
+  if (REL.box) return REL.box; relStyle(); const B = REL.box = uiEl('div'), side = (y, t) => { const b = uiEl('button', 'relsg relside ' + (y ? 'y' : 'n'), uiEl('span', 'reltop', uiEl('b', '', t), uiEl('i', '', '0')), uiEl('span', 'relheads'), uiEl('span', 'relkey')); b.type = 'button'; b.tabIndex = -1; b.onmousedown = e => e.preventDefault(); b.onclick = () => { relVote(y); if (GAME.state === 'drive') canvas.focus(); }; return b; };
+  B.id = 'relv'; B.hidden = true; B.setAttribute('role', 'region'); B.setAttribute('aria-label', 'Vote on the update');
+  const road = uiEl('div', 'relroad', uiEl('i'), uiEl('u'), relSvg(RELCAR, '0 0 44 23'), uiEl('b', '', '')), mid = uiEl('div', 'relsg relmid', uiEl('span', 'reltab', 'Vote'), uiEl('small', '', ''), uiEl('b', '', ''), uiEl('span', 'relx', ''), road, uiEl('span', 'relsay', '')); mid.setAttribute('aria-live', 'polite');
+  B.append(uiEl('div', 'relbeam'), uiEl('div', 'relrow', side(true, 'Yes'), mid, side(false, 'No'))); document.body.append(B); return B;
+}
+// big over a menu or when you stand still, small as soon as you have something to do: it must never be in the way of the road
+const relBig = () => !UI.mob && (GAME.state === 'menu' || GAME.state === 'pause' || GAME.state === 'drive' && !updBusy() && !updHands() && (FOOT.on ? FOOT.speed < 0.5 : Math.hypot(car.vx, car.vz) < 1.5));
+function relShow() {
+  const B = relBox(), was = REL.up; REL.up = true; clearTimeout(REL.out); REL.sec = -1; if (!was) { REL.slim = !relBig(); for (const h of B.querySelectorAll('.relheads')) { h.textContent = ''; h.k = ''; } }
+  B.hidden = false; B.classList.remove('bye', 'turn'); if (was) { void B.offsetWidth; B.classList.add('turn'); } else for (const e of B.querySelectorAll('.relsg,.relbeam')) { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }
+  if (REL.s === 'ask') relTune(2); relDraw();
+}
+function relShut() { if (!REL.up) return; REL.up = false; const B = relBox(); B.classList.add('bye'); clearTimeout(REL.out); REL.out = setTimeout(() => { if (!REL.up) B.hidden = true; }, 520); }
+// a voter's head: the look is known for everybody in your room, from the others only their skin comes along
+function relHead(q) {
+  const me = q[0] === NET.id, p = NET.peers.get(q[0]), look = me ? myLook() : p && p.d && p.d.look ? lookSafe(p.d.look) : Object.assign(LOOK0(), q[2] ? { skin: q[2] } : {}), k = JSON.stringify(look); let c = REL.heads.get(k);
+  if (c === undefined) { if (performance.now() < REL.draw) return null; REL.draw = performance.now() + 160; try { c = avatarShot(look, 88, 88, 'face'); } catch (e) { c = 0; } if (REL.heads.size > 40) REL.heads.clear(); REL.heads.set(k, c); }
+  const v = document.createElement('canvas'); v.width = v.height = 88; if (c) v.getContext('2d').drawImage(c, 0, 0, 88, 88); return v;
+}
+function relDraw() {
+  if (!REL.up) return; const B = relBox(), s = REL.s, [y, mid, n] = B.lastChild.children, my = REL.mine.get(REL.n), ask = s === 'ask', now = performance.now(), four = relCan() === 4, set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  B.classList.toggle('slim', REL.slim); B.classList.toggle('no', /^(no|off|fail)$/.test(s) || REL.how === 'back' && s === 'go'); y.hidden = n.hidden = !(ask || s === 'wait' || s === 'no' || s === 'go' && REL.how === 'vote');
+  const strip = (L, me) => { const M = L.filter(q => q[0] !== NET.id); if (me) M.unshift([NET.id, NET.name || netName(), '']); return M; }, yes = strip(REL.yes, my === true && ask || !ask && REL.yes.some(q => q[0] === NET.id)), nay = strip(REL.nay, my === false && ask || !ask && REL.nay.some(q => q[0] === NET.id));
+  const num = (k, L) => ask ? Math.max(L.length, k) : k, side = (b, L, k, on, word, key, icon) => {
+    set(b.firstChild.lastChild, String(k)); b.setAttribute('aria-pressed', on); b.disabled = !ask; b.classList.toggle('lost', !ask && (word === 'Yes' ? REL.y <= REL.no : REL.y > REL.no)); const strp = b.lastChild, t = !ask ? `${k} said ${word.toLowerCase()}` : on ? 'Your vote' : word === 'Yes' ? 'Update now' : 'Not now', kk = t + (on ? 1 : 0) + (GAME.padUsed ? 'p' : '') + (PNO.on ? 'm' : '');
+    if (strp.k !== kk) { strp.k = kk; strp.textContent = ''; if (ask && on) strp.append(relSvg('M4 12.500l5.500 5.500L20 7')); else if (ask && GAME.padUsed) strp.append(relSvg(icon)); else if (ask && !PNO.on) strp.append(uiEl('kbd', '', key)); strp.append(t); }
+    const H = b.children[1], most = REL.slim ? UI.mob && innerWidth > innerHeight ? 3 : 4 : 5, k2 = L.map(q => q[0] + q[1]).join() + most; if (H.k !== k2) {      // only the new ones: the others stay where they are
+      const want = L.slice(0, L.length > most ? most - 1 : most), have = new Map([...H.querySelectorAll('span')].map(e => [e.k, e])); let all = true; H.classList.toggle('many', L.length > 4); for (const q of want) { const id = q[0] + q[1]; if (have.has(id)) { have.delete(id); continue; } const c = relHead(q); if (!c) { all = false; break; } const e = uiEl('span', '', c, uiEl('small', '', q[0] === NET.id ? 'You' : q[1])); e.k = id; H.append(e); } for (const e of have.values()) e.remove(); const m = H.querySelector('em'); if (m) m.remove(); if (all && L.length > want.length) H.append(uiEl('em', '', '+' + (L.length - want.length))); if (all) H.k = k2;
+    }
+  };
+  side(y, yes, num(REL.y, yes), my === true && ask, 'Yes', 'Y', 'M15 5l-7 7 7 7'); side(n, nay, num(REL.no, nay), my === false && ask, 'No', 'N', 'M9 5l7 7-7 7');
+  const [tab, sub, big, line, road, say] = mid.children, cnt = `${REL.y} to ${REL.no}`, wait = REL.s === 'go' && REL.how !== 'back' && !four && relCan() === 3, w = updBusy();
+  set(tab, ask ? REL.all > 1 ? `${Math.min(yes.length + nay.length, REL.all)} of ${REL.all} voted` : 'Vote' : s === 'go' || s === 'wait' ? REL.how === 'vote' || s === 'wait' ? 'Passed' : 'Update' : 'Vote');
+  set(sub, ask ? 'The next version is ready. Update now?' : s === 'wait' ? 'Yes it is' : s === 'go' ? REL.how === 'vote' ? `Yes it is, ${cnt}` : REL.how === 'back' ? 'The update is taken back for now' : REL.how === 'owner' ? 'The owner sent out the update' : 'The update is out' : s === 'no' ? `Voted down, ${cnt}` : 'The vote is over');
+  set(big, s === 'go' && REL.how === 'back' ? 'The version from before' : s === 'no' ? 'Not this time' : s === 'off' ? 'Called off' : s === 'fail' ? 'That did not work' : (ask && REL.slim ? 'Update now: ' : '') + (REL.h || 'A new version')); set(line, ask ? REL.x : '');
+  set(say, ask ? NET.state === 'on' ? '' : 'Lost the line for a moment. Your vote stays' : s === 'wait' ? 'One moment' : s === 'go' ? four ? 'This copy of the game is a file and cannot change over. Open the game\u2019s page, or get the new file' : wait ? `Still fetching it${REL.got ? `, ${REL.got}%` : ''}. You follow by yourself in a moment` : REL.how === 'back' ? 'Your game goes back to how it was before the update' : w ? `${w}. Everything else is kept` : 'You come back right here, with everything you have' : s === 'no' ? 'Everything stays as it is' : s === 'fail' ? 'Nothing changes. The owner can try again' : 'Nothing changes');
+  road.hidden = s === 'wait' || /^(no|off|fail)$/.test(s) || s === 'go' && (four || wait); const left = Math.max(0, (REL.end - now) / 1000), p = clamp(1 - left / REL.of, 0, 1), sec = Math.ceil(left), W1 = road.clientWidth - (REL.slim ? 80 : 108), car1 = road.children[2], b1 = road.lastChild;
+  car1.style.transform = `translateX(${(p * W1).toFixed(1)}px)`; road.children[1].style.width = (p * W1 + 8).toFixed(1) + 'px'; if (sec !== REL.sec) { REL.sec = sec; b1.textContent = sec; if (sec <= 5) { b1.classList.remove('tick'); void b1.offsetWidth; b1.classList.add('tick'); if (sec > 0 && (ask && my == null || s === 'go' && !wait && !four)) relTock(980, 0.07); } }
+}
+// ------------------------------------------------------------ its sounds: a relay's click, and a chime for how it went
+function relTock(f, v) { blip((c, t) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.07); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.12); o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + 0.14); }); }
+function relTune(k) { blip((c, t) => { for (const [f, d] of k === 2 ? [[523, 0], [659, 0.13], [784, 0.26]] : k ? [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.32]] : [[440, 0], [349, 0.18]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.13, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + d + 0.5); o.connect(g); g.connect(AU.master); o.start(t + d); o.stop(t + d + 0.55); } }); }
+
+// ------------------------------------------------------------ Y and N, the cross on a gamepad, and the clock
+const relTyping = e => { const t = e.target; return PNO.on || t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); };
+addEventListener('keydown', e => {
+  if (REL.s !== 'ask' || !REL.up || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^Key[YN]$/.test(e.code) || relTyping(e)) return; const y = e.code === 'KeyY'; if (REL.mine.has(REL.n) && (y ? NET.ban : NET.ban2)) return;      // answered already, and somebody asks about a race as well
+  e.preventDefault(); e.stopImmediatePropagation(); relVote(y);
+}, true);
+function relPad() { const L = navigator.getGamepads ? navigator.getGamepads() : []; let k = 0; for (const p of L) if (p && p.connected && p.buttons.length > 15) k |= (p.buttons[14].pressed ? 1 : 0) | (p.buttons[15].pressed ? 2 : 0); if (REL.s === 'ask' && k && !REL.pad && k !== 3) relVote(k === 1); REL.pad = k; }
+function relTick() {
+  if (GAME.state === 'load') return; const now = performance.now();
+  if (!REL.begun) { REL.begun = true; const q = relMark(); if (q && q.r > REL.r && !relEarly() && q.b === relB()) REL.r = q.r; if (updCan()) updGet('ver.json').then(v => { if (v.r > REL.r) REL.r = v.r; }, () => {}); }
+  if (!REL.s) { if (REL.r && !REL.film && (REL.calm = GAME.state === 'drive' || GAME.state === 'menu' ? (REL.calm || 0) + 1 : 0) > 9) relFilm(); return; }
+  if (REL.up) { const menu = GAME.state === 'menu' || GAME.state === 'pause', done = REL.s === 'ask' && REL.did && now - REL.did > 2600; if (!REL.slim && (!relBig() || done && menu)) REL.slim = true; else if (REL.slim && menu && !UI.mob && !done) REL.slim = false; relDraw(); } const left = REL.end - now;
+  if (REL.s === 'go') { const ready = REL.how === 'back' ? 1 : relCan(); if (ready === 4) { if (left < -9000) relEnd(); } else if (ready === 3) { if (now - REL.look2 > 2500) { REL.look2 = now; relReady(); } if (left < 0) REL.late = true; if (left < -8000 && !REL.slim) REL.slim = true; } else if (REL.late) { Object.assign(REL, { late: false, end: now + 8000, of: 8 }); relShow(); relTune(1); } else if (left <= 0) relGo(); }      // late: its files came after the others had gone, so it gets a moment's notice too
+  else if (left < (REL.s === 'ask' ? -7000 : 0)) relEnd();      // the server said nothing more
+}
+function relEnd() { relShut(); REL.s = ''; REL.how = ''; }
+setInterval(relTick, 200); setInterval(() => { if (REL.s === 'ask') relPad(); }, 50); setInterval(() => { if (REL.next && !REL.s) relReady(); }, 60000);
+if (APPH) APPH.addEventListener('message', e => { const m = e.data; if (!m || m.t !== 'state' || !(REL.next || REL.b)) return; if (m.st === 'get' && m.all > 0) REL.got = Math.floor(100 * m.got / m.all); else if (m.st === 'new' || m.st === 'ready') { REL.got = 0; REL.look = false; relReady(); } });
+
+// ============================================================ the owner's part of it: what lies ready, who is there, and the button that asks them all (Owner tab)
+// The server decides everything here with the dev key (coos_admin: 'rel', 'rel-ask', 'rel-anyway', 'rel-stop', 'rel-back'). Whether there is something to send is its answer, never a comparison with
+// the number of this copy: the owner's own app may already play a newer build than the one that is out
+const RELO = { a: null, iv: 0, say: '' };
+Object.assign(OWNWHY, { none: 'Nothing lies ready to send', out: 'It is already out', on: 'A vote is already on', off: 'There is no vote to call off', early: 'The server just woke up and is still reading its notes. Try again in a moment', landed: 'It is out for good. Taking it back is no longer possible', gone: 'That one is not there any more' });
+const relWhen = t => { const d = new Date(t * 1000), same = d.toDateString() === new Date().toDateString(); return `${same ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ', '}${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`; };
+// asks twice, like the resets: the second time the buttons have changed places, and the loud one wakes up a moment later
+function relSure(h, p, yes, h2, p2, yes2, run) {
+  const B = $('ownsure'), shut = () => { B.hidden = true; B.innerHTML = ''; }, no = () => { const b = uiEl('button', 'ghost', 'Cancel'); b.onclick = shut; return b; }, a = uiEl('button', 'go', yes), z = uiEl('button', 'go', yes2);
+  const show = (t, x, ...btns) => { B.innerHTML = ''; const w = uiEl('div', 'win', uiEl('header', '', uiEl('b', '', t)), uiEl('p', 'note', x), uiEl('div', 'row', ...btns)); w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-label', t); B.append(w); B.hidden = false; B.querySelector('.ghost').focus(); };
+  a.onclick = () => { z.disabled = true; setTimeout(() => { z.disabled = false; }, 1200); show(h2, p2, z, no()); }; z.onclick = async () => { if (z.disabled) return; z.disabled = true; z.textContent = 'One moment'; await run(); shut(); }; show(h, p, no(), a);
+}
+function relOwn(list) {
+  relStyle(); const box = uiEl('section'), say = uiEl('p', 'lede osay', RELO.say); RELO.say = ''; say.setAttribute('role', 'status'); list.append(uiEl('h3', 'ghead', 'Next version'), box, say); let last = '';
+  const btn = (t, c, f) => { const b = uiEl('button', c, t); b.onclick = f; return b; }, count = n => n === 1 ? '1 player' : `${n} players`;
+  const order = async op => { if (op === 'rel-ask') REL.push = true; const r = await ownSend({ op, me: GAME.pid }); if (r.ok) RELO.a = r; else REL.push = false; const t = r.ok ? '' : OWNWHY[r.why] === OWNWHY.github ? 'The server could not write it down at GitHub, so nothing was sent. Try again' : OWNWHY[r.why]; if (say.isConnected) { say.textContent = t; last = ''; draw(); } else if (t) toast('Not sent', t); return r.ok; };
+  const draw = () => {
+    const A = RELO.a; if (!A) { box.className = 'relown plain'; if (!box.firstChild) box.append(uiEl('p', '', 'Asking the server')); return; }
+    const S = A.stage, V = REL.s === 'ask' ? { yes: REL.yes, nay: REL.nay, y: REL.y, no: REL.no, all: REL.all } : A.vote, P = A.rooms.flatMap(r => r.m.map(m => Object.assign({ r }, m))), can = P.filter(p => p.u), k = JSON.stringify([S, A.out, A.landed, A.last, A.rooms, V && [V.y, V.no, V.all], REL.s, A.known]); if (k === last) return; last = k; box.innerHTML = ''; const head = (a, b, c) => box.append(uiEl('header', '', a ? uiEl('small', '', a) : null, uiEl('b', '', b), c ? uiEl('p', '', c) : null));
+    const people = () => { const W = uiEl('div', 'relwho'); for (const p of P) { const t = p.has ? 'Has it' : p.u === 4 ? 'Plays from a file, has to get the new one' : p.u === 3 ? 'The app is still fetching it' : p.u ? 'Ready' : 'Old copy, has to open the game again once', e = uiEl('span', p.has || p.u === 1 || p.u === 2 ? '' : p.u === 3 ? 'wait' : 'old', p.me ? `${p.n}, you` : p.n, uiEl('small', '', `${t}${p.r.c ? '. Private room' : p.r.k === 'br' ? '. Battle royale' : p.r.k === 'duel' ? '. 1v1' : ''}`)); W.append(e); } return P.length ? W : uiEl('p', '', 'Nobody is online right now'); };
+    box.className = 'relown';
+    if (!A.known) { box.className = 'relown plain'; head('', 'The server just woke up', 'It is still reading its notes. A moment'); return; }
+    if (A.vote) {
+      head(A.vote.s === 'wait' ? 'Passed, it goes out now' : 'Everybody is being asked right now', A.vote.h || ''); if (V && V.y != null) box.append(uiEl('div', 'relcnt', uiEl('span', '', uiEl('small', '', 'Yes'), String(V.y)), uiEl('span', '', uiEl('small', '', 'No'), String(V.no)), uiEl('span', '', uiEl('small', '', 'Asked'), String(V.all)))); if (A.vote.s === 'ask') box.append(uiEl('div', 'relbtn', btn('Call the vote off', 'ghost', () => order('rel-stop')))); return;
+    }
+    if (S && A.out) {
+      const n = P.filter(p => p.has).length; head(`Out since ${relWhen(A.at)}`, S.h, `${n} of ${count(P.length)} online ${n === 1 ? 'is' : 'are'} in it. ${A.landed ? 'It is out for good: new players and the Windows app get it from now on' : 'If something is badly wrong you can still take it back for a few minutes. After that it is out for good, for the Windows app too'}`); box.append(people());
+      if (!A.landed) box.append(uiEl('div', 'relbtn', btn('Take it back', 'ghost', () => relSure('Take the update back?', 'Everybody goes back to the version from before, with their game as it was before the update.', 'Yes, take it back', 'Are you really sure?', 'Everybody is thrown out of what they are doing once more.', 'Take it back', () => order('rel-back'))))); return;
+    }
+    if (!S) { box.className = 'relown plain'; head('', A.landed ? 'It is out for good' : 'Nothing lies ready', A.landed ? 'Everybody gets the version you sent out. When the next one is ready it shows up here' : 'When a new version is ready to send, it shows up here with the button for it'); return; }
+    const L = A.last, no = L && L.res === 'no', old = P.length - can.length, now = `${count(P.length)} online`; head(no ? `Voted down at ${relWhen(L.at)}, ${L.y} to ${L.no}` : L && L.res === 'back' ? 'Taken back. Ready to send again' : 'Ready to send', S.h, S.x);
+    box.append(uiEl('p', '', `Made ${relWhen(S.b)}. ${P.length ? `${now}${old ? `, ${old} of them ${old === 1 ? 'has' : 'have'} an old copy and cannot vote until they open the game again` : ', and everybody can vote'}` : 'Nobody is online right now'}`), people()); if (!A.token) { box.append(uiEl('p', '', 'The server has no GitHub token, so it cannot send anything out')); return; }
+    const ask = btn(no ? 'Ask them again' : 'Ask everybody', 'relbig', () => relSure('Ask everybody now?', `A sign comes down for everybody who is online: "${S.h}", yes or no, 30 seconds. If more say yes than no, the update goes out to everybody right after.`, 'Yes, ask them', 'Are you really sure?', `${count(can.length)} will be asked. Whatever they are doing, a yes takes all of them into the new version.`, 'Ask everybody', () => order('rel-ask')));
+    ask.disabled = !can.length; box.append(uiEl('div', 'relbtn', ask, btn('Send it without asking', 'ghost', () => relSure('Send it without asking?', 'No vote. Everybody who is online goes over to the new version in ten seconds.', 'Yes, send it', 'Are you really sure?', 'From then on this is the game for everybody.', 'Send it to everybody', () => order('rel-anyway')))));
+  };
+  async function load() { const r = await ownSend({ op: 'rel', me: GAME.pid }); if (!list.isConnected) return; if (r.ok) { RELO.a = r; if (typeof repCount === 'function') repCount(r.bugs); draw(); } else if (r.why === 'op') { box.className = 'relown plain'; box.textContent = ''; box.append(uiEl('p', '', 'This server does not know votes yet')); } else if (!OWN.ok) { box.remove(); clearInterval(RELO.iv); } else if (!RELO.a) say.textContent = OWNWHY[r.why]; }
+  draw(); load(); clearInterval(RELO.iv); RELO.iv = setInterval(() => { if (!list.isConnected || $('pause').hidden || !OWN.ok) { clearInterval(RELO.iv); return; } draw(); load(); }, 2500);
 }
 
 </script>
