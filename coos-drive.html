@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
 <style>
+@font-face{font-family:'Dot';src:local('Segoe UI Semibold'),local('Segoe UI'),local('Arial'),local('Roboto'),local('Helvetica Neue');unicode-range:U+B7}
 /* The look: a highway town. Asphalt panels, green guide signs with their white border for the things that matter,
    yellow lane paint for your route and your place, service-sign blue for other people. */
 :root{--z:1;--zc:1;--iz:1;--vw:1vw;--vh:1vh;
@@ -36,7 +37,7 @@
   --green:#00663f; --green2:#0a7b50; --paint:#ffc629; --blue:#6cb6f5; --red:#d23a31; --good:#57c26a; --warn:#ff9d85;
   --plate:rgba(12,14,15,.78);
   --ease:cubic-bezier(.22,1,.36,1);
-  --f:'Overpass','Highway Gothic','Arial Narrow',system-ui,sans-serif;
+  --f:'Dot','Overpass','Highway Gothic','Arial Narrow',system-ui,sans-serif;
   color-scheme:dark;
 }
 [hidden]{display:none!important}
@@ -176,6 +177,7 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #buoys,#netn{font-size:15px;line-height:22px;font-weight:600}#buoys small{font-size:15px;font-weight:600}
 #netn:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--blue);margin-right:7px}
 #obj{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;min-width:300px;max-width:min(620px,calc(70*var(--vw)));background:var(--green);color:#fff;border-radius:10px;padding:14px 22px 10px 20px;box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 4px #fff,0 8px 24px rgba(0,0,0,.35)}
+#goal{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}#goal svg{position:absolute;left:-21px;top:-21px;width:42px;height:42px;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}#goal .e{fill:var(--paint);stroke:var(--paint);stroke-width:3;stroke-linejoin:round}#goal .l{fill:none;stroke:#171a1b;stroke-width:1.7;stroke-linejoin:round}#goal g{transform-origin:22px 22px}#goal .a{fill:#171a1b}#goal b{position:absolute;left:-70px;width:140px;top:24px;text-align:center;font-size:16px;line-height:20px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px rgba(0,0,0,.85)}
 #obja{width:38px;height:38px;flex:none;margin-top:-3px}#obja svg{width:100%;height:100%;display:block;fill:#fff;transition:transform .2s var(--ease)}#obja:empty{display:none}
 #obj b{display:block;font-size:20px;line-height:25px;font-weight:700}#obj small{display:block;font-size:16px;line-height:21px;font-weight:600}
 #obj .t{order:3;margin-left:auto;padding-left:14px;font-weight:700;font-size:28px;line-height:32px;font-variant-numeric:tabular-nums}#obj .t:empty{display:none}
@@ -390,7 +392,7 @@ body:has(#pause:not([hidden])) #tmenu,body:has(#menu:not([hidden])) #tmenu,body:
 body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.street,body:has(#hud.br:is(.watch)) #touch,body:has(#hud.cab) #touch,body:has(#cab:not([hidden])) #touch,body:has(:is(#wear,#cas,#pc,#pno,#shop):not([hidden])) :is(#touch,#pad){display:none!important}
 
 .mob #mini{left:12px;top:12px;bottom:auto;width:104px;height:104px;border-width:2px;box-shadow:0 0 0 3px var(--a0),0 4px 14px rgba(0,0,0,.35);pointer-events:auto}
-.mob #stats{left:130px;top:12px;gap:0}.mob #money{font-size:20px;line-height:24px}.mob #money em{font-size:16px;margin-left:8px}.mob #buoys{display:none}.mob #netn{font-size:12px;line-height:16px}.mob #netn:before{width:7px;height:7px;margin-right:5px}
+.mob #goal svg{left:-16px;top:-16px;width:32px;height:32px}.mob #goal b{top:17px;font-size:13px;line-height:16px}.mob #stats{left:130px;top:12px;gap:0}.mob #money{font-size:20px;line-height:24px}.mob #money em{font-size:16px;margin-left:8px}.mob #buoys{display:none}.mob #netn{font-size:12px;line-height:16px}.mob #netn:before{width:7px;height:7px;margin-right:5px}
 .mob #streets{left:128px;top:58px;bottom:auto;gap:4px}.mob #sign{font-size:14px;line-height:17px;padding:6px 10px 2px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--green),inset 0 0 0 2.5px #fff,0 2px 8px rgba(0,0,0,.3)}.mob #area{font-size:12px;line-height:16px;gap:5px}.mob #area .shield{width:22px;height:22px}
 .mob #speedo{left:50%;right:auto;bottom:10px;width:120px;margin-left:-60px;text-align:center}.mob #speedo .v{font-size:32px;line-height:30px;letter-spacing:-.02em}.mob #speedo .u{font-size:13px;margin-left:4px}.mob #speedo .g{display:none}.mob #rpm{width:120px;height:6px;margin:0}.mob #rpm i{background:linear-gradient(90deg,var(--t1) 0 94px,#ff5945 94px);background-size:120px 100%}
 .mob #nos{left:50%;right:auto;bottom:3px;width:120px;margin-left:-60px;height:4px}
@@ -489,6 +491,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <div id="pad" hidden><div id="padw"><svg viewBox="0 0 124 124" aria-hidden="true"><path class="u" d="M54 19l8-8 8 8"/><path class="d" d="M54 105l8 8 8-8"/><path d="M19 54l-8 8 8 8M105 54l8 8-8 8"/></svg><i></i></div></div>
 <i id="sldot" hidden></i>
 <div id="hud" hidden>
+  <div id="goal" aria-hidden="true" hidden><svg viewBox="0 0 44 44"><path class="e" d="M22 2.500L41.500 22 22 41.500 2.500 22z"/><path class="l" d="M22 5.700L38.300 22 22 38.300 5.700 22z"/><g><path class="a" d="M22 33.500L13.300 23.400h5.500V11.500h6.400v11.900h5.500z"/></g></svg><b></b></div>
   <div id="stats"><span id="money">$0</span><span id="buoys">0<small> of 30 buoys</small></span><span id="netn" hidden></span></div>
   <div id="obj" hidden><div id="obja"></div><span class="t" id="objt"></span><div><b id="objh"></b><small id="objs"></small></div></div>
   <div id="upd" role="status" hidden><div><b>Update ready</b><small id="updw"></small></div><button id="updb"><kbd>U</kbd>Update now</button><button id="updx" aria-label="Not now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -574,7 +577,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.57a994b868.bin", 2251173], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "big": ["/coos-data/big.18895cd0b9.bin", 7664353], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.958fa175ab.js"></script>
-<script>window.COOS_BUILT = 1798342982</script>
+<script>window.COOS_BUILT = 1798344834</script>
 <script>
 // ============================================================ core: helpers, world data, spatial queries
 'use strict';
@@ -734,8 +737,14 @@ function trackUnder101() {
   // (the real highway is wider than ours and left a strip of tarmac on the slope: grass there)
   const I = M.inner; if (W.paved && I) { const [w, h, c] = I.pav; for (let z = -109; z < -91; z += c) for (let x = 81; x < 106; x += c) { const j = Math.floor((x - I.minx) / c), i = Math.floor((z - I.minz) / c); let D = 99; for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); D = Math.min(D, Math.hypot(x - ax - dx * t, z - az - dz * t)); } if (D > 2.2 && i >= 0 && j >= 0 && i < h && j < w) W.paved[i * w + j] = 0; } }
 }
+// the detailed middle of the map ends in the water at some places, and its last rows of heights stood there like a sill right across Isthmus Slough and the Coos River
+function seamWater() {
+  const M = W.M, I = M.inner, H = W.H, nx = M.nx; if (!I) return; const cut = (at, n, d) => { for (let k = 0; k < n; k++) { const o = at(k), a = H[o - 6 * d], b = H[o + 6 * d]; if (!(a * HU < -1.2 && b * HU < -1.2)) continue; for (let q = -5; q <= 5; q++) { const y = Math.round(lerp(a, b, (q + 6) / 12)); if (H[o + q * d] > y) H[o + q * d] = y; } } };
+  const j0 = Math.round((I.minx - M.minx) / M.cell), i0 = Math.round((I.minz - M.minz) / M.cell), j1 = Math.round((I.minx + I.w - M.minx) / M.cell), i1 = Math.round((I.minz + I.h - M.minz) / M.cell), nj = j1 - j0, ni = i1 - i0;
+  for (const i of [i0, i1]) if (i > 8 && i < M.nz - 8) cut(k => i * nx + j0 + k, nj, nx); for (const j of [j0, j1]) if (j > 8 && j < nx - 8) cut(k => (i0 + k) * nx + j, ni, 1);
+}
 function buildRoadIndex() {
-  const M = W.M; trackUnder101();
+  const M = W.M; trackUnder101(); seamWater();
   const sa = [], sb = [], sw = [];
   W.rgrid = new Grid(24, M.minx, M.minz, M.w, M.h);
   for (const w of W.ways) {
@@ -4115,9 +4124,12 @@ function navPlace(k) {      // arrow k: rounded corners, a lane's width to the r
   const q = navOn(s + 14, i), w = navOn(s - 14, i), t = Math.abs(wrapAng(Math.atan2(q[0] - c[0], q[2] - c[2]) - Math.atan2(c[0] - w[0], c[2] - w[2]))); p = { x, y, z, yaw: Math.atan2(-ux, -uz), up: Math.atan2(f - e, 4.8), turn: smoothstep(0.35, 0.9, t) }; NVA.at.set(k, p); return p;
 }
 const _nvO = new THREE.Object3D(), _nvC = new THREE.Color(); _nvO.rotation.order = 'YXZ';
+function navHalo(i, x, y, z, k, l) { const A = NVA, O = _nvO, C = camera.position, d = Math.hypot(C.x - x, C.y - y, C.z - z) || 1, q = k ? Math.min(0.5, d * 0.1) / d : 0; O.position.set(x + (C.x - x) * q, y + (C.y - y) * q, z + (C.z - z) * q); O.quaternion.copy(camera.quaternion); O.scale.setScalar(k); O.updateMatrix(); A.halo.setMatrixAt(i, O.matrix); A.halo.setColorAt(i, _nvC.setScalar(l)); }
 function navArrows(dt) {
-  const A = NVA, r = NAV.dest && NAV.route && NAV.route.length > 1 ? NAV.route : null, show = GAME.state !== 'shop' && GAME.state !== 'menu' && !GAME.br, b = NAV.beacon; if (!A.m) { if (!r && !(b && b.visible)) return; navArrowMake(); } A.t += dt; const night = ENV.lampsOn, day = night ? 1.5 : 2.1, glow = night ? 0.5 : 0.42, H = (i, x, y, z, k, l) => { const O = _nvO, C = camera.position, d = Math.hypot(C.x - x, C.y - y, C.z - z) || 1, q = k ? Math.min(0.5, d * 0.1) / d : 0; O.position.set(x + (C.x - x) * q, y + (C.y - y) * q, z + (C.z - z) * q); O.quaternion.copy(camera.quaternion); O.scale.setScalar(k); O.updateMatrix(); A.halo.setMatrixAt(i, O.matrix); A.halo.setColorAt(i, _nvC.setScalar(l)); };
-  if (A.m.visible = A.pool.visible = !!r && show) {
+  const A = NVA, L = NAV.dest && NAV.line || null, r = L ? L.P : NAV.dest && NAV.route && NAV.route.length > 1 ? NAV.route : null, show = GAME.state !== 'shop' && GAME.state !== 'menu' && !GAME.br, b = NAV.beacon; if (!A.m) { if (!r && !(b && b.visible)) return; navArrowMake(); } A.t += dt; const night = ENV.lampsOn, day = night ? 1.5 : 2.1, glow = night ? 0.5 : 0.42, H = navHalo; wayPointer(dt);
+  if (A.m.visible = A.pool.visible = !!r && show) if (L) {
+    if (A.of !== r) { A.of = r; A.at.clear(); } wayArrows(A, day, night); A.m.instanceMatrix.needsUpdate = A.pool.instanceMatrix.needsUpdate = A.m.instanceColor.needsUpdate = A.pool.instanceColor.needsUpdate = true;
+  } else {
     if (A.of !== r) navArc(r); const a = A.arc, end = a[r.length - 1]; let s = 0, bd = 1e9; for (let i = Math.max(0, NAV.prog - 3); i < Math.min(r.length - 1, NAV.prog + 4); i++) { const x = W.nx[r[i]], z = W.nz[r[i]], dx = W.nx[r[i + 1]] - x, dz = W.nz[r[i + 1]] - z, L = dx * dx + dz * dz || 1, u = clamp(((car.x - x) * dx + (car.z - z) * dz) / L, 0, 1), d = Math.hypot(x + dx * u - car.x, z + dz * u - car.z); if (d < bd) { bd = d; s = a[i] + (a[i + 1] - a[i]) * u; } }
     const k0 = Math.max(1, Math.ceil(s / A.step)), foot = FOOT.on ? 0.62 : 1; if (A.at.size > 80) A.at.clear();
     for (let i = 0; i < A.N; i++) {
@@ -4129,7 +4141,7 @@ function navArrows(dt) {
   }
   // over the place itself, tip down, turning
   if (!A.m.visible) for (let i = 0; i < A.N; i++) H(i, 0, -99, 0, 0, 0); H(A.N, 0, -99, 0, 0, 0);
-  const e = A.end; if (e.visible = !!(b && b.visible && NAV.dest && show && !(MARK.m && MARK.m.visible))) { const p = b.position, d = Math.hypot(p.x - car.x, p.z - car.z), z = clamp(d / 55, FOOT.on ? 0.8 : 1.15, 6); if (d > 900) e.visible = false; else { e.position.set(p.x, p.y - 120 + 2.6 + z * 1.9 + Math.sin(A.t * 3) * 0.16 * z, p.z); e.rotation.set(-Math.PI / 2, Math.atan2(camera.position.x - p.x, camera.position.z - p.z) + Math.sin(A.t * 1.7) * 0.6, 0, 'YXZ'); e.scale.setScalar(z); const w = 1 + 0.25 * Math.sin(A.t * 6); A.emat.color.setScalar(day * w); H(A.N, e.position.x, e.position.y, e.position.z, z * 1.25, glow * w); } } A.halo.visible = A.m.visible || e.visible; A.halo.instanceMatrix.needsUpdate = A.halo.instanceColor.needsUpdate = true;
+  const e = A.end; if (e.visible = !!(b && b.visible && NAV.dest && show && !(MARK.m && MARK.m.visible))) { const p = b.position, d = Math.hypot(p.x - car.x, p.z - car.z), z = clamp(d / 55, FOOT.on ? 0.8 : 1.15, L ? 15 : 6); if (d > (L ? 3400 : 900)) e.visible = false; else { e.position.set(p.x, (NAV.tip ?? p.y - 120) + 2.6 + z * 1.9 + Math.sin(A.t * 3) * 0.16 * z, p.z); e.rotation.set(-Math.PI / 2, Math.atan2(camera.position.x - p.x, camera.position.z - p.z) + Math.sin(A.t * 1.7) * 0.6, 0, 'YXZ'); e.scale.setScalar(z); const w = 1 + 0.25 * Math.sin(A.t * 6); A.emat.color.setScalar(day * w); H(A.N, e.position.x, e.position.y, e.position.z, z * 1.25, glow * w); } } A.halo.visible = A.m.visible || e.visible; A.halo.instanceMatrix.needsUpdate = A.halo.instanceColor.needsUpdate = true;
 }
 
 // ============================================================ traffic AI + GPS routing
@@ -4325,7 +4337,7 @@ function updateTrafficLights() {
 }
 
 // ------------------------------------------------------------ GPS (A* over the road graph)
-const NAV = { adj: null, route: null, dest: null, prog: 0, recalcT: 0, beacon: null, label: '' };
+const NAV = { adj: null, route: null, line: null, goal: null, tip: null, dest: null, prog: 0, recalcT: 0, beacon: null, label: '' };      // line: the way for a boat or a plane (p123-way.js). goal: { y } a height to be at, { land } a runway
 function buildNavGraph() {
   NAV.adj = new Lists(W.nx.length, Float32Array, put => { for (const w of W.ways) {
     if (w.cls > 5) continue;
@@ -4357,35 +4369,35 @@ function astar(s, t) {
   while (path[path.length - 1] !== s) path.push(from[path[path.length - 1]]);
   return path.reverse();
 }
-function setDestination(x, z, label) {
-  NAV.dest = [x, z]; NAV.label = label || ''; NAV.recalcT = 0; NAV.route = null;
-  routeNow();
+function setDestination(x, z, label, goal = null) {
+  NAV.dest = [x, z]; NAV.label = label || ''; NAV.recalcT = 0; NAV.route = NAV.line = NAV.tip = null; NAV.goal = goal;
   if (!NAV.beacon) {
     NAV.beacon = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 240, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc224, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     scene.add(NAV.beacon);
   }
   NAV.beacon.visible = true;
-  NAV.beacon.position.set(x, surfaceAt(x, z, 999).h + 120, z);
+  NAV.beacon.position.set(x, surfaceAt(x, z, 999).h + 120, z); NAV.beacon.scale.y = 1;
+  routeNow();
 }
 function clearDestination() {
-  NAV.dest = null; NAV.route = null;
+  NAV.dest = NAV.route = NAV.line = NAV.goal = NAV.tip = null;
   if (NAV.beacon) NAV.beacon.visible = false;
 }
 function routeNow() {
-  if (!NAV.dest) return;
+  if (!NAV.dest) return; if (wayKind()) { wayNow(); return; }
   const s = nearestNode(car.x, car.z, 5, 600), t = nearestNode(NAV.dest[0], NAV.dest[1], 5, 600);
   if (s < 0 || t < 0) return;
   NAV.route = astar(s, t); NAV.prog = 0;
   buildRouteRibbon();
 }
 function routeLength(from = 0) {
-  const r = NAV.route; if (!r) return 0;
+  const r = NAV.route; if (!r) return NAV.line ? wayLeft(0) : 0;
   let d = 0; for (let i = from; i + 1 < r.length; i++) d += Math.hypot(W.nx[r[i + 1]] - W.nx[r[i]], W.nz[r[i + 1]] - W.nz[r[i]]);
   return d;
 }
 const buildRouteRibbon = () => { NVA.of = null; };      // the arrows (p8-arrows.js) start afresh
 function updateNav(dt) {
-  if (!NAV.dest || !NAV.route) return;
+  if (wayTick(dt) || !NAV.dest || !NAV.route) return;
   const r = NAV.route;
   // progress along the route
   let best = NAV.prog, bd = 1e9;
@@ -4750,7 +4762,7 @@ function startDelivery(o) {
   setDestination(o.p.x, o.p.z, o.p.n);
   closePause();
 }
-function cancelMission() { const m = GAME.mission; GAME.mission = null; if (m && m.p && m.p.remove) m.p.remove(); if (m && m.o && m.o.chase) { wrecksGone(m); if (m.s) { m.s.keep = 0; m.s.far = true; m.s = null; } } if (m && m.clean) m.clean(); if (RING.m) RING.m.visible = false; clearDestination(); $('obj').hidden = true; $('objt').style.color = ''; carPlain(); endLoan(); }
+function cancelMission() { const m = GAME.mission; GAME.mission = null; if (m && m.p && m.p.remove) m.p.remove(); if (m && m.o && m.o.chase) { wrecksGone(m); if (m.s) { m.s.keep = 0; m.s.far = true; m.s = null; } } if (m && m.clean) m.clean(); if (RING.m) RING.m.visible = RING.n.visible = false; clearDestination(); $('obj').hidden = true; $('objt').style.color = ''; carPlain(); endLoan(); }
 
 function updateMission(dt) {
   const m = GAME.mission;
@@ -4759,7 +4771,7 @@ function updateMission(dt) {
     if (HNS.on) return; if (NAV.dest) {
       const d = Math.hypot(NAV.dest[0] - car.x, NAV.dest[1] - car.z);
       obj.hidden = false; $('objh').textContent = NAV.label || 'GPS route'; $('objs').textContent = fmtDist(routeLength(NAV.prog) || d) + ' to go'; $('objt').textContent = '';
-      if (d < 18 && !EVD.auto) { toast('You have arrived', NAV.label); clearDestination(); }
+      const L = NAV.line; if ((d < (L ? L.k === 'plane' ? 110 : 22 : 18) || L && L.k === 'boat' && L.end - L.s < 16) && !EVD.auto) { toast('You have arrived', NAV.label); clearDestination(); }
     } else obj.hidden = true;
     return;
   }
@@ -4858,9 +4870,8 @@ function drawMinimap() {
   g.translate(-(car.x - M.minx) * s, -(car.z - M.minz) * s);
   { const q = R * 1.45 / zoom / s; drawPaper(g, car.x - q, car.z - q, car.x + q, car.z + q, zoom); }
   // route
-  if (NAV.route && NAV.route.length > 1) {
-    g.beginPath();
-    for (let i = NAV.prog; i < NAV.route.length; i++) { const n = NAV.route[i], x = (W.nx[n] - M.minx) * s, y = (W.nz[n] - M.minz) * s; i === NAV.prog ? g.moveTo(x, y) : g.lineTo(x, y); }
+  if (NAV.line || NAV.route && NAV.route.length > 1) {
+    navTrace(g, M, s);
     g.lineJoin = 'round'; g.strokeStyle = '#171a1b'; g.lineWidth = 11 * big / zoom; g.stroke(); g.strokeStyle = '#ffc629'; g.lineWidth = 7 * big / zoom; g.stroke();
   }
   const dot = (x, z, col, r) => { g.beginPath(); g.arc((x - M.minx) * s, (z - M.minz) * s, r / zoom, 0, TAU); g.fillStyle = col; g.fill(); };
@@ -4923,8 +4934,8 @@ function drawBigMap() {
   const z = BIG.zoom;   // screen px per map px
   const tx = w / 2 - (BIG.cx - M.minx) * s * z, ty = h / 2 - (BIG.cz - M.minz) * s * z;
   g.save(); g.translate(tx, ty); g.scale(z, z); { const qx = w / 2 / z / s, qz = h / 2 / z / s; if (!drawPaper(g, BIG.cx - qx, BIG.cz - qz, BIG.cx + qx, BIG.cz + qz, z, 2)) mapSoon(); }
-  if (NAV.route) {
-    g.beginPath(); NAV.route.forEach((n, i) => { const x = (W.nx[n] - M.minx) * s, y = (W.nz[n] - M.minz) * s; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  if (NAV.line || NAV.route) {
+    navTrace(g, M, s, 1);
     g.lineJoin = 'round'; g.strokeStyle = '#171a1b'; g.lineWidth = 9 / z; g.stroke(); g.strokeStyle = '#ffc629'; g.lineWidth = 5.5 / z; g.stroke();
   }
   g.restore();
@@ -7393,12 +7404,15 @@ const DEALERS = () => DEALERS.l || (DEALERS.l = W.pois.filter(p => /\bFord\b|Toy
 
 // ------------------------------------------------------------ running a job
 const RING = { m: null };
-function pointAt(s) {      // guide to a stop: streets for cars, a straight line for boats and planes
-  if (!RING.m) { RING.m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 10, 48), new THREE.MeshBasicMaterial({ color: 0xffb02e, fog: false })); scene.add(RING.m); }
-  RING.m.visible = false; if (s.act === 'land') { clearDestination(); return; }
-  if (kindOf() === 'car') { setDestination(s.x, s.z, s.label); if (s.off) NAV.beacon.position.y = terrainH(s.x, s.z) + 120; return; }
-  clearDestination(); setDestination(s.x, s.z, s.label); NAV.route = null; NAV.beacon.position.set(s.x, Math.max(terrainH(s.x, s.z), 0) + 120, s.z);
-  if (s.act === 'fly') { const y = s.y ?? 6; RING.m.visible = true; RING.m.scale.setScalar(s.y ? s.r : s.r * 0.6); RING.m.position.set(s.x, y, s.z); RING.m.rotation.set(0, Math.atan2(car.x - s.x, car.z - s.z), 0); if (s.y) NAV.beacon.visible = false; }
+const ringAt = s => { const g = Math.max(terrainH(s.x, s.z), 0); return s.act === 'low' ? [g + 64, 58, g] : s.act === 'fly' ? [s.y ?? 6, s.y ? s.r : s.r * 0.6, g] : null; };
+function pointAt(s, nx) {      // guide to a stop: streets for cars, over the water or through the air for the others (p123-way.js). nx: the one after it
+  if (!RING.m) for (const k of ['m', 'n']) { RING[k] = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 10, 60), new THREE.MeshBasicMaterial({ color: 0xffb02e, fog: false, transparent: k === 'n', opacity: k === 'n' ? 0.4 : 1, depthWrite: k === 'm' })); RING[k].visible = false; scene.add(RING[k]); }
+  RING.m.visible = RING.n.visible = false;
+  if (kindOf() === 'car') { if (s.act === 'land') { clearDestination(); return; } setDestination(s.x, s.z, s.label); if (s.off) NAV.beacon.position.y = terrainH(s.x, s.z) + 120; return; }
+  if (s.act === 'land') { setDestination(car.x, car.z, 'The runway', { land: 1 }); return; }
+  const R = ringAt(s), air = kindOf() === 'plane'; if (R) { RING.m.visible = true; RING.m.scale.setScalar(R[1]); RING.m.position.set(s.x, R[0], s.z); }
+  setDestination(s.x, s.z, s.label, { y: R ? R[0] : air ? Math.max(terrainH(s.x, s.z), 0) + 90 : 0 }); const b = NAV.beacon; b.position.y = Math.max(terrainH(s.x, s.z), 0) + 120; if (R) { NAV.tip = R[0] + R[1]; if (air) { const h = Math.max(4, R[0] - R[1] - R[2]); b.scale.y = h / 240; b.position.y = R[2] + h / 2; } }
+  const N = nx && air ? ringAt(nx) : null; if (N) { RING.n.visible = true; RING.n.scale.setScalar(N[1]); RING.n.position.set(nx.x, N[0], nx.z); RING.n.rotation.set(0, Math.atan2(s.x - nx.x, s.z - nx.z), 0); }
 }
 function startWork(o) {
   if (!o.loan && (o.need || 'car') === 'car' && !needCar() || !o.loan && o.need === 'road' && !needRide()) { closePause(); return; }
@@ -7406,9 +7420,10 @@ function startWork(o) {
   if (GAME.mission) cancelMission();
   if (o.loan) { GAME.loan = o.loan; const p = o.at || car; if (kindOf() === 'car' || o.at) switchTo(o.loan, p.x, p.z); else { const b = fromLatLon(43.3668, -124.2152); switchTo(o.loan, b[0], b[1]); } }
   else if (o.need && o.need !== 'road' && kindOf() !== o.need) { const pick = [...GAME.owned].filter(v => (CARS[v].kind || 'car') === o.need).sort((a, b) => CARS[b].price - CARS[a].price)[0]; if (!pick) { toast(o.need === 'boat' ? 'You need a boat' : 'You need a plane', `${o.need === 'boat' ? (boatShop() || { n: 'The boat shop' }).n : (SELL.L.find(S => S.air) || { n: 'The airport' }).n} sells them, from $` + Math.min(...Object.values(CARS).filter(c => c.kind === o.need).map(c => c.price)).toLocaleString()); playChime(false); return; } switchTo(pick); }
+  if (kindOf() === 'boat' && !seaNear(car.x, car.z, 4)) { const d = countyDock(car.x, car.z); berth(d.x, d.z); }      // it was put on a lake
   closePause(); const m = GAME.mission = { kind: 'work', o, i: 0, t: 0, hold: 0, hits0: GAME.hits, rough: 0, limit: 0 };
   if (o.chase) { startChase(m); return; }
-  if (!o.est) payWork(o); m.limit = Math.round(Math.max(pathLen(o.stops) * (o.per || 0.1) * 1.6 + o.stops.length * 14 + 40, o.est * 1.6 + 45)); pointAt(o.stops[0]); playChime(true); toast(o.title, o.stops[0].label);
+  if (!o.est) payWork(o); m.limit = Math.round(Math.max(pathLen(o.stops) * (o.per || 0.1) * 1.6 + o.stops.length * 14 + 40, o.est * 1.6 + 45)); if (kindOf() === 'boat') wayFair(m); pointAt(o.stops[0], o.stops[1]); playChime(true); toast(o.title, o.stops[0].label);
 }
 function endLoan() { if (!GAME.loan || GAME.hot) return; GAME.loan = null; CR.duty = false; const x = car.x, z = car.z; setPlayerCar(GAME.car); if (kindOf() === 'car') { const y = car.yaw; placeCar(x, z, y); } else berth(x, z); updateTips(); camState.init = false; }
 function finishWork(pay, note) { const xt = appExtra(pay); GAME.money += pay + xt; GAME.jobs++; playChime(true); toast('Job done', `+$${(pay + xt).toLocaleString()}${note ? ' · ' + note : ''}${xt ? ` · $${xt.toLocaleString()} of it for the app` : ''}`); cancelMission(); save(); }
@@ -7416,12 +7431,12 @@ function updateWork(m, dt) {
   const o = m.o; if (o.chase) { updateChase(m, dt); return; } const s = o.stops[m.i]; m.t += dt; if (Math.abs(car.accel) > 12 && kindOf() === 'car' || Math.abs(car.latAcc) > 12.5) m.rough += dt * 4; m.rough = Math.min(m.rough, 32);
   const cond = clamp(100 - (GAME.hits - m.hits0) * (o.strict ? 13 : 7) - (o.cond === 'ride' ? m.rough : 0), 0, 100), left = m.limit - m.t, dy = s.y != null ? car.y - s.y : 0, d = s.act === 'land' ? 0 : Math.hypot(s.x - car.x, s.z - car.z), near = s.act === 'land' ? !car.flying : s.act === 'low' ? d < s.r && car.y - Math.max(terrainH(car.x, car.z), 0) < s.h : Math.hypot(d, dy) < s.r;
   const ok = near && (s.act === 'fly' || s.act === 'low' || car.speed < (kindOf() === 'boat' ? 2.2 : 1.6)); if (ok) m.hold += dt; else m.hold = Math.max(0, m.hold - dt * 0.5);
-  $('objh').textContent = `${s.label}${o.stops.length > 1 ? ` (${m.i + 1}/${o.stops.length})` : ''}`; $('objt').textContent = fmtTime(Math.max(0, left)); $('objt').style.color = left < 15 ? '#ffc629' : '';
-  const dist = s.act === 'land' ? 'The airport, open water or a straight road' : s.y != null ? `${fmtDist(d)} · ${dy > 15 ? 'lower' : dy < -15 ? 'higher' : 'level'}` : fmtDist(NAV.route ? routeLength(NAV.prog) || d : d); $('objs').textContent = near && s.act !== 'fly' && s.act !== 'low' ? (car.speed > 2 ? 'Stop here' : s.wait || 'Hold on…') : `${dist} · ${({ ride: 'comfort', parcels: 'parcels', paint: 'paint', truck: 'truck', catch: 'catch', crates: 'crates' })[o.cond] || 'condition'} ${Math.round(cond)}%`;
-  if (RING.m && RING.m.visible) RING.m.material.color.setHSL(0.1, 1, 0.55 + 0.1 * Math.sin(GAME.t * 6));
+  $('objh').textContent = `${s.act === 'land' && NAV.line && NAV.line.S ? `Land on runway ${NAV.line.S.n}` : s.label}${o.stops.length > 1 ? ` (${m.i + 1}/${o.stops.length})` : ''}`; $('objt').textContent = fmtTime(Math.max(0, left)); $('objt').style.color = left < 15 ? '#ffc629' : '';
+  const dist = NAV.line ? waySay(s, d) : s.act === 'land' ? 'The airport, open water or a straight road' : s.y != null ? `${fmtDist(d)} · ${dy > 15 ? 'lower' : dy < -15 ? 'higher' : 'level'}` : fmtDist(NAV.route ? routeLength(NAV.prog) || d : d); $('objs').textContent = near && s.act !== 'fly' && s.act !== 'low' ? (car.speed > 2 ? 'Stop here' : s.wait || 'Hold on…') : `${dist} · ${({ ride: 'comfort', parcels: 'parcels', paint: 'paint', truck: 'truck', catch: 'catch', crates: 'crates' })[o.cond] || 'condition'} ${Math.round(cond)}%`;
+  if (RING.m && RING.m.visible) { const k = (ENV.lampsOn ? 1.35 : 1.95) * (1 + 0.16 * Math.sin(GAME.t * 6)); RING.m.material.color.setRGB(k, 0.62 * k, 0.05 * k); RING.n.material.color.setRGB(k * 0.8, 0.5 * k, 0.04 * k); }
   if (ok && (s.act === 'fly' || s.act === 'low' || m.hold >= s.hold)) {
     m.i++; m.hold = 0; if (m.i >= o.stops.length) { const tip = tipShare(m.t, o.est, left <= 0), mult = o.fish && car.id === 'trawler' ? 2 : 1; finishWork(Math.max(20, Math.round(o.pay * paceShare(o) * mult * (1 + tip) * (0.4 + 0.6 * cond / 100))), tip > 0.05 ? 'quick work' : tip < 0 ? 'late' : ''); return; }
-    playChime(true); pointAt(o.stops[m.i]); toast(s.done || (o.fish ? `${8 + Math.floor(Math.random() * 30)} lb in the hold` : s.act === 'fly' ? `${m.i} of ${o.stops.length}` : 'Next stop'), o.stops[m.i].label);
+    playChime(true); pointAt(o.stops[m.i], o.stops[m.i + 1]); toast(s.done || (o.fish ? `${8 + Math.floor(Math.random() * 30)} lb in the hold` : s.act === 'fly' ? `${m.i} of ${o.stops.length}` : 'Next stop'), o.stops[m.i].label);
   } else if (left < -150 || m.crashed > 3) { playChime(false); toast('Job lost', left < 0 ? 'Too late' : 'Too many crashes'); cancelMission(); }
 }
 
@@ -8115,7 +8130,7 @@ function buildLegend() {
   const el = $('legend'); el.innerHTML = ''; const n = {}; for (const b of blips()) n[b.k] = (n[b.k] || 0) + 1; const h = document.createElement('b'); h.textContent = UI.mob ? 'Tap for the nearest' : 'Click for the nearest'; el.append(h);
   for (const k in BLIP) { if (!n[k]) continue; const r = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 44; c.getContext('2d').drawImage(blipImg(k), 0, 0, 44, 44); const t = document.createElement('span'); t.textContent = BLIP[k][1]; const m = document.createElement('small'); m.textContent = n[k]; r.append(c, t, m); r.setAttribute('aria-pressed', BL.only === k); r.onclick = () => { const l = blips().filter(b => b.k === k).sort((a, b) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z)), i = BL.only === k ? (BL.at[k] = ((BL.at[k] ?? 0) + 1) % l.length) : (BL.at[k] = 0); BL.only = k; goBlip(l[i]); BIG.cx = l[i].x; BIG.cz = l[i].z; BIG.zoom = Math.max(BIG.zoom, 1.7); drawBigMap(); for (const q of el.querySelectorAll('button')) q.setAttribute('aria-pressed', q === r); $('map').classList.remove('places'); }; el.append(r); }
 }
-function goBlip(b) { if (GAME.mission) { $('mapnote').textContent = `${b.n}. Finish or cancel your job to set a route`; return; } setDestination(b.x, b.z, b.n); $('mapnote').textContent = `GPS set: ${b.n} · ${fmtDist(NAV.route ? routeLength() : Math.hypot(b.x - car.x, b.z - car.z))}`; }
+function goBlip(b) { if (GAME.mission) { $('mapnote').textContent = `${b.n}. Finish or cancel your job to set a route`; return; } setDestination(b.x, b.z, b.n); $('mapnote').textContent = `GPS set: ${b.n} · ${fmtDist(NAV.route || NAV.line ? routeLength() : Math.hypot(b.x - car.x, b.z - car.z))}`; }
 
 // ============================================================ the speeder: a car with its own physics and a driver who is trying to lose you
 const SMOKE = { l: [], i: 0 };
@@ -9140,7 +9155,7 @@ function updateTips() {
 }
 // the arrow on the guide sign: which way the route goes from here
 function guideArrow() {
-  const a = $('obja'), R = NAV.route; if (!R || R.length < 2 || !NAV.dest) { if (a.firstChild) a.innerHTML = ''; return; } if (!a.firstChild) a.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 3l13 14h-8v20h-10V17H7z"/></svg>'; let i = Math.min(NAV.prog + 1, R.length - 1), x = W.nx[R[i]], z = W.nz[R[i]]; while (i < R.length - 1 && Math.hypot(x - car.x, z - car.z) < 32) { i++; x = W.nx[R[i]]; z = W.nz[R[i]]; } if (i >= R.length - 1 && Math.hypot(x - car.x, z - car.z) < 32) { x = NAV.dest[0]; z = NAV.dest[1]; }
+  const a = $('obja'), R = NAV.route, L = NAV.dest && NAV.line; if (!L && (!R || R.length < 2 || !NAV.dest)) { if (a.firstChild) a.innerHTML = ''; return; } if (!a.firstChild) a.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 3l13 14h-8v20h-10V17H7z"/></svg>'; let x, z; if (L) { [x, , z] = wayPt(Math.min(L.len, L.s + (L.k === 'boat' ? 45 : L.step * 3.5)), L.i); if (Math.hypot(x - car.x, z - car.z) < 12) { x = NAV.dest[0]; z = NAV.dest[1]; } } else { let i = Math.min(NAV.prog + 1, R.length - 1); x = W.nx[R[i]]; z = W.nz[R[i]]; while (i < R.length - 1 && Math.hypot(x - car.x, z - car.z) < 32) { i++; x = W.nx[R[i]]; z = W.nz[R[i]]; } if (i >= R.length - 1 && Math.hypot(x - car.x, z - car.z) < 32) { x = NAV.dest[0]; z = NAV.dest[1]; } }
   const w = wrapAng((FOOT.on ? FOOT.cam.yaw : car.yaw) - Math.atan2(-(x - car.x), -(z - car.z))) * 57.3; GUIDE.a += ((w - GUIDE.a + 540) % 360 + 360) % 360 - 180; a.firstChild.style.transform = `rotate(${GUIDE.a.toFixed(0)}deg)`;
 }
 const GUIDE = { a: 0 };
@@ -11765,7 +11780,7 @@ function countyWork(out, r, near, D) {
   { const H = W.pois.filter(p => /^Bay Area Hospital$/i.test(p.n))[0]; if (H) { const c = D(H, car) < 7000 ? car : H, h = tidyStops(homesNear(c.x, c.z, 300, 3200, 2, r), c, H), e = road(H); if (h.length === 2) out.push({ art: 'hospital', title: 'Patient transport', sub: 'Two people with appointments at Bay Area Hospital. The van is lent to you. No bumps', pay: Math.round(170 + (D(h[0], h[1]) + D(h[1], H)) * 0.08), loan: 'van', cond: 'ride', per: 1 / 10, stops: [...h.map((q, i) => plainStop(q.x, q.z, `Patient ${i + 1}, ${q.street}`, { hold: 2.5, r: 20 })), plainStop(e.x, e.z, 'Bay Area Hospital', { hold: 2, r: 34 })] }); } }
   { const d = countyDock(), L = []; for (let t = 0; t < 500 && L.length < 3; t++) { const a = r() * TAU, R = 350 + r() * 1500, x = d.x + Math.cos(a) * R, z = d.z + Math.sin(a) * R; if (openSea(x, z) && L.every(q => Math.hypot(q.x - x, q.z - z) > 260)) L.push({ x, z }); } L.splice(0, 9, ...tidyStops(L, d, d)); if (L.length === 3) out.push({ art: 'tour', title: 'Coast Guard: people in the water', sub: `Three kayaks have gone over off ${d.n}. A fast boat is lent to you`, pay: 480, loan: 'speedboat', at: { x: d.x, z: d.z }, cond: 'ride', per: 1 / 12, stops: [...L.map((q, i) => plainStop(q.x, q.z, `Kayaker ${i + 1}`, { hold: 2.5, r: 20, wait: 'Hold still, they are climbing in', done: ['Cold, but fine', 'That one is laughing about it', 'All three on board'][i] })), plainStop(d.x, d.z, `Back to ${d.n}`, { r: 36 })] }); }
 }
-const openSea = (x, z) => { const M = W.M; return x > M.minx + 120 && z > M.minz + 120 && x < M.minx + M.w - 120 && z < M.minz + M.h - 120 && wet(x, z, 1.2) && [0, 1, 2, 3, 4, 5].every(a => wet(x + Math.cos(a) * 16, z + Math.sin(a) * 16, 0.8)); };
+const openSea = (x, z) => { const M = W.M; return x > M.minx + 120 && z > M.minz + 120 && x < M.minx + M.w - 120 && z < M.minz + M.h - 120 && wet(x, z, 1.2) && [0, 1, 2, 3, 4, 5].every(a => wet(x + Math.cos(a) * 16, z + Math.sin(a) * 16, 0.8)) && seaGo(x, z); };
 
 // piers, wharves and docks from OpenStreetMap, tenths of a metre. Made by tools/docks.py
 const PIERS = [[0,"","",[-94079,10287,-94159,9573,-94209,9167]],[0,"H","",[-94640,9311,-94197,9259]],[0,"H","",[-94610,9618,-94159,9573]],[0,"H","",[-94588,9960,-94123,9905]],[0,"G","",[-94079,10287,-94066,10272,-93664,10224]],[0,"","",[-94764,10358,-94820,9918,-94864,9514]],[0,"I","",[-94820,9918,-95666,10023]],[0,"I","",[-94764,10358,-95280,10423]],[0,"Distant Water Fleet Dock","",[-88356,20495,-89616,20849]],[0,"XX","",[-89559,21015,-89252,22125]],[0,"WW","",[-89644,20670,-89746,20301]],[0,"","",[-89732,18528,-89776,18705]],[0,"","",[-92508,9222,-92110,8940]],[0,"","",[-92440,9313,-91995,8999]],[0,"","",[-92367,9412,-91927,9091]],[0,"","",[-93687,9932,-93713,9756]],[0,"","",[-94578,10047,-94599,9889]],[0,"","",[-94599,9702,-94619,9549]],[0,"","",[-93726,9610,-93749,9435]],[0,"","",[-93760,9301,-93782,9127]],[0,"","",[-94634,9397,-94649,9235]],[0,"H","",[-94547,10338,-94079,10287]],[0,"G","",[-94123,9905,-93699,9846]],[0,"G","",[-94159,9573,-93737,9523]],[0,"G","",[-94197,9259,-93771,9210]],[0,"","",[-93664,10224,-93679,10115]],[0,"I","",[-94864,9514,-95709,9605]],[0,"OIMB","",[-95937,10381,-95927,10498,-95962,10500]],[0,"","",[-95952,10499,-95941,10618]],[0,"Ice Dock","",[-90185,12091,-90178,12261]],[0,"F","",[-91641,11751,-90283,11587,-90261,11570,-89834,11527]],[0,"","",[-89819,11702,-89849,11372]],[0,"D","",[-91781,10501,-89693,10272]],[0,"","",[-89670,10423,-89712,10131]],[0,"E","",[-91674,10824,-91650,11065,-90847,10979]],[0,"","",[-90831,11117,-90866,10821]],[0,"B","",[-91835,9602,-89657,9362]],[0,"","",[-89640,9513,-89674,9214]],[0,"","",[-91838,9399,-91820,9598,-91745,10235]],[0,"C","",[-91769,10033,-90842,9934]],[0,"","",[-90825,10052,-90842,9934,-90853,9813]],[0,"","guard",[-91400,11347,-91246,11328]],[0,"","",[-1481,-13953,-1479,-13027]],[0,"","",[-1488,-11781,-1486,-12709]],[0,"","",[-1169,-15906,-1108,-16268]],[0,"","",[-1317,-15232,-1442,-14494]],[0,"","",[-832,-17544,-929,-16972]],[0,"","",[-833,-17935,-663,-17923]],[0,"","",[-430,-19164,-462,-18922]],[0,"","",[-454,-18980,-468,-19013,-459,-19091,-437,-19108]],[0,"","",[-545,-18733,-551,-18682,-572,-18227,-438,-18218]],[0,"","",[-8975,-59032,-8407,-59042]],[0,"","guard",[-5738,-27791,-5508,-27445]],[0,"","",[-6728,-69554,-6695,-69715,-6658,-69707]],[0,"","",[-56301,-66499,-55750,-66239]],[0,"","",[-56803,-42554,-57187,-42729]],[0,"","",[-56864,-42425,-57253,-42613,-57303,-42512]],[1,"","",[-86100,21909,-85916,22130]],[1,"","",[-86354,22155,-86264,22251]],[1,"","",[-89301,17012,-89253,16840]],[1,"","",[-88776,19226,-89776,19301]],[1,"","",[-88744,18759,-88789,18766,-89584,18605,-89612,18632,-89646,18625]],[1,"","",[-92364,12227,-90534,12094]],[1,"","",[-91630,11459,-91432,11435]],[1,"","",[-1801,-13628,-1694,-13627]],[1,"","",[-1805,-12091,-1691,-12091]],[1,"","",[-850,-19076,-545,-19059]],[1,"","",[13751,1398,13705,2067,13686,2794]],[1,"","",[13705,2067,13829,2073]],[1,"","",[13704,2204,13830,2215]],[1,"","",[-60663,-51141,-59489,-50618]],[1,"","",[-36130,-45740,-35641,-45414]],[1,"","",[-8240,-31154,-8037,-31232]],[1,"","",[-8189,-31890,-8186,-31866]],[1,"","",[-8198,-31976,-8070,-32169]],[1,"","",[-8083,-32224,-8160,-32466]],[1,"","",[-8195,-32872,-8198,-32888]],[1,"","",[-8564,-33242,-8566,-33343]],[1,"","",[-7820,-36565,-7899,-36584]],[1,"","",[-6994,-40166,-6946,-40382]],[1,"","",[-7038,-40002,-7089,-39792]],[1,"","",[-7690,-53320,-7584,-53350]],[1,"","",[-57616,-61420,-57573,-61268]],[1,"","",[-56060,-45372,-56205,-45436]],[1,"","",[-56211,-45420,-56347,-45152]],[1,"","",[-56352,-45124,-56334,-45068]],[1,"","",[-55716,-46057,-55835,-46200]],[1,"","",[-55840,-46218,-55715,-46490]],[1,"","",[-55689,-46511,-55636,-46529]],[1,"","",[-56853,-41659,-57454,-41937]],[1,"","",[-6690,-41530,-6742,-41228]],[2,"","",[-87023,22767,-86996,22812,-87095,22871,-87059,22930,-86862,22812,-86893,22760,-86940,22788,-86972,22736]],[2,"","",[-87628,23049,-87563,23154,-87694,23233,-87665,23281,-87679,23289,-87662,23316,-87305,23098,-87312,23086,-87262,23056,-87300,22994,-87474,23100,-87494,23068,-87532,23091,-87577,23018]],[2,"","",[-86368,22263,-86387,22281,-86426,22242,-86472,22287,-86431,22328,-86562,22457,-86521,22498,-86325,22306]],[2,"","",[-89090,17849,-89533,17724,-89317,17008,-89248,17025,-89157,17117,-88919,17188,-88895,17096,-88834,17113]],[2,"","",[-89150,16297,-89269,16837,-89210,16850,-89090,16310]],[2,"","",[-91119,15859,-91141,16005,-90565,16094,-90557,16035,-90418,16055,-90403,15956,-90586,15931,-91111,15857]],[2,"","",[-91394,16566,-91495,16887,-91113,16982,-91121,17008,-91020,17030,-91061,17185,-90988,17204,-90929,17220,-90552,16215,-90639,16182,-90749,16474,-91102,16386]],[2,"","",[-91620,8493,-91604,8671,-91410,8654,-91426,8476]],[2,"","",[-90744,8398,-90698,8768,-90763,8775,-90750,8880,-90686,8873,-90411,8839,-90441,8591,-90660,8617,-90687,8391]],[2,"","",[-94085,10492,-94093,10408,-94055,10404,-94053,10425,-93896,10410,-93890,10473]],[2,"","",[-95258,10625,-95263,10543,-95247,10542,-95246,10554,-95219,10552,-95214,10623]],[2,"","",[-94771,10565,-94777,10500,-94735,10496,-94729,10561]],[2,"","",[-96101,10458,-95969,10447,-95955,10608,-96087,10619]],[2,"","",[-91935,11868,-91682,11848,-91667,12040,-91787,12049,-91796,11931,-91930,11941]],[2,"","",[-90539,11998,-90198,11978,-90188,12162,-90280,12168,-90279,12187,-90306,12188,-90422,12195,-90427,12111,-90533,12117]],[2,"","",[-91914,11798,-91719,11776,-91724,11731,-91835,11744,-91837,11728,-91876,11733,-91874,11748,-91919,11753]],[2,"","",[-92041,10504,-92022,10502,-92024,10480,-91982,10476,-91980,10494,-91854,10480,-91849,10524,-92036,10545]],[2,"","",[-91791,10512,-91691,10503,-91661,10822,-91689,10825,-91727,10829,-91743,10659,-91777,10662]],[2,"","",[-97486,6419,-97551,6396,-97499,6251,-97435,6274,-97409,6287,-97397,6285,-97344,6197,-97331,6202,-97233,5958,-97201,5971,-97299,6215,-97292,6218,-97312,6387,-97310,6406,-97326,6402,-97369,6545,-97431,6527,-97502,6469]],[2,"","",[-91967,11495,-91630,11459,-91637,11390,-91440,11369,-91441,11346,-91654,11368,-91666,11245,-91680,11247,-91666,11378,-91976,11411]],[2,"","",[-1525,-15151,-1243,-15975,-1205,-15945,-1206,-15913,-1317,-15232,-1405,-15134]],[2,"","",[-920,-17562,-923,-17530,-865,-17526,-843,-17524,-841,-17557]],[2,"","",[-666,-18685,-551,-18682,-557,-18514,-670,-18518]],[2,"","",[7712,-7670,7934,-7795,7925,-7816,8290,-7978,8238,-8095,4827,-6682,4841,-6640,4867,-6649,4919,-6530,5072,-6588,4938,-6309,5077,-6429,5138,-6582,6123,-6997,6156,-6968,6281,-6987,6248,-7010,6590,-7164,6608,-7114,6810,-7201,6823,-7164,6968,-7222,6928,-7317]],[2,"","",[-500,-21149,-476,-21075,-523,-21069,-467,-20886,-621,-20892,-611,-20698,-161,-20687,-280,-21198]],[2,"","",[26041,-13203,26301,-13166,26385,-11152,26287,-11024,26240,-11003]],[2,"","",[-6250,-28599,-6157,-28439,-6221,-28403,-6241,-28437,-6713,-28164,-6733,-28199,-6281,-28460,-6334,-28550]],[2,"","army",[-5241,-27287,-5258,-27314,-5270,-27306,-5262,-27295,-5272,-27288,-5260,-27271,-5807,-26834,-5787,-26803,-5771,-26815,-5319,-27172,-5217,-27164,-5190,-27154,-4996,-26913,-4964,-26944]],[2,"","",[-2545,-23920,-2334,-24118,-2230,-24010,-2445,-23806]],[2,"","guard",[-5680,-27467,-6004,-27283,-6025,-27320,-6016,-27325,-5702,-27504]],[2,"","",[-5919,-27134,-5834,-27183,-5919,-27331,-5943,-27318,-6004,-27283]],[2,"","",[-7587,-29964,-7474,-30056,-7432,-30004,-7354,-30068,-7602,-30370,-7654,-30328,-7679,-30358,-7817,-30246,-7741,-30154,-7592,-30275,-7525,-30193,-7557,-30166,-7513,-30112,-7630,-30017]],[2,"","",[-8416,-31888,-8160,-31890,-8161,-31976,-8417,-31973]],[2,"","",[-8097,-32222,-8090,-32166,-8025,-32175,-8032,-32231]],[2,"","",[-8204,-31860,-8190,-31821,-8155,-31834,-8169,-31872]],[2,"","",[-8223,-32942,-8159,-32956,-8147,-32899,-8198,-32888,-8211,-32886]],[2,"","",[-8579,-33377,-8581,-33343,-8548,-33342,-8547,-33376]],[2,"","",[-8389,-33215,-8226,-32493,-8184,-32501,-8176,-32462,-8079,-32487,-8120,-32641,-8189,-32625,-8206,-32708,-8133,-32723,-8167,-32876,-8249,-32857,-8303,-33102,-8268,-33110,-8304,-33273,-8374,-33263,-8395,-33271,-8858,-33267,-8854,-33204]],[2,"","",[-8259,-35643,-7992,-35579,-8027,-35423,-8068,-35433,-8299,-35491]],[2,"","",[-8366,-35212,-8347,-35208,-8340,-35237,-8080,-35177,-8099,-35077,-8380,-35144]],[2,"","",[-8006,-36269,-8015,-36224,-7974,-36216,-7965,-36260]],[2,"","",[-7814,-36592,-7827,-36535,-7788,-36526,-7775,-36584]],[2,"","",[-7814,-37024,-7765,-37013,-7753,-37062,-7802,-37074]],[2,"","",[-7686,-37123,-7695,-37079,-7670,-37074,-7660,-37118]],[2,"","",[-7320,-39519,-7332,-39467,-7281,-39455,-7268,-39507]],[2,"","",[-7375,-38603,-7348,-38596,-7355,-38566,-7382,-38572]],[2,"","",[-7347,-38663,-7357,-38620,-7330,-38614,-7320,-38657]],[2,"","",[-7471,-38167,-7431,-38158,-7445,-38100,-7484,-38110]],[2,"","",[-7579,-37626,-7590,-37578,-7559,-37571,-7548,-37618]],[2,"","",[-7517,-40163,-7076,-40086,-7074,-40096,-7022,-40086,-7008,-40169,-6973,-40163,-7002,-39995,-7038,-40002,-7090,-40012,-7083,-40051,-7400,-40107,-7399,-40115,-7522,-40137]],[2,"","",[-7589,-53373,-7580,-53332,-7520,-53348,-7531,-53385]],[2,"","",[-7716,-53503,-7597,-53536,-7622,-53625,-7606,-53629,-7745,-54127,-7779,-54118,-7787,-54147,-7804,-54142,-7801,-54132,-7901,-54104,-7905,-54121,-7932,-54113,-7940,-54085,-7965,-54079,-7938,-53973,-7846,-53996,-7850,-54013,-7779,-54031,-7776,-54018,-7751,-54024,-7720,-53905,-7734,-53902,-7724,-53864,-7904,-53817,-7894,-53779,-7721,-53824,-7684,-53795,-7666,-53738,-7841,-53683]],[2,"","",[-7843,-54248,-7832,-54209,-7771,-54225,-7782,-54264]],[2,"","",[-8064,-55009,-8049,-54971,-7993,-54993,-8008,-55032]],[2,"","",[-7924,-54542,-7913,-54503,-7859,-54519,-7870,-54558]],[2,"","",[-8834,-56055,-8559,-56060,-8558,-56025,-8401,-56028,-8400,-55994,-8367,-55995,-8372,-56242,-8394,-56242,-8392,-56121,-8835,-56112]],[2,"","",[-36207,-78208,-36205,-78175,-36175,-78178,-36177,-78210]],[2,"","",[-36709,-78115,-36705,-78070,-36664,-78074,-36668,-78119]],[2,"","",[-40643,-77386,-40635,-77339,-40593,-77347,-40601,-77394]],[2,"","",[-39914,-77486,-39906,-77439,-39863,-77447,-39872,-77494]],[2,"","",[-39525,-77557,-39517,-77510,-39475,-77518,-39483,-77565]],[2,"","",[-39253,-77608,-39245,-77561,-39202,-77568,-39211,-77615]],[2,"","",[-39424,-77635,-39409,-77555,-39344,-77568,-39359,-77647]],[2,"","",[-38927,-77924,-38911,-77849,-38848,-77863,-38864,-77937]],[2,"","",[-38892,-77800,-38884,-77753,-38842,-77761,-38850,-77808]],[2,"","",[-38835,-77999,-38793,-77763,-39034,-77720,-39018,-77631,-38320,-77756,-38280,-77754,-36971,-77993,-36979,-78033,-37068,-78016,-37119,-78024,-37430,-77969,-37437,-78009,-37512,-77996,-37504,-77954,-37930,-77878,-37938,-77920,-38014,-77906,-38007,-77866,-38320,-77810,-38362,-78046,-38511,-78020,-38517,-78055]],[2,"","",[-57527,-61245,-57538,-61264,-57558,-61272,-57578,-61265,-57585,-61258,-57591,-61239,-57584,-61221,-57577,-61214,-57558,-61208,-57538,-61216,-57531,-61224]],[2,"","",[-59395,-50821,-59580,-50423,-59445,-50361,-59260,-50759]],[2,"","",[-56230,-45463,-56242,-45434,-56211,-45420,-56205,-45436,-56199,-45449]],[2,"","",[-56369,-45162,-56381,-45137,-56352,-45124,-56340,-45149]],[2,"","",[-56340,-45070,-56351,-45046,-56326,-45035,-56315,-45060]],[2,"","",[-55964,-45628,-55990,-45640,-55984,-45664,-56108,-45719,-55994,-45948,-55874,-45884,-55867,-45902,-55830,-45885]],[2,"","",[-55870,-46200,-55844,-46184,-55828,-46211,-55854,-46227]],[2,"","",[-55723,-46524,-55733,-46498,-55699,-46485,-55689,-46511]],[2,"","",[-55626,-46552,-55636,-46529,-55616,-46519,-55605,-46543]],[2,"","",[-56162,-43336,-56435,-43456,-56547,-43445,-56567,-43382,-56816,-43487,-56834,-43441,-56916,-43473,-56780,-43765,-56797,-43774,-56780,-43820,-56450,-43667,-56358,-43620,-56384,-43555,-56256,-43489,-56265,-43468,-56126,-43403]],[2,"","",[-57485,-41981,-57509,-41933,-57466,-41912,-57454,-41937,-57442,-41960]],[2,"","",[-6488,-46080,-6483,-46000,-6404,-46005,-6409,-46085]],[3,"YY","",[-89190,20931,-89064,21356,-89009,21339,-89080,21100,-89067,21081,-89072,21050,-89095,21045,-89124,20948,-89148,20955,-89158,20921]],[3,"","",[-90944,8888,-90730,8867,-90720,8946,-90976,8978,-91005,8978,-91117,8959,-91106,8904,-91001,8929,-90943,8928]],[3,"","",[-91887,9564,-91879,9646,-91831,9641,-91839,9559]],[3,"","",[-851,-17548,-735,-17526,-717,-17505,-671,-17745,-693,-17751,-727,-17583,-841,-17600]],[3,"","",[-5670,-27688,-5701,-27669,-5679,-27634,-5647,-27653]],[3,"","army",[-5189,-27140,-5232,-27108,-5195,-27059,-5171,-27077,-5097,-26978,-5077,-26992]],[3,"","",[-7090,-40012,-7127,-39854,-7091,-39846,-7055,-40004]],[3,"","",[-36234,-78392,-36218,-78348,-36140,-78377,-36156,-78421]],[4,"","",[-94067,10426,-94079,10287]],[4,"","",[-94748,10497,-94764,10358]],[4,"","",[-1694,-13627,-1479,-13624]],[4,"","",[-1691,-12091,-1487,-12092]],[4,"","",[-5172,-27202,-5142,-27225]],[5,"","",[-4818,-26554,-4815,-26540,-4797,-26544,-4800,-26558]],[5,"","",[-5772,-27599,-5764,-27588,-5749,-27598,-5758,-27610]],[5,"","",[-6139,-27944,-6130,-27934,-6116,-27945,-6126,-27956]],[6,"","",[-86543,22476,-86814,22734]],[6,"","",[-90916,15799,-90470,15868]],[6,"","",[-80096,-28732,-79505,-27651]],[7,"","",[-1834,-23188,-1785,-23239,-1760,-23226,-1747,-23239,-1760,-23265,-1635,-23360,-1815,-23550,-1900,-23487,-1861,-23435,-1934,-23376,-1914,-23349,-1927,-23329,-1912,-23308,-1927,-23293]],[7,"","",[-2109,-23885,-1873,-23614,-1934,-23547,-1969,-23571,-1994,-23580,-2009,-23604,-2039,-23578,-2040,-23622,-2062,-23636,-2057,-23699,-2082,-23732,-2094,-23778,-2140,-23790,-2133,-23832,-2142,-23865]],[7,"","",[-8284,-35121,-8292,-35086,-8294,-35050,-8219,-35035,-8221,-35023,-8267,-35033,-8280,-35020,-8302,-35021,-8292,-35000,-8232,-34988,-8235,-34980,-8302,-34990,-8313,-34954,-8242,-34939,-8248,-34932,-8313,-34940,-8325,-34909,-8259,-34889,-8330,-34892,-8329,-34855,-8253,-34842,-8339,-34846,-8335,-34802,-8266,-34798,-8339,-34789,-8359,-34755,-8271,-34741,-8275,-34689,-8268,-34682,-8273,-34670,-8296,-34651,-8201,-34626,-8212,-34660,-8209,-34686,-8185,-34681,-8102,-35060,-8117,-35066,-8114,-35081]],[7,"","",[-8135,-35190,-8102,-35223,-8104,-35250,-8117,-35270,-8095,-35281,-8099,-35326,-8121,-35341,-8105,-35356,-8079,-35357,-8065,-35371,-8030,-35381,-8030,-35408,-8057,-35416,-8068,-35433,-8201,-35467,-8197,-35446,-8200,-35424,-8195,-35405,-8195,-35379,-8224,-35365,-8219,-35335,-8236,-35303,-8228,-35278,-8214,-35269,-8237,-35259,-8237,-35214]],[7,"","",[-7992,-35579,-7986,-35618,-8000,-35637,-7981,-35643,-7939,-35824,-7990,-35836,-7994,-35852,-7933,-35837,-7928,-35863,-8077,-35898,-8086,-35888,-8077,-35869,-8046,-35860,-8038,-35849,-8060,-35845,-8120,-35855,-8121,-35822,-8131,-35814,-8133,-35801,-8146,-35801,-8112,-35780,-8111,-35764,-8152,-35770,-8120,-35743,-8117,-35730,-8147,-35740,-8139,-35715,-8116,-35700,-8118,-35684,-8147,-35689,-8143,-35677,-8121,-35658,-8152,-35663,-8151,-35647,-8162,-35643,-8173,-35633,-8172,-35622]],[7,"","",[-56780,-43820,-56705,-44052,-56691,-44049,-56702,-44013,-56674,-44003,-56738,-43800]]];
@@ -16006,7 +16021,7 @@ function clockJoin(v) { const t = v.t != null ? v.t - Date.now() % 1e9 : 0, d = 
 const JB = { p: 0, lamps: [], snap: null, vf: null, tags: [], paper: null };
 function jobAsk() { const m = GAME.mission, a = m && m.ask; if (a) { setPrompt(a[0], a[1], a[2]); JB.p = 1; return true; } if (JB.p) { JB.p = 0; setPrompt(null); } return false; }
 const jobSay = (h, s, t = '') => { $('objh').textContent = h; $('objs').textContent = s; $('objt').textContent = t; };
-const jobFar = (x, z) => fmtDist(NAV.route ? routeLength(NAV.prog) || Math.hypot(x - car.x, z - car.z) : Math.hypot(x - car.x, z - car.z));
+const jobFar = (x, z) => fmtDist(wayLeft(Math.hypot(x - car.x, z - car.z)));
 const jobM = (k, title, o) => { closePause(); $('obj').hidden = false; $('objt').textContent = ''; $('objt').style.color = ''; const m = GAME.mission = Object.assign({ kind: 'job', t: 0, hits0: GAME.hits, o: { title, art: k, kind: k } }, o); playChime(true); canvas.focus(); return m; };
 // paid by the minute like everything else: the tip for quick work, less for poor work
 function jobPay(m, q, note) { const tip = tipShare(m.t, m.est); finishWork(near5(m.pay * (1 + tip) * (0.4 + 0.6 * clamp(q, 0, 1))), note || (tip > 0.32 ? 'quick work' : '')); }
@@ -16241,7 +16256,7 @@ const MOREWORK = {
   }, start(o) {
     const k = o.k; jobLend('speedboat', k.x, k.z); placeCar(k.x, k.z, Math.atan2(-(SEA.mouth[0] - k.x), -(SEA.mouth[1] - k.z))); car.y = 0; const m = jobM('whale', 'Whale watching', { est: o.est, pay: o.pay, i: 0, w: null, joy: 0, bad: 0, cheer: 0, crowd: SEATED.map(k => { const [x, y, z, , q] = OPENSEAT.speedboat[k], a = new R6(LOOKS()); a.group.position.set(x, y, z); a.group.scale.set(...q); a.sat = 1; a.tight = 3; car.model.body.add(a.group); return { av: a, sx: x, sz: z, x: 0, y: 0, z: 0, kind: 'npc', alive: true }; }), clean() { if (this.w) scene.remove(this.w.g); for (const c of this.crowd) if (c.av.group.parent) c.av.group.parent.remove(c.av.group); this.crowd = []; }, update(m, dt) {
       m.t += dt; m.cheer -= dt; for (const c of m.crowd) { c.av.pose('sit', 0, dt); if (m.cheer > 0) c.av.arms = [2.8 + Math.sin(GAME.t * 14) * 0.25, 0.2, 2.8 - Math.sin(GAME.t * 14) * 0.25, -0.2]; else c.av.arms = null; const s = Math.sin(car.yaw), q = Math.cos(car.yaw); c.x = car.x + c.sx * q + c.sz * s; c.z = car.z - c.sx * s + c.sz * q; c.y = car.y + 0.6; }
-      const L = o.L[m.i], w = m.w; if (!w) { const d = Math.hypot(L.x - car.x, L.z - car.z); if (d < 520) { m.w = { g: whaleMesh(m.i % 2 ? 'hump' : 'grey'), x: L.x, z: L.z, hx: L.x, hz: L.z, yaw: Math.random() * TAU, t: 5.4, shy: 0 }; m.mark = m.w; } jobSay(`Head for whale ${m.i + 1} of 3`, fmtDist(d)); return; } const d = whaleTick(m, w, dt), fast = d < 75 && car.speed > 12.5, close = d < 10.5; if (fast || close) { m.scare = (m.scare || 0) + dt * (close ? 1.6 : 1); if (m.scare > 0.9 && !(w.shy > 0)) { w.shy = 9; m.bad++; m.scare = 0; playChime(false); toast('It dived', close ? 'Give it some room' : 'Go slower near them'); } } else m.scare = Math.max(0, (m.scare || 0) - dt);
+      const L = o.L[m.i], w = m.w; if (!w) { const d = Math.hypot(L.x - car.x, L.z - car.z); if (d < 520) { m.w = { g: whaleMesh(m.i % 2 ? 'hump' : 'grey'), x: L.x, z: L.z, hx: L.x, hz: L.z, yaw: Math.random() * TAU, t: 5.4, shy: 0 }; m.mark = m.w; } jobSay(`Head for whale ${m.i + 1} of 3`, jobFar(L.x, L.z)); return; } const d = whaleTick(m, w, dt), fast = d < 75 && car.speed > 12.5, close = d < 10.5; if (fast || close) { m.scare = (m.scare || 0) + dt * (close ? 1.6 : 1); if (m.scare > 0.9 && !(w.shy > 0)) { w.shy = 9; m.bad++; m.scare = 0; playChime(false); toast('It dived', close ? 'Give it some room' : 'Go slower near them'); } } else m.scare = Math.max(0, (m.scare || 0) - dt);
       const good = d < 85 && !(w.shy > 0); if (good) m.joy += dt * (w.up ? 11 : 3) * (d < 50 ? 1.2 : 0.9); if (m.joy > 66 && !w.up && !w.show && !w.splash && m.i === 2) w.show = 1; jobSay(d < 110 ? w.shy > 0 ? 'It is hiding. Wait' : w.up ? 'There it is' : 'Wait for it to come up' : `Follow the whale`, d < 110 ? `Visitors ${Math.min(100, Math.round(m.joy))}% happy${fast ? '. Too fast' : ''}` : fmtDist(d)); if (NAV.beacon) NAV.beacon.position.set(w.x, 120, w.z); if (NAV.dest) { NAV.dest[0] = w.x; NAV.dest[1] = w.z; }
       if (m.joy >= 100 && (!w.show || w.splash)) { m.i++; m.joy = 0; scene.remove(w.g); m.w = m.mark = null; m.cheer = 3; if (m.i >= 3) { jobPay(m, clamp(1 - m.bad * 0.12, 0.3, 1), m.bad ? '' : 'they want to come again'); return; } playChime(true); toast('They loved it', 'On to the next one'); pointAt({ x: o.L[m.i].x, z: o.L[m.i].z, label: `Whale ${m.i + 1}` }); } } });
     pointAt({ x: o.L[0].x, z: o.L[0].z, label: 'Whale 1' }); toast('Whale watching', 'Out past the bar, then slowly'); return m;
@@ -16338,7 +16353,7 @@ OFFBOOK.smuggle = { t: 'Smuggling run', s: () => 'Three crates float off the bar
   const m = bigM('smuggle', 'Smuggling run', 'the sea', { est: 30 + d / 22, pay: near5(440 * (30 + d / 22) / 60), left: T.map(q => ({ x: q.x, z: q.z, g: box(q) })), have: 0, lost: 0, pat: [], deck: [], clean() { for (const q of this.left) meshGone(q.g); for (const q of this.deck) meshGone(q); for (const q of this.pat) q.remove(); this.pat = []; }, lose() { if (!this.have) return; this.have--; this.lost++; meshGone(this.deck.pop()); playChime(false); toast('They took a crate', this.have || this.left.length ? 'Go, while they lift it aboard' : 'That was the last one'); }, update(m, dt) {
     m.t += dt; for (const q of m.pat) q.tick(dt, m); for (const q of m.left) { q.g.position.y = waveAt(q.x, q.z, GAME.t) * 2; q.g.rotation.set(Math.sin(GAME.t * 0.9 + q.x) * 0.06, q.x, Math.cos(GAME.t * 0.8) * 0.06); if (ENV.lampsOn) JB.lamps.push([q.x, 2, q.z, 12, 5 * (Math.floor(GAME.t * 1.5) % 2), 0.4, 0.2]); }
     if (!m.have && !m.left.length) { toast('Nothing left to bring in', ''); cancelMission(); return; } const L = m.left.slice().sort((a, b) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z))[0], g = L || end, D = Math.hypot(g.x - car.x, g.z - car.z), hot = m.pat.some(q => q.hunt > 0), see = Math.max(0, ...m.pat.map(q => q.see)); if (m.tgt !== g) { m.tgt = g; m.mark = g; pointAt({ x: g.x, z: g.z, label: L ? 'Crate' : 'The cove', r: L ? 9 : 24 }); }
-    if (see > 0.05 && !hot) crBar('They are looking at you', see, see > 0.5); crookSay(L ? `Pick up the crates: ${m.have} of 3` : 'Bring them to the cove', hot ? 'Lose the patrol boat' : L && D < 40 ? 'Slow down beside it' : fmtDist(D)); if (L && D < 9.5 && car.speed < 11) { m.left.splice(m.left.indexOf(L), 1); scene.remove(L.g); m.have++; L.g.scale.setScalar(0.62); L.g.position.set([0, -0.45, 0.45][m.deck.length % 3], 0.62, 1.7 + (m.deck.length ? 0.85 : 0)); L.g.rotation.set(0, 0, 0); car.model.body.add(L.g); m.deck.push(L.g); playChime(true); thud(120, 0.2, 0.12); toast('Crate aboard', m.left.length ? '' : 'Now to the cove'); return; }
+    if (see > 0.05 && !hot) crBar('They are looking at you', see, see > 0.5); crookSay(L ? `Pick up the crates: ${m.have} of 3` : 'Bring them to the cove', hot ? 'Lose the patrol boat' : L && D < 40 ? 'Slow down beside it' : jobFar(g.x, g.z)); if (L && D < 9.5 && car.speed < 11) { m.left.splice(m.left.indexOf(L), 1); scene.remove(L.g); m.have++; L.g.scale.setScalar(0.62); L.g.position.set([0, -0.45, 0.45][m.deck.length % 3], 0.62, 1.7 + (m.deck.length ? 0.85 : 0)); L.g.rotation.set(0, 0, 0); car.model.body.add(L.g); m.deck.push(L.g); playChime(true); thud(120, 0.2, 0.12); toast('Crate aboard', m.left.length ? '' : 'Now to the cove'); return; }
     if (!L && D < 26) { if (hot) { crookSay('Not with them behind you', 'Lose the patrol boat first'); return; } if (car.speed < 4) { const q = m.have / 3; crookWage(m, q, q > 0.9 ? 'All three, and dry' : ''); endLoan(); } else crookSay('Bring them to the cove', 'Stop here'); } } });
   for (const q of [a, S[0] && pick(A.slice(0, 12))[1], { x: SEA.mouth[0], z: SEA.mouth[1] }, C.slice().sort((p, q) => Math.hypot(p.x - end.x, p.z - end.z) - Math.hypot(q.x - end.x, q.z - end.z))[Math.min(6, C.length - 1)]]) if (q && wet(q.x, q.z, 0.8) && Math.hypot(q.x - k.x, q.z - k.z) > 260) m.pat.push(new Patrol(q.x + (Math.random() - 0.5) * 60, q.z + (Math.random() - 0.5) * 60)); toast('Smuggling run', 'Stay out of the light');
 } };
@@ -21925,6 +21940,131 @@ CFB.patrol = B => {
   B.pair(() => B.pipe([[0.86, 0.80, -1.95], [0.80, 1.26, -2.05], [0.52, 1.30, -2.95], [0.02, 1.32, -3.42]], 0.018, CFSS, 22, 7)); for (const z of [-2.55, -3.05]) B.pair(() => B.rod([lerp(0.64, 0.42, (-2.55 - z) / 0.5), 0.86, z], [lerp(0.64, 0.42, (-2.55 - z) / 0.5), 1.29, z], 0.015, CFSS, 6)); B.cyl(0.05, 0.05, 0.62, CFGR, 0, 1.18, -2.70, 0, 0, 10); B.box(0.13, 0.13, 0.30, CFGR, 0, 1.52, -2.72); cfCoil(B, 0.40, 0.80, 1.7, 0.20); for (const s of [-1, 1]) cfCleat(B, s * 0.92, 0.82, 2.9); B.ring(0.30, 0.06, CFORG, -0.98, 1.0, 1.60, 0, Math.PI / 2, 22);
   for (const x of [-0.42, 0.42]) { B.slab(0.46, 0.09, 0.44, 0.03, CFBK, x, 1.12, -0.30); B.slab(0.46, 0.58, 0.09, 0.03, CFBK, x, 1.45, -0.08, 0.12); B.cyl(0.05, 0.05, 0.4, CFGR, x, 0.90, -0.30, 0, 0, 8); }
 };
+
+// ============================================================ the way for boats and planes. A boat gets a course over the water: round land, shallows and docks. A plane gets one through the air: a turn it can fly, clear of the hills, through the ring, and to land the whole approach down to the runway. The arrows, both maps, the sign and the pointer all read this one line
+const WAY = { S: 14, w: 0, h: 0, c: null, q: null, a: 0, b: 0, done: false, wait: 0, el: null, T: 0 };
+const wayKind = () => FOOT.on || RIDE.id != null || TAXI.ride ? '' : car.spec.kind || '';
+const wayLeft = d => NAV.line ? Math.max(0, NAV.line.end - NAV.line.s) + (NAV.line.off > 60 ? NAV.line.off : 0) : NAV.route ? routeLength(NAV.prog) || d : d;
+
+// ------------------------------------------------------------ over the water
+// the map in squares of 14 m. 1: land, a shallow or a dock. 2: just room enough. 3: open water. 4 on top: a boat can get there from the docks
+function seaCell(i, j) {
+  const A = WAY, M = W.M, S = A.S; if (!A.c) { A.w = Math.ceil(M.w / S); A.h = Math.ceil(M.h / S); A.c = new Uint8Array(A.w * A.h); } if (i < 4 || j < 4 || i > A.w - 5 || j > A.h - 5) return 1; const k = j * A.w + i, v = A.c[k]; if (v) return v;
+  const x = M.minx + (i + 0.5) * S, z = M.minz + (j + 0.5) * S, deep = (a, b) => terrainH(x + a, z + b) < -0.9; if (!deep(0, 0)) return A.c[k] = 1; const g = dkGap(x, z); return A.c[k] = g < 3 ? 1 : g > 7 && deep(13, 0) && deep(-13, 0) && deep(0, 13) && deep(0, -13) ? 3 : 2;
+}
+const seaI = x => Math.floor((x - W.M.minx) / WAY.S), seaJ = z => Math.floor((z - W.M.minz) / WAY.S), seaAt = (x, z) => seaCell(seaI(x), seaJ(z));
+// what hangs together with the bay: a little of it every frame after the start, the rest at once when somebody asks
+function seaFlood(ms = 1e9) {
+  const A = WAY; if (A.done) return; const t0 = performance.now(), put = (i, j) => { const v = seaCell(i, j); if (v < 2 || v & 4 || A.b >= A.q.length) return; const k = j * A.w + i; A.c[k] |= 4; A.q[A.b++] = k; };
+  if (!A.q) { seaCell(9, 9); A.q = new Int32Array(A.w * A.h >> 1); for (const [, a, o] of BASES.boat) { const p = fromLatLon(a, o), d = countyDock(p[0], p[1]); put(seaI(d.x), seaJ(d.z)); } }
+  while (A.a < A.b) { for (let n = 0; n < 1500 && A.a < A.b; n++) { const k = A.q[A.a++], i = k % A.w, j = (k - i) / A.w; put(i + 1, j); put(i - 1, j); put(i, j + 1); put(i, j - 1); } if (performance.now() - t0 > ms) return; } A.done = true; A.q = null;
+}
+const seaGo = (x, z) => { seaFlood(); return !!(seaAt(x, z) & 4); };
+function seaNear(x, z, R) { const i = seaI(x), j = seaJ(z); for (let r = 0; r <= R; r++) { let b = null, bd = 1e9; for (let a = -r; a <= r; a++) for (const [p, q] of [[i + a, j - r], [i + a, j + r], [i - r, j + a], [i + r, j + a]]) { const d = Math.hypot(p - i, q - j); if (d < bd && seaCell(p, q) & 4) { bd = d; b = [p, q]; } } if (b) return b; } return null; }
+function seaSee(p, q, lo) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(l / 6); for (let i = 1; i < n; i++) { const u = i / n; if ((seaAt(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) & 3) < lo) return false; } return true; }
+function seaPath(ax, az, bx, bz) {      // corners of the way over the water, or null
+  seaFlood(); const A = WAY, M = W.M, S = A.S, a = seaNear(ax, az, 14), b = seaNear(bx, bz, 70); if (!a || !b) return null; const at = ([i, j]) => [M.minx + (i + 0.5) * S, M.minz + (j + 0.5) * S], end = seaAt(bx, bz) & 4 ? [bx, bz] : at(b); if (Math.hypot(end[0] - ax, end[1] - az) < 40 || seaSee([ax, az], end, 3)) return [[ax, az], end];
+  for (const pad of [60, 240, 9999]) {
+    const i0 = Math.max(4, Math.min(a[0], b[0]) - pad), j0 = Math.max(4, Math.min(a[1], b[1]) - pad), w = Math.min(A.w - 5, Math.max(a[0], b[0]) + pad) - i0 + 1, h = Math.min(A.h - 5, Math.max(a[1], b[1]) + pad) - j0 + 1, N = w * h, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N), F = [], V = [], goal = (b[1] - j0) * w + b[0] - i0, s0 = (a[1] - j0) * w + a[0] - i0, gi = b[0] - i0, gj = b[1] - j0;
+    const push = (f, v) => { let i = F.length; F.push(f); V.push(v); while (i > 0) { const p = (i - 1) >> 1; if (F[p] <= f) break; F[i] = F[p]; V[i] = V[p]; i = p; } F[i] = f; V[i] = v; }, pop = () => { const top = V[0], f = F.pop(), v = V.pop(), n = F.length; if (n) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= n) break; if (c + 1 < n && F[c + 1] < F[c]) c++; if (F[c] >= f) break; F[i] = F[c]; V[i] = V[c]; i = c; } F[i] = f; V[i] = v; } return top; };
+    g[s0] = 0; push(0, s0); while (F.length) { const u = pop(); if (u === goal) break; if (shut[u]) continue; shut[u] = 1; const i = u % w, j = (u - i) / w; for (let q = 0; q < 8; q++) { const di = q < 2 ? 1 - q * 2 : q < 4 ? 0 : q & 1 ? 1 : -1, dj = q < 2 ? 0 : q < 4 ? q * 2 - 5 : q < 6 ? 1 : -1, x = i + di, y = j + dj; if (x < 0 || y < 0 || x >= w || y >= h) continue; const v = y * w + x; if (shut[v]) continue; const c = seaCell(x + i0, y + j0); if (c < 2 || di && dj && (seaCell(x + i0, j + j0) < 2 || seaCell(i + i0, y + j0) < 2)) continue; const G2 = g[u] + (di && dj ? 1.4142 : 1) * ((c & 3) === 3 ? 1 : 2.4); if (G2 < g[v]) { g[v] = G2; from[v] = u; const p = Math.abs(x - gi), o = Math.abs(y - gj); push(G2 + 1.08 * (Math.max(p, o) + 0.4142 * Math.min(p, o)), v); } } }
+    if (from[goal] < 0 && goal !== s0) continue; const R = []; for (let u = goal; u !== s0; u = from[u]) R.push([u % w + i0, Math.floor(u / w) + j0]); R.reverse();
+    const L = [[ax, az], ...R.slice(0, -1).map(at), end], lv = [3, ...R.map(q => seaCell(q[0], q[1]) & 3)], P = [L[0]]; let k0 = 0, lo = 3; for (let k = 1; k < L.length; k++) { lo = Math.min(lo, lv[k]); if (k - k0 > 1 && !seaSee(L[k0], L[k], lo)) { P.push(L[k - 1]); k0 = k - 1; lo = Math.min(lv[k - 1], lv[k]); } } P.push(end); return P;
+  }
+  return null;
+}
+
+// a job round a headland takes longer than the straight line it was paid by: more time for it
+function wayFair(m) {
+  const o = m.o; let p = car, e = 0; for (const s of o.stops) { const q = seaPath(p.x, p.z, s.x, s.z); if (q) { for (let i = 1; i < q.length; i++) e += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); e -= Math.min(e, Math.hypot(s.x - p.x, s.z - p.z)); } p = s; } if (e < 50) return; m.limit = Math.round(m.limit + e * 0.16); if (!o.fair) { o.fair = 1; o.est += e / (o.loan === 'speedboat' ? PACES.speedboat : PACES.boat); }
+}
+
+// ------------------------------------------------------------ through the air
+const airR = (v, sp) => clamp(v * v / (G * (sp.turn > 1.4 ? 1.55 : 1.0)), 100, 1050), mod2 = a => (a % TAU + TAU) % TAU, airHead = (dx, dz) => Math.atan2(-dx, -dz);
+function airArc(P, q, s, R, a) { const n = Math.max(1, Math.ceil(R * a / 26)), da = a / n; for (let i = 0; i < n; i++) { const y0 = q.yaw, cx = q.x + Math.cos(y0) * s * R, cz = q.z - Math.sin(y0) * s * R; q.yaw = y0 - s * da; q.x = cx - Math.cos(q.yaw) * s * R; q.z = cz + Math.sin(q.yaw) * s * R; P.push([q.x, 0, q.z]); } }
+function airRun(P, q, l) { const n = Math.max(1, Math.ceil(l / 40)); for (let i = 1; i <= n; i++) P.push([q.x - Math.sin(q.yaw) * l * i / n, 0, q.z - Math.cos(q.yaw) * l * i / n]); q.x = P[P.length - 1][0]; q.z = P[P.length - 1][2]; }
+// a turn, then straight to a point. Too close beside you for that: first a bit further on
+function airTo(P, q, gx, gz, R, dep = 0) {
+  let b = null; for (const s of [1, -1]) { const cx = q.x + Math.cos(q.yaw) * s * R, cz = q.z - Math.sin(q.yaw) * s * R, dx = gx - cx, dz = gz - cz, d = Math.hypot(dx, dz); if (d < R * 1.01) continue; const h = airHead(dx, dz) - s * Math.asin(R / d), a = mod2(s * (q.yaw - h)), l = Math.sqrt(d * d - R * R), t = a * R + l; if (!b || t < b.t) b = { s, a, l, t }; }
+  if (!b) { airRun(P, q, R * 0.8); if (dep < 4) airTo(P, q, gx, gz, R, dep + 1); return; } if (b.a > 0.01) airArc(P, q, b.s, R, b.a); if (b.l > 1) airRun(P, q, b.l);
+}
+// a turn, straight, and another turn, so that you arrive with a given heading
+function airFit(q, x, z, yaw, R) {
+  let b = null; for (const s of [1, -1]) for (const e of [1, -1]) { const dx = x + Math.cos(yaw) * e * R - q.x - Math.cos(q.yaw) * s * R, dz = z - Math.sin(yaw) * e * R - q.z + Math.sin(q.yaw) * s * R, d = Math.hypot(dx, dz), k = s === e ? 0 : 2 * R; if (d < k + 0.01) continue; const h = airHead(dx, dz) - (k ? s * Math.asin(k / d) : 0), l = Math.sqrt(d * d - k * k), a = mod2(s * (q.yaw - h)), c = mod2(e * (h - yaw)), t = (a + c) * R + l; if (!b || t < b.t) b = { s, e, a, c, l, t }; } return b;
+}
+const airStrips = () => WAY.str || (WAY.str = AERO.runways.flatMap(([a, b, p, q]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), y = airHead(b[0] - a[0], b[1] - a[1]); return [[p, a, y], [q, b, wrapAng(y + Math.PI)]].map(([n, o, w]) => ({ n, x: o[0], z: o[1], yaw: w, l, tx: o[0] - Math.sin(w) * 170, tz: o[1] - Math.cos(w) * 170 })); }));
+const airOn = (S, x, z) => { const dx = x - S.x, dz = z - S.z, fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw); return [dx * fx + dz * fz, Math.abs(dx * fz - dz * fx)]; };      // metres along a runway, and beside it
+// standing: which way to take off, and the way to that place
+function airLeave(P, q, sp) {
+  if (terrainH(q.x, q.z) < 0) { const clear = y => { for (let l = 20; l < 480; l += 20) if (!wet(q.x - Math.sin(y) * l, q.z - Math.cos(y) * l, 0.4) || dkGap(q.x - Math.sin(y) * l, q.z - Math.cos(y) * l) < 5) return false; return true; }; if (!clear(q.yaw)) q.yaw = openWaterYaw(q.x, q.z); }
+  else { let on = null; for (const S of airStrips()) { const [u, v] = airOn(S, q.x, q.z), left = S.l - u; if (v > 45 || u < -60 || left < 420) continue; const c = Math.cos(wrapAng(S.yaw - q.yaw)) + left / 6000; if (!on || c > on.c) on = { S, c }; } if (!on && !sp.floats) { const S = airStrips().slice().sort((a, b) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z))[0]; if (Math.hypot(S.x - q.x, S.z - q.z) < 2600) { P.push([S.x - Math.sin(S.yaw) * 40, 0, S.z - Math.cos(S.yaw) * 40]); q.x = P[P.length - 1][0]; q.z = P[P.length - 1][2]; on = { S }; } } if (on) q.yaw = on.S.yaw; }
+  const a = P.length - 1; airRun(P, q, clamp(sp.stall * sp.stall / sp.power * 2.2, 90, 320)); const b = P.length - 1; airRun(P, q, 330); return [a, b];
+}
+function airLine() {
+  const D = NAV.dest, J = NAV.goal || {}, sp = car.spec, q = { x: car.x, z: car.z, yaw: car.yaw }, P = [[car.x, 0, car.z]], gnd = (x, z) => Math.max(terrainH(x, z), 0), fly = car.flying, y0 = car.y, v = fly ? Math.max(car.vf, sp.stall * 1.5) : sp.vmax * 0.62, R = airR(v, sp); let off = null, S = null, L = 0, end = 0;
+  if (!fly) off = airLeave(P, q, sp);
+  if (J.land) {      // the runway that takes the least turning about, with room to come down
+    let b = null; const was = NAV.line && NAV.line.S; for (const s of airStrips()) for (const l of [1700, 1300, 950, 650, 380]) { const x = s.tx - -Math.sin(s.yaw) * l, z = s.tz - -Math.cos(s.yaw) * l, f = airFit(q, x, z, s.yaw, R); if (!f) continue; const ty = gnd(s.tx, s.tz); let c = f.t + l + (1700 - l) * 0.7 + 3 * Math.max(0, (y0 - ty - l * 0.075) / 0.15 - f.t) + (was && was !== s ? 600 : 0); for (let k = 1; k < 7; k++) if (gnd(s.tx - -Math.sin(s.yaw) * l * k / 6, s.tz - -Math.cos(s.yaw) * l * k / 6) + 12 > ty + l * k / 6 * 0.075) c += 900; if (!b || c < b.c) b = { c, s, l, f }; }
+    if (b) { S = b.s; L = b.l; const f = b.f; if (f.a > 0.01) airArc(P, q, f.s, R, f.a); if (f.l > 1) airRun(P, q, f.l); if (f.c > 0.01) airArc(P, q, f.e, R, f.c); q.x = S.tx + Math.sin(S.yaw) * L; q.z = S.tz + Math.cos(S.yaw) * L; q.yaw = S.yaw; P.push([q.x, 0, q.z]); airRun(P, q, L); end = P.length - 1; airRun(P, q, Math.min(700, S.l - 330)); D[0] = S.tx; D[1] = S.tz; NAV.label = 'Runway ' + S.n; }
+  } else airTo(P, q, D[0], D[1], R);
+  // how high: from here to there, down the glide to the runway, always clear of the hills
+  const n = P.length, a = new Float32Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2]); if (!end) end = n - 1; const up = sp.turn > 1.4 ? 0.3 : 0.17, run = off ? a[off[1]] : 0, E = a[end], ty = S ? gnd(S.tx, S.tz) : J.y ?? gnd(D[0], D[1]) + 100, F = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const c = Math.min(38, off ? Math.max(0, a[i] - run) * 0.12 : 38, S ? Math.max(0, E - a[i]) * 0.05 : 38); F[i] = Math.max(gnd(P[i][0], P[i][2]), i + 1 < n ? gnd((P[i][0] + P[i + 1][0]) / 2, (P[i][2] + P[i + 1][2]) / 2) : 0) + c; }
+  for (let i = n - 2; i >= 0; i--) F[i] = Math.max(F[i], Math.min(F[i + 1] - up * (a[i + 1] - a[i]), 1e9)); let y = y0;
+  for (let i = 0; i < n; i++) { const s = a[i], ds = i ? s - a[i - 1] : 0, g = gnd(P[i][0], P[i][2]); let w = S ? Math.min(Math.max(y0, ty + 60), ty + Math.max(0, E - s) * 0.075) : lerp(y0, ty, smoothstep(0, 1, clamp((s - run) / Math.max(1, E - run), 0, 1))); w = Math.max(w, F[i]); if (off && s <= run + 0.1) w = g; y = i ? clamp(w, y - 0.16 * ds, y + (off && s <= run + 0.1 ? 9 : up) * ds) : y0; if (S && i >= end) y = g; P[i][1] = Math.max(y, g); }
+  return { k: 'plane', P, a, end: E, len: a[n - 1], step: clamp(sp.vmax * 0.62, 38, 72), big: clamp(sp.vmax * 0.062, 3.6, 6.4), S, R };
+}
+
+// ------------------------------------------------------------ the line itself: made, followed, made again when you leave it
+function wayNow() {
+  const k = wayKind(), D = NAV.dest; NAV.route = null; NAV.prog = 0; NVA.of = null; let L; if (k === 'boat') { const q = seaPath(car.x, car.z, D[0], D[1]), P = (q || [[car.x, car.z], [D[0], D[1]]]).map(p => [p[0], 0, p[1]]), a = new Float32Array(P.length); for (let i = 1; i < P.length; i++) a[i] = a[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2]); L = { k, P, a, end: a[a.length - 1], len: a[a.length - 1], step: 19, big: 1.7 }; } else L = airLine();
+  L.i = 0; L.s = 0; L.off = 0; L.gx = NAV.dest[0]; L.gz = NAV.dest[1]; NAV.line = L; if (NAV.goal && NAV.goal.land) wayMark(); if (RING.m && RING.m.visible && NAV.goal && L.end > (k === 'boat' ? 45 : 160)) { let i = L.a.length - 1; while (i > 1 && L.end - L.a[i - 1] < 60) i--; const p = L.P[i - 1], e = L.P[L.P.length - 1]; RING.m.rotation.set(0, airHead(e[0] - p[0], e[2] - p[2]), 0); }
+}
+function wayTick(dt) {
+  if (!WAY.done && GAME.t > 5) seaFlood(1.5); if (!NAV.dest) { NAV.line = null; return false; } const k = wayKind(); let L = NAV.line; if (!k) { if (L) { NAV.line = null; routeNow(); } return false; } if (!L || L.k !== k) { routeNow(); return true; }
+  const P = L.P, n = P.length - 1; let bd = 1e18; const from = Math.max(0, L.i - 1), to = Math.min(n, L.i + (k === 'boat' ? 3 : 9)); for (let i = from; i < to; i++) { const x = P[i][0], z = P[i][2], dx = P[i + 1][0] - x, dz = P[i + 1][2] - z, l = dx * dx + dz * dz || 1, u = clamp(((car.x - x) * dx + (car.z - z) * dz) / l, 0, 1), d = (x + dx * u - car.x) ** 2 + (z + dz * u - car.z) ** 2; if (d < bd - 0.01) { bd = d; L.i = i; L.s = L.a[i] + Math.sqrt(l) * u; L.y = lerp(P[i][1], P[i + 1][1], u); } } L.off = Math.sqrt(bd);
+  if ((WAY.wait -= dt) > 0) return true; const left = L.end - L.s; if (Math.hypot(NAV.dest[0] - L.gx, NAV.dest[1] - L.gz) > 16) { WAY.wait = 0.5; wayNow(); return true; }
+  if (k === 'boat') { if (L.off > 42) { WAY.wait = 0.7; wayNow(); } return true; }
+  if (NAV.goal && NAV.goal.land && !car.flying) return true; const tol = clamp(left * 0.1, 26, 85), dy = Math.abs(car.y - L.y), back = car.flying && Math.cos(wrapAng(car.yaw - wayYaw(L.s))) < 0.2; if (L.off > tol || car.flying && dy > clamp(left * 0.12, 60, 130) || back && L.off > 14 || !NAV.goal?.land && left < 1 && Math.hypot(car.x - NAV.dest[0], car.z - NAV.dest[1]) > 60) { WAY.wait = 1.1; wayNow(); } return true;
+}
+const wayYaw = s => { const L = NAV.line, a = L.a; let i = L.i; while (i < a.length - 2 && a[i + 1] < s) i++; return airHead(L.P[i + 1][0] - L.P[i][0], L.P[i + 1][2] - L.P[i][2]); };
+function wayPt(s, i = 0) { const L = NAV.line, P = L.P, a = L.a, n = a.length; s = clamp(s, 0, a[n - 1]); while (i < n - 2 && a[i + 1] < s) i++; while (i > 0 && a[i] > s) i--; const u = (s - a[i]) / Math.max(0.01, a[i + 1] - a[i]), p = P[i], q = P[i + 1]; return [lerp(p[0], q[0], u), lerp(p[1], q[1], u), lerp(p[2], q[2], u)]; }
+// the light over the runway
+function wayMark() { const S = NAV.line && NAV.line.S; if (!S || !NAV.beacon) return; NAV.beacon.position.set(S.tx, terrainH(S.tx, S.tz) + 120, S.tz); }
+
+// ------------------------------------------------------------ the arrows on it: big ones lying on the water, bigger ones in the sky a little below your course, like a road up there
+function wayArrow(k) {
+  const A = NVA; let p = A.at.get(k); if (p) return p; const L = NAV.line, s = k * L.step, w = L.step * 0.45, i = L.i, a = wayPt(s - w, i), b = wayPt(s + w, i), c = wayPt(s, i), air = L.k === 'plane', dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, x = (a[0] + b[0] + 2 * c[0]) / 4, z = (a[2] + b[2] + 2 * c[2]) / 4, q = wayPt(s + w * 2, i), o = wayPt(s - w * 2, i), t = wrapAng(airHead(q[0] - c[0], q[2] - c[2]) - airHead(c[0] - o[0], c[2] - o[2])); let y = 0.3, up = 0;
+  if (air) { const g = Math.max(0, surfaceAt(x, z, c[1] + 2).h), h = Math.max(0, c[1] - g); y = c[1] - Math.min(L.big * 2.1, Math.max(0, h - 0.4)); y = Math.max(y, g + 0.35); up = Math.atan2(b[1] - a[1], l); } p = { x, y, z, yaw: airHead(dx, dz), up, bank: air ? clamp(t * 1.5, -0.7, 0.7) : 0, turn: smoothstep(0.2, 0.8, Math.abs(t)), low: air && y > 1 ? 0 : 1 }; A.at.set(k, p); return p;
+}
+function wayArrows(A, day, night) {
+  const L = NAV.line, air = L.k === 'plane', B = L.big, st = L.step, O = _nvO, k0 = Math.max(1, Math.ceil(L.s / st)), n0 = air ? 30 : 9, n1 = air ? 62 : 20; if (A.at.size > 80) A.at.clear();
+  for (let i = 0; i < A.N; i++) {
+    const k = k0 + i, S = k * st, d = S - L.s, z = S < L.len - 3 && (air || S < L.end - 6) ? smoothstep(n0, n1, d) * (1 - smoothstep(st * (A.N - 3), st * (A.N - 0.6), d)) : 0; if (z < 0.02) { O.scale.setScalar(0); O.position.set(0, -99, 0); O.updateMatrix(); A.m.setMatrixAt(i, O.matrix); A.pool.setMatrixAt(i, O.matrix); navHalo(i, 0, -99, 0, 0, 0); continue; }
+    const p = wayArrow(k), w = Math.pow(Math.max(0, Math.cos((k / 5 - A.t * 1.15) * TAU)), 3), big = z * B * (1 + d / (st * 11)) * (1 + 0.22 * p.turn) * (1 + 0.1 * w); O.position.set(p.x, p.y + (p.low && !air ? 0.03 * Math.sin(A.t * 1.7 + k) : 0), p.z); O.rotation.set(p.up, p.yaw, p.bank); O.scale.set(big, 0.62 * B, big * (air ? 1.9 : 2.15)); O.updateMatrix(); A.m.setMatrixAt(i, O.matrix); A.m.setColorAt(i, _nvC.setScalar(day * (0.70 + 1.0 * w + 0.35 * p.turn)));
+    if (p.low) { O.position.y = p.y - 0.14; O.rotation.set(0, p.yaw, 0); O.scale.set(big * 1.15, 1, big * 1.75); } else { O.scale.setScalar(0); } O.updateMatrix(); A.pool.setMatrixAt(i, O.matrix); A.pool.setColorAt(i, _nvC.setScalar((night ? 0.55 : 0.7) * (0.45 + 0.9 * w))); if (air) navHalo(i, p.x, p.y, p.z, big * 1.25, (night ? 0.34 : 0.2) * (0.5 + w)); else navHalo(i, 0, -99, 0, 0, 0);
+  }
+}
+
+// ------------------------------------------------------------ the line on both maps, and the diamond on the glass: over the place itself, or at the edge of the screen pointing at it
+function navTrace(g, M, s, all) {
+  const L = NAV.line, r = NAV.route, X = x => (x - M.minx) * s, Z = z => (z - M.minz) * s; g.beginPath(); if (L) { g.moveTo(X(car.x), Z(car.z)); for (let i = L.i + 1; i < L.P.length && L.a[i] <= L.end + 1; i++) g.lineTo(X(L.P[i][0]), Z(L.P[i][2])); return; } for (let i = all ? 0 : NAV.prog; i < r.length; i++) { const x = X(W.nx[r[i]]), y = Z(W.nz[r[i]]); i === (all ? 0 : NAV.prog) ? g.moveTo(x, y) : g.lineTo(x, y); }
+}
+const wayAim = () => { const b = NAV.beacon.position; return [NAV.dest[0], NAV.goal && NAV.goal.land ? terrainH(NAV.dest[0], NAV.dest[1]) + 2 : NAV.goal && NAV.goal.y > 0 ? NAV.goal.y : (NAV.tip ?? b.y - 120) + 3, NAV.dest[1]]; };
+function wayPointer(dt) {
+  const L = NAV.line, on = !!L && NAV.dest && GAME.state === 'drive' && !GAME.br && !HNS.on && NAV.beacon; let e = WAY.el; if (!on) { if (e && !e.hidden) e.hidden = true; return; } if (!e) e = WAY.el = $('goal');
+  const p = wayAim(), air = L.k === 'plane', D = Math.hypot(p[0] - car.x, p[2] - car.z), z = smoothstep(air ? 70 : 26, air ? 160 : 60, D); if (z < 0.03) { e.hidden = true; return; } if (e.hidden) { e.hidden = false; WAY.T = 0; } camera.updateMatrixWorld(); _nvV.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse);
+  const w = innerWidth, h = innerHeight, f = camera.projectionMatrix.elements, dz = -_nvV.z, mx = UI.mob ? 44 : 74, x0 = mx, x1 = w - mx, y0 = UI.mob ? 84 : 128, y1 = h * (UI.mob ? 0.60 : 0.70), up = UI.mob ? 24 : 34; let X, Y, out = true, cx = w / 2, cy = (y0 + y1) / 2;
+  if (dz > 0.5) { X = (_nvV.x * f[0] / dz * 0.5 + 0.5) * w; Y = (0.5 - _nvV.y * f[5] / dz * 0.5) * h - up; out = X < x0 || X > x1 || Y < y0 || Y > y1; } else { X = cx + (_nvV.x >= 0 ? 1 : -1) * w; Y = cy - _nvV.y / (Math.abs(_nvV.x) + 1) * w * 0.4; }
+  let a = 0; if (out) { const dx = X - cx, dy = Y - cy, k = Math.min(dx ? ((dx > 0 ? x1 : x0) - cx) / dx : 9, dy ? ((dy > 0 ? y1 : y0) - cy) / dy : 9, 1); X = cx + dx * k; Y = cy + dy * k; a = Math.atan2(-dx, dy); }
+  e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; e.style.opacity = z.toFixed(2); e.firstElementChild.lastElementChild.style.transform = `rotate(${(a * 57.3).toFixed(0)}deg)`; if ((WAY.T -= dt) <= 0) { WAY.T = 0.2; const t = fmtDist(D); if (e.lastElementChild.textContent !== t) e.lastElementChild.textContent = t; }
+}
+const _nvV = new THREE.Vector3();
+// what the sign says about it
+function waySay(s, d) {
+  const L = NAV.line, mph = GAME.units === 'mph', n = v => `${Math.round(Math.abs(v) * (mph ? 3.281 : 1) / 10) * 10} ${mph ? 'ft' : 'm'}`; if (!L || L.k !== 'plane') return fmtDist(wayLeft(d)); if (s.act === 'land') { const l = L.end - L.s; return !car.flying ? 'Brake with S' : l < 1500 && car.vf > car.spec.stall * 2.1 ? `${fmtDist(l)} to the runway \u00b7 slow down` : `${fmtDist(l)} to the runway, or anywhere safe`; }
+  const dy = (NAV.goal ? NAV.goal.y : 0) - car.y; return `${fmtDist(wayLeft(d))} \u00b7 ${dy > 18 ? `climb ${n(dy)}` : dy < -18 ? `down ${n(dy)}` : 'height is right'}`;
+}
 
 </script>
 </body>
