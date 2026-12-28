@@ -2325,7 +2325,7 @@ COOS = coos_relay and coos_relay.Arena(
 
 COOS_NEXT = COOS and coos_release and coos_release.Release(
     HERE, gh, LINKS_REPO, urllib.parse.quote(LINKS_BRANCH, safe=''), lambda: make_branch(), log, COOS, GITHUB_TOKEN, land=os.environ.get('COOS_LAND', '1') != '0')
-COOS_REPORTS = False            # bug reports open together with the big update: then True
+COOS_REPORTS = True            # bug reports open together with the big update: then True
 COOS_BUGS = COOS_REPORTS and COOS and coos_reports and coos_reports.Reports(gh, LINKS_REPO, os.environ.get('COOS_REPORT_KEY') or GITHUB_TOKEN, log, GITHUB_TOKEN)
 if COOS_NEXT:
     COOS.release = COOS_NEXT

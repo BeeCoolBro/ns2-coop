@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coos Drive for Windows</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Coos Drive in its own window. It updates itself, keeps your save safe and pays 10% more for every job.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<style>
+:root{--a0:#0c0e0f;--a1:#141719;--a2:#1d2123;--ln:rgba(241,244,240,.12);--t1:#f1f4f0;--t2:#b0b7b5;--green:#00663f;--brown:#5b3a1e;--paint:#ffc629;--ease:cubic-bezier(.22,1,.36,1);--f:'Overpass','Highway Gothic','Arial Narrow',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--a0);color:var(--t1);font:400 18px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+a{color:inherit}a:focus-visible{outline:3px solid var(--paint);outline-offset:4px}
+.hero{position:relative;min-height:min(100vh,860px);display:grid;align-content:start;overflow:hidden;background:#26384f url(sunset.webp) 42% 62%/cover}
+.beam{position:absolute;left:-20px;right:-20px;top:30px;height:46px}.beam svg{width:100%;height:100%;display:block}
+.wrap{width:min(1120px,100% - 48px);margin:0 auto}
+.back{position:absolute;right:24px;bottom:24px;background:rgba(12,14,15,.8);border-radius:10px;padding:12px 16px 9px;text-decoration:none;font-size:16px;font-weight:600}.back:hover{background:#292e31}
+.signs{position:relative;padding-top:62px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.sign{position:relative;background:var(--green);border-radius:14px;box-shadow:inset 0 0 0 4px var(--green),inset 0 0 0 7px #fff,0 16px 34px rgba(0,0,0,.34);color:#fff;text-decoration:none;transform-origin:50% -20px;animation:hang .9s cubic-bezier(.3,.7,.3,1) backwards}
+.sign.brown{background:var(--brown);box-shadow:inset 0 0 0 4px var(--brown),inset 0 0 0 7px #fff,0 16px 34px rgba(0,0,0,.34);padding:28px 32px 24px;width:400px;max-width:100%}
+.main{width:560px;max-width:100%;padding:28px 7px 7px;display:block}
+.main .top{display:grid;grid-template-columns:86px 1fr;gap:20px;align-items:center;padding:0 27px 22px}.main svg.sh{width:86px;height:86px;display:block}
+h1{margin:0;font-size:52px;line-height:52px;font-weight:700;letter-spacing:-.015em;padding-top:7px}.main small{display:block;font-size:21px;line-height:27px;font-weight:600}
+.exit{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--paint);color:#101112;border-radius:0 0 8px 8px;padding:15px 26px 11px;min-height:78px;font-size:34px;line-height:40px;font-weight:800;letter-spacing:-.01em}.exit svg{width:40px;height:40px;flex:none;margin-top:-4px;transition:transform .2s var(--ease)}.main:hover .exit{background:#ffd354}.main:hover .exit svg{transform:translateY(5px)}
+.brown dl{margin:0;display:grid;gap:14px}.brown dt{font-size:30px;line-height:34px;font-weight:700}.brown dd{margin:0;font-size:18px;line-height:24px;font-weight:600}
+section{padding:72px 0 8px}h2{margin:0 0 20px;font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.01em}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.steps li{counter-increment:s;border-top:4px solid var(--paint);padding-top:16px}.steps li:before{content:counter(s);display:block;font-size:22px;line-height:28px;font-weight:700;color:var(--paint)}.steps b{display:block;font-size:20px;line-height:27px}.steps span{color:var(--t2);font-size:17px;line-height:25px;display:block}
+.look{display:block;width:100%;height:auto;border-radius:14px;background:var(--a2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 56px}.two p{margin:0;color:var(--t2);max-width:54ch}.two b{color:var(--t1);font-weight:600}
+footer{padding:64px 0 40px;color:var(--t2);font-size:15px}
+@keyframes hang{from{transform:perspective(900px) rotateX(-38deg);opacity:0}60%{opacity:1}to{transform:none}}
+@media(max-width:760px){body{font-size:17px}h1{font-size:36px;line-height:38px}.main .top{grid-template-columns:62px 1fr;gap:14px;padding:0 22px 18px}.main svg.sh{width:62px;height:62px}.main small{font-size:17px;line-height:23px}.exit{font-size:25px;line-height:30px;padding:14px 22px 10px;min-height:66px}.steps,.two{grid-template-columns:1fr}.hero{min-height:760px}section{padding-top:52px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="beam" aria-hidden="true"><svg preserveAspectRatio="none"><defs><pattern id="tr" width="64" height="46" patternUnits="userSpaceOnUse"><path d="M0 40L32 7L64 40" fill="none" stroke="#7c8589" stroke-width="5"/><path d="M0 5H64" stroke="#a9b1b4" stroke-width="7"/><path d="M0 41H64" stroke="#949c9f" stroke-width="7"/><path d="M0 44.500H64" stroke="#5f676b" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#tr)"/></svg></div>
+  <main class="wrap signs">
+    <a class="sign main" id="get" href="CoosDrive.exe" download>
+      <span class="top"><svg class="sh" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="9" fill="#101112"/><path d="M50 7c-7 7-19 9-29 3C17 17 11 24 9 32c5 9 5 17 2 27-3 17 8 27 21 31 8 2 14 4 18 8 4-4 10-6 18-8 13-4 24-14 21-31-3-10-3-18 2-27-2-8-8-15-12-22-10 6-22 4-29-3z" fill="#fff"/><text x="50" y="67" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="700" font-size="41" letter-spacing="-2" fill="#101112">101</text></svg><span><h1>Coos Drive</h1><small>The app for Windows</small></span></span>
+      <span class="exit"><span id="gt">Download</span><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M17 3h10v20h10L22 41 7 23h10z" fill="#101112"/></svg></span>
+    </a>
+    <div class="sign brown"><dl><div><dt>$5,000</dt><dd>the first time you play in it</dd></div><div><dt>Gold cap</dt><dd>nobody gets it anywhere else</dd></div><div><dt>10% more</dt><dd>for every job you finish in it</dd></div></dl></div>
+  </main>
+  <a class="back" href="/coos-drive">Play in the browser instead</a>
+</div>
+<section class="wrap"><h2>Take your game with you</h2>
+  <ol class="steps"><li><b>Get your code</b><span>Open Coos Drive in the browser you always play in. Choose Windows app, then Get my code</span></li><li><b>Type it into the app</b><span>Press Move your game in the app and type the eight letters. Leave the browser page open until it is done</span></li><li><b>Drive on</b><span>Your money, vehicles, homes and stamps are in the app, with the $5,000 on top</span></li></ol>
+</section>
+<section class="wrap"><img class="look" src="look.webp" width="1440" height="810" alt="The app's own page: road signs for Play, Friends and Move your game over a bridge, your player's card and the news" loading="lazy"></section>
+<section class="wrap"><h2>Good to know</h2>
+  <div class="two"><p><b>The first time, Windows may stop it.</b> It has not seen this app before. Choose More info, then Run anyway.</p><p><b>It is one small file.</b> The app is 1 MB and fetches the game, 44 MB, when you open it. After that it only fetches what changed, and it plays without internet too.</p><p><b>Your save is locked.</b> It is kept in a file only your Windows account can open. A file somebody changed is not taken, and the last good one comes back.</p><p><b>What it needs.</b> Windows 10 or 11 and a graphics card that runs the game in a browser.</p></div>
+</section>
+<footer class="wrap">Map © OpenStreetMap contributors (ODbL). Aerial photos and elevation: USDA, USGS, DOGAMI. <a href="WebView2-LICENSE.txt">WebView2 licence</a></footer>
+<script>
+if (!/Windows/.test(navigator.userAgent)) { document.getElementById('gt').textContent = 'For Windows computers'; }
+document.getElementById('get').addEventListener('click', function () { try { localStorage.setItem('coosdrive.app', '1'); } catch (e) {} });
+</script>
+</body>
+</html>
