@@ -16,6 +16,8 @@ Text frames, a letter and then JSON:
   D {..}   my car and clothes changed        M {h, m}           who is here now
   E {..}   something happened                E {i from, e event}
   T {to, e}  the same, to one player         E ..
+  N {to [ids], e}  the same, to a few: the    E ..      (W says nb 1 when the room can do this)
+     traffic, up to ten times a second
   G {..} / K {..}  host only: computer players / room state (given to newcomers)
   C text   chat                              C {i, n, x}
   L 0|1    host only: closed to newcomers
@@ -302,7 +304,7 @@ class Arena(object):
             p.room, p.joined = r, time.time()
             self.pick_host(r)
             hello = self.roster(r)
-            hello.update({'id': p.id, 'k': r.kind, 'c': r.code or '', 'k0': r.k, 't': int(time.time() * 1000) % 10 ** 9})
+            hello.update({'id': p.id, 'k': r.kind, 'c': r.code or '', 'k0': r.k, 't': int(time.time() * 1000) % 10 ** 9, 'nb': 1})
             rs = self.resets and self.resets.news(p.who)
             if rs:
                 hello['rs'] = rs
@@ -422,6 +424,13 @@ class Arena(object):
                 to = [q for q in r.peers if q.id == v.get('to')]
             for q in to:
                 q.send('E' + dumps({'i': p.id, 'e': safe(v.get('e'))}))
+        elif k == 'N' and isinstance(v, dict) and isinstance(v.get('to'), list) and len(body) <= 6144:
+            with self.lock:                 # the traffic, to those close by. Whoever cannot keep up misses a picture, not the game
+                to = [q for q in r.peers if q is not p and q.id in v['to']]
+            text = to and 'E' + dumps({'i': p.id, 'e': safe(v.get('e'))})
+            for q in to:
+                if len(q.q) < 60:
+                    q.send(text)
         elif k == 'D' and isinstance(v, dict) and len(body) <= 3000:
             p.dress = safe(v)
             self.tell(r)
