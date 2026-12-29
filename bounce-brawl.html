@@ -8192,7 +8192,8 @@ const MUSIC = (() => {
     if (!trackLoad()) return false;
     TRACK.el.currentTime = 0; TRACK.el.playbackRate = 1;
     const p = TRACK.el.play();
-    if (p && p.catch) p.catch(() => {});
+    // a phone that won't start it by itself gets the loop instead
+    if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && song === 'beezap' && TRACK.on) { TRACK.on = false; next = SFX.ctx.currentTime + 0.08; stepN = 0; } });
     return true;
   }
   function tick() {
@@ -9477,7 +9478,10 @@ function onKey(e) {
   if (k === 'm' || k === 'M') { G.sfx = G.music = !(G.sfx || G.music); SFX.sfx = G.sfx; SFX.music = G.music; if (G.music) { SFX.resume(); if (!bzFilmOn()) MUSIC.play(FIGHT ? fightSong() : 'menu'); } save(); toast(G.sfx ? 'Sound on' : 'Sound off', 1200); return; }
   if (FIGHT) {
     if (FIGHT.phase === 'intro') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); bzIntroSkip(FIGHT); } return; }
-    if (e.repeat && FIGHT.done) return;                      // a key held down since the film doesn't press on
+    if (FIGHT.wheel && FIGHT.wheel.kind === 'death') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); bzDeathSkip(FIGHT); } return; }
+    // more taps of the key that skipped it: they don't walk out of a fight that's already won, or out of the bee's visit after it
+    if (FIGHT.phase === 'ko' && !FIGHT.done || performance.now() - (FIGHT.bzSkipT || -1e9) < 2500) return;
+    if (e.repeat && (FIGHT.done || k === 'Escape')) return;  // a key held down since a film doesn't press on (or leave the fight)
     if (k === 'Escape') { if (FIGHT.wheel && CK_NOESC[FIGHT.wheel.kind]) return; if (FIGHT.done) { endFightScreen(); renderView(); } else FIGHT.root.leave.click(); }
     else if (k === 'Enter' && FIGHT.done) { const b = FIGHT.result && FIGHT.result.querySelector('.btn2'); if (b) b.click(); }
     return;
@@ -10596,7 +10600,7 @@ function bzAskTick(F, W, dt) {
 // ---- when BeeZap dies: fade to black, the owner's cutscene, then back to the fight or the results. All of it on this screen
 // only: the sim just waits, like for any takeover, so nothing here can make two screens disagree. The film comes from GitHub
 // through jsDelivr, with the copy beside the page if the CDN can't be reached. If neither can, the fight simply carries on
-const BZ_DEATH = { FADE: 0.7, WAIT: 3.5, STALL: 6, FILE: 'bounce-brawl-bee-death.mp4', el: null };
+const BZ_DEATH = { FADE: 0.7, WAIT: 3.5, STALL: 2.5, MOST: 24, FILE: 'bounce-brawl-bee-death.mp4', el: null };
 const FILM_CDN = 'https://cdn.jsdelivr.net/gh/BeeCoolBro/ns2-coop@main/';
 function filmOf(D) {
   if (D.el) return D.el;
@@ -10606,7 +10610,7 @@ function filmOf(D) {
   // fetched whole as soon as it could be needed, so it can't stop to buffer halfway through
   const next = i => {
     if (i >= urls.length) return;
-    fetch(urls[i]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => { if (!v.childElementCount) { v.src = URL.createObjectURL(b); v.load(); } }).catch(() => next(i + 1));
+    fetch(urls[i]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => { D.here = 1; if (!v.childElementCount) { v.src = URL.createObjectURL(b); v.load(); } }).catch(() => next(i + 1));
   };
   next(0);
   // not all here yet when it's needed: stream it instead
@@ -10619,13 +10623,19 @@ function openDeath(F) {
   F.bzDied = 1;
   if (REDUCED) return;
   F.bzFilmed = 1;
-  const v = bzDeathFilm(), shade = h('div', { class: 'bzdeath', 'aria-hidden': 'true' }, v);
+  const v = bzDeathFilm(), shade = h('div', { class: 'bzdeath' }, v);
   BZ_DEATH.stream();
   document.body.append(shade);
   shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BZ_DEATH.FADE * 1000, easing: 'ease-in' });
   MUSIC.stop();
   F.wheel = { kind: 'death', e: { e: 'death' }, v, shade, T: 0, on: 0, seen: -1, seenT: 0, frame: deathFrame, close() { v.pause(); shade.remove(); } };
+  const W = F.wheel;
+  // the fight is decided, so nobody is waiting for this screen: it can be skipped (in a free for all still going it can't)
+  if (F.S.over) shade.append(h('button', { class: 'btn2 bzskip', text: 'SKIP', onclick: () => bzDeathSkip(F) }));
+  // and by the clock on the wall it's gone, even if this page's own frames have stopped coming
+  setTimeout(() => { if (F.wheel === W) deathEnd(F); else if (shade.isConnected) { v.pause(); shade.remove(); } }, BZ_DEATH.MOST * 1000);
 }
+function bzDeathSkip(F) { if (F.wheel && F.wheel.kind === 'death' && F.S.over) { F.bzSkipT = performance.now(); deathEnd(F); } }   // the visit still comes after the results
 // plays a film, and says when it's over: when it ends, if it can't load, if it sticks, or at a hard limit come what may
 // ---- the bee's own stage: the main menu's background for whoever has BeeZap equipped, in place of the little fight that normally runs
 // there. Fights don't have it. The first clip plays once a visit, then the second loops. They're silent, so the browser lets them start
@@ -10670,14 +10680,17 @@ function filmStep(W, D, dt) {
   // and whatever happens, there's a time by which it's over: a film can never hold up a bet
   return !!(v.ended || v.error || v.networkState === 3 || W.fail || W.T - W.seenT > (W.seen > 0 ? D.STALL : D.WAIT) || W.T > D.FADE + (v.duration || 14) + D.STALL);
 }
-function deathFrame(F, dt) {
-  const W = F.wheel, v = W.v;
-  if (!filmStep(W, BZ_DEATH, dt)) return;
+function deathFrame(F, dt) { if (filmStep(F.wheel, BZ_DEATH, dt)) deathEnd(F); }
+function deathEnd(F) {
+  const W = F.wheel, b = W.shade.querySelector('button');
   F.wheel = null;
-  v.pause();
-  if (FIGHT === F) MUSIC.play(fightSong());
+  if (b) b.remove();
+  W.v.pause();
+  W.shade.style.pointerEvents = 'none';
   W.shade.classList.remove('on');
   W.shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => W.shade.remove();
+  setTimeout(() => W.shade.remove(), 900);
+  if (FIGHT === F) MUSIC.play(fightSong());
 }
 
 // what each command does to the screen itself
@@ -12652,7 +12665,7 @@ function ffaStart(go, side) {
   });
   if (side >= 0) all[side].name = NET.nameFor(null, myNick());
   startFight({ mode: 'ffa', seed: go.s >>> 0, mySide: side, all, mid: FFA.lobby && FFA.lobby.id });
-  SFX.clang();
+  if (!FIGHT || FIGHT.phase !== 'intro') SFX.clang();
 }
 
 // ---- the lobby screen: eight seats filling up, and a countdown -------------------------
@@ -15338,10 +15351,17 @@ function bzAfterKind(F) {
   if (mine) return F.bzFilmed && F.S.F[F.mySide].def.id !== 'beezap' ? 'visit' : '';
   return w >= 0 && F.S.F[w].def.id === 'beezap' ? 'rip' : '';
 }
-// fetched during the fight, after the death film has had a head start
+// fetched during the fight, once the death film is here (it comes first, and on a slow line they'd hold each other up)
 function bzAfterLoad(F) {
   if (REDUCED || F.mode === 'ffa' || F.mode === 'watch') return;
-  setTimeout(() => { if (FIGHT === F) { filmOf(BZ_RIP); filmOf(BZ_VISIT); } }, 1500);
+  const go = n => setTimeout(() => {
+    if (FIGHT !== F) return;
+    if (!BZ_DEATH.here && n < 40) { go(n + 1); return; }
+    // only the one this screen could show
+    if (F.S.F[F.mySide].def.id !== 'beezap') filmOf(BZ_VISIT);
+    filmOf(BZ_RIP);
+  }, 500);
+  go(0);
 }
 function bzAfter(F) {
   const kind = bzAfterKind(F);
@@ -15537,7 +15557,8 @@ function bzEnterFilm() {
 }
 // his other films, for later in the fight. After the intro, so they don't slow it down
 function bzFightFilms(F) { if (REDUCED || !F.S.F.some(f => f.def.id === 'beezap')) return; bzDeathFilm(); bzAfterLoad(F); }
-const bzIntroDue = F => !REDUCED && F.mode !== 'watch' && F.mode !== 'hook' && F.S.F.some(f => f.def.id === 'beezap');
+// (someone who asked for less motion gets no film, but among real players they wait it out on black to stay in step)
+const bzIntroDue = F => (!REDUCED || bzIntroLive(F)) && F.mode !== 'watch' && F.mode !== 'hook' && F.S.F.some(f => f.def.id === 'beezap');
 const bzIntroLive = F => F.mode === 'ffa' || !!(F.peer && !F.ghost);
 function openIntro(F) {
   const v = bzEnterFilm(), live = bzIntroLive(F), root = h('div', { class: 'bzdeath bzenter' }, v);
@@ -15551,7 +15572,9 @@ function openIntro(F) {
 function introFrame(F) {
   const W = F.wheel, v = W.v, D = BZ_ENTER, T = (performance.now() - W.t0) / 1000;
   if (!W.on) {
-    if (!v.error && (v.readyState === 4 || v.readyState >= 2 && T > 2) && (!W.live || T < D.LEN - 1.5)) {
+    // an iPhone loads nothing until play() is called: there it goes idle with no picture yet
+    const idle = v.readyState < 2 && v.networkState === 1 && T > 0.6;
+    if (!REDUCED && !v.error && (v.readyState === 4 || idle || T > 2) && (!W.live || T < D.LEN - 1.5)) {
       W.on = 1; W.seenT = T;
       if (W.live && T > 0.4) try { v.currentTime = T; } catch (e) {}
       v.volume = 0.85; v.muted = !(G.sfx || G.music);
@@ -15737,6 +15760,7 @@ function beginMatch(p, mid) {
       MM.match = null;
       toast('The other player left. Searching again.');
       NET.set({ st: 'idle', mid: null, vs: null, want: null });
+      if (!FIGHT) MUSIC.play('menu');       // a BeeZap match had already stopped it
       findMatch(MM.stake);
       return false;
     }
@@ -15772,7 +15796,7 @@ function ghostMatch() {
   const mine = { id: G.eq, lvl: lv, name: NET.nameFor(null, myNick()) };
   const stake = MM.stake, mySide = Math.random() < 0.5 ? 0 : 1;
   showVs(mine, foe, stake, false, seed, () => {
-    if (!MM.match || MM.match.mid !== mid) return false;
+    if (!MM.match || MM.match.mid !== mid) { if (!FIGHT) MUSIC.play('menu'); return false; }
     startFight({ mode: 'pvp', ghost: true, seed, mySide, me: mine, foe, stake, mid });
     return true;
   });
@@ -15983,6 +16007,7 @@ async function resolveNames() {
 function applySettings() { SFX.sfx = G.sfx; SFX.music = G.music; ARENA_SKIN = SKINS[G.skin] && SKINS[G.skin].ok() ? G.skin : 'classic'; }
 let lastFrame = 0;
 function loop(ts) {
+  requestAnimationFrame(loop);                               // asked for first: one frame going wrong mustn't stop the game
   const dt = Math.min(0.05, lastFrame ? (ts - lastFrame) / 1000 : 0.016);
   lastFrame = ts;
   if (FIGHT) fightFrame(FIGHT, dt);
@@ -15990,7 +16015,6 @@ function loop(ts) {
   for (const p of [...PREVIEWS]) p.tick(dt);
   if (MM.sheet) spinDraw(MM.sheet.spin, ts / 1000);
   bzBgTick();
-  requestAnimationFrame(loop);
 }
 function boot() {
   if (!G.bzReset) { bzRevoke(G); save(); }

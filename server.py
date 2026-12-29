@@ -2611,6 +2611,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.forever = route.startswith('/coos-data/') and os.path.isfile(self.translate_path(route))
         if route.endswith('.mp4') and route.startswith('/coos-') and self.headers.get('Range') and self.part(route):
             return
+        # an iPhone asks for a small piece first and plays nothing without it. Everyone else asks for 'bytes=0-', the
+        # whole file, and keeps getting it whole (so it stays in their cache)
+        if route.endswith(('.mp4', '.mp3')) and route.startswith('/bounce-brawl-') and self.headers.get('Range', 'bytes=0-').strip() != 'bytes=0-' and self.part(route):
+            return
         if route.startswith('/coos-') and COOS_NEXT and self.stand_in():
             return
         return SimpleHTTPRequestHandler.do_GET(self)
@@ -2665,7 +2669,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             return True
         self.send_response(206)
-        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Content-Type', self.guess_type(path))
         self.send_header('Accept-Ranges', 'bytes')
         self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, size))
         self.send_header('Content-Length', str(b - a + 1))
