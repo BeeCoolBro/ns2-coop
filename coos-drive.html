@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <script>
+// Inside a Bounce Brawl 2 fight (p238-brawl.js) this page keeps to itself: it reads a few settings of the saved game and writes nothing, ever
+(function () {
+  if (!/[?&]brawl=1\b/.test(location.search) || parent === window) return; window.COOS_BRAWL = 1; window.COOS_NET = location.origin.replace(/^http/, 'ws') + '/ws-coos';
+  ['localStorage', 'sessionStorage'].forEach(function (k) {
+    var m = new Map(); try { if (k === 'localStorage') ['coosbaydrive.v1', 'coosdrive.id', 'coosdrive.sealed', 'coosdrive.lite'].forEach(function (q) { var v = window[k].getItem(q); if (v != null) m.set(q, v); }); } catch (e) {}
+    Object.defineProperty(window, k, { configurable: true, value: { getItem: function (q) { return m.has(q) ? m.get(q) : null; }, setItem: function (q, v) { m.set(q, String(v)); }, removeItem: function (q) { m.delete(q); }, clear: function () { m.clear(); }, key: function (i) { return Array.from(m.keys())[i] || null; }, get length() { return m.size; } } });
+  });
+})();
+</script>
+<script>
 // Coming over from BeeSide's site: its landing page brings your saved game along in the address, once.
 // Taken only when this address has no game of its own yet. The address is tidied straight away.
 (function () { try {
@@ -603,7 +613,7 @@ body:has(#hud.br) #touch :is(.brk,.nos,.out,.gun),body:has(#hud.br) #brtouch.str
 <script id="flora-rects" type="application/json">{"fir0": [0.0, 0.6875, 0.1953125, 1.0, 0.618], "fir1": [0.1953125, 0.6875, 0.390625, 1.0, 0.618], "spr0": [0.390625, 0.6875, 0.5859375, 1.0, 0.618], "spr1": [0.5859375, 0.6875, 0.78125, 1.0, 0.618], "ald0": [0.0, 0.46875, 0.21875, 0.6875, 1.0], "ald1": [0.21875, 0.46875, 0.4375, 0.6875, 1.0], "ald2": [0.4375, 0.46875, 0.65625, 0.6875, 1.0], "barkfir": [0.0, 0.4140625, 0.654296875, 0.46875, 13.28], "barkald": [0.0, 0.359375, 0.654296875, 0.4140625, 13.28], "barkbrn": [0.0, 0.3046875, 0.654296875, 0.359375, 13.28], "barkdrk": [0.0, 0.25, 0.654296875, 0.3046875, 13.28], "gra0": [0.0, 0.1865234375, 0.146484375, 0.25, 2.441], "gra1": [0.146484375, 0.1669921875, 0.29296875, 0.25, 1.823], "gra2": [0.29296875, 0.125, 0.41796875, 0.25, 1.0], "gra3": [0.41796875, 0.15234375, 0.564453125, 0.25, 1.532], "gra4": [0.564453125, 0.1328125, 0.681640625, 0.25, 1.0], "gra5": [0.681640625, 0.103515625, 0.759765625, 0.25, 0.514], "fern0": [0.0, 0.0791015625, 0.17578125, 0.15234375, 2.522], "fern1": [0.17578125, 0.052734375, 0.3515625, 0.12109375, 2.719], "shr0": [0.78125, 0.78125, 1.0, 1.0, 1.0], "shr1": [0.78125, 0.5859375, 1.0, 0.78125, 1.124], "shr2": [0.78125, 0.3671875, 1.0, 0.5859375, 1.0], "dan": [0.3515625, 0.0625, 0.44921875, 0.12109375, 1.741], "net": [0.76171875, 0.125, 0.8251953125, 0.25, 0.484], "bra0": [0.65625, 0.58984375, 0.78125, 0.6875, 1.298], "bra1": [0.65625, 0.37109375, 0.78125, 0.46875, 1.298], "bra": [0.78125, 0.2060546875, 1.0, 0.3671875, 1.371]}</script>
 <script>window.COOS_FILES = {"world": ["/coos-data/world.3f780e4664.bin", 1907580], "photo": ["/coos-data/photo.89071c67c9.bin", 1871656], "photo-core": ["/coos-data/photo-core.1cc67325e0.bin", 2992480], "photo-detail": ["/coos-data/photo-detail.a7c74337cc.bin", 674394], "flora": ["/coos-data/flora.206cb8cb5e.bin", 1021358], "ground": ["/coos-data/ground.a715ff7542.bin", 748440], "gamble": ["/coos-data/gamble.8241273ee5.bin", 1794169, 1], "dreams": ["/coos-data/dreams.10d1e0b000.bin", 1144730, 1], "cops": ["/coos-data/cops.f570d45af8.bin", 4864567, 1], "longride": ["/coos-data/longride.3461a19d46.bin", 1141073, 1], "crimes": ["/coos-data/crimes.b420df14d6.bin", 1161971, 1], "moneyplans": ["/coos-data/moneyplans.7e5dccbce1.bin", 1032926, 1], "bmusic": ["/coos-data/bmusic.fa238af1a4.bin", 1088306, 1], "longride2": ["/coos-data/longride2.eff8ba28e3.bin", 936273, 1], "hideseek": ["/coos-data/hideseek.30a0ad1c8e.bin", 995832, 1], "modes": ["/coos-data/modes.de3688ade6.bin", 329024, 1], "rain": ["/coos-data/rain.220553e7c9.bin", 280845, 1], "roof": ["/coos-data/roof.d3ea85cff5.bin", 160749, 1], "guns": ["/coos-data/guns.a7e8b1efda.bin", 1048913, 1], "partyboom": ["/coos-data/partyboom.ffbb22f502.bin", 57122, 1], "partyboomsnd": ["/coos-data/partyboomsnd.c2606a36c4.bin", 24495, 1], "speech-a": ["/coos-data/speech-a.adab29d3f4.bin", 241822, 1], "speech-b": ["/coos-data/speech-b.8f10d31a67.bin", 7125029, 1], "speech-c": ["/coos-data/speech-c.f736876891.bin", 4996059, 1], "lay0": ["/coos-data/lay0.ae56d61dee.bin", 1037745, 1], "lay1": ["/coos-data/lay1.1cf3689dce.bin", 964818, 1], "cars0": ["/coos-data/cars0.f93722f92b.bin", 1470658, 1], "cars1": ["/coos-data/cars1.7f51bd140a.bin", 640285, 1], "film": ["/coos-data/film.24166a9305.bin", 46388789, 1], "cst": ["/coos-data/cst.31a7fba797.bin", 1219917], "cstn": ["/coos-data/cstn.9e0ec85637.bin", 2909795, 1], "csts": ["/coos-data/csts.fdd14f0248.bin", 2604844, 1], "farn": ["/coos-data/farn.7392c3f36a.bin", 840944, 1], "fars": ["/coos-data/fars.61324de921.bin", 738476, 1], "papern": ["/coos-data/papern.a84913a22f.bin", 57816, 1], "papers": ["/coos-data/papers.ab9600e45b.bin", 46836, 1], "tilesn": ["/coos-data/tilesn.d79608147f.bin", 5169818, 1], "tiless": ["/coos-data/tiless.083e122eeb.bin", 5069798, 1], "coren": ["/coos-data/coren.a81c6aa6a1.bin", 1069514, 1], "cores": ["/coos-data/cores.b02e18e70c.bin", 1402322, 1], "big": ["/coos-data/big.1916306ec4.bin", 7273985], "far": ["/coos-data/far.8cb653a4b1.bin", 1929880], "tiles": ["/coos-data/tiles.1e6033f21a.bin", 14504900]}</script>
 <script src="/coos-data/three.45a289b287.js"></script>
-<script>window.COOS_BUILT = 1798513327</script>
+<script>window.COOS_BUILT = 1798535462</script>
 <script>window.COOS_BIG = [["A much bigger map", "1.7 times the size. Up past the dunes to Lakeside, and down past the lighthouse and the cranberry bogs to Bandon"], ["Voices", "Everybody you meet can talk now. 65 voices, about 1,700 lines"], ["Your first day with Lou", "A day of real work with a present at the end. Play it again under Settings whenever you like"], ["Businesses", "Five to buy. Keep them supplied, sell what they make and watch your back while you do"], ["Jobs you do by hand", "Bake a pizza, haul crab pots, dig for clams, pull an espresso. You see your hands do it"], ["New jobs up and down the coast", "The mail boat, dune tours, the cranberry harvest and more"], ["Pony Village Mall", "Open, with its shops, an arcade and mini golf"], ["The insides of the shops", "About 690 of them, with aisles, kitchens, fitting rooms and back rooms"], ["The boardwalk and the stadiums", "Built after the real ones"], ["Clothes", "612 pieces, and 74 outfits to start from"], ["Honest Hank", "Sells the guns himself, out of his own van"], ["Cars that take a beating", "Dents, lost doors, dead engines. Hold R and you fix it on the spot"], ["Streets that break", "Lamps go dark, hydrants shoot water, fences and mailboxes fly"], ["Motorcycle tricks", "With 23 stunt jumps to try them on"], ["Traffic", "Highway speed on the highway, and quiet side streets"], ["Weather", "Thunder, hail, snow, fog and sometimes a rainbow"], ["Woods", "Trees stand where they stand in the aerial photos"], ["Graphics", "Wet roads, glossy paint and lamps that glow in the rain. It runs smoother too, on phones as well"], ["Walking and running", "New from head to toe"], ["Game modes and bug reports", "Both have their own page under J"]]</script>
 <script>
 // ============================================================ a label that is given the text it already shows is left alone
@@ -5155,7 +5165,7 @@ async function boot() {
       if (hot.ready) hot.ready(resume); else resume(hot.data);
     }
   } catch (err) {
-    console.error(err);
+    console.error(err); if (window.COOS_BRAWL) brwFail('start');
     $('loadmsg').textContent = 'Could not start: ' + (err && err.message ? err.message : err);
   }
 }
@@ -8484,7 +8494,7 @@ const brTime = () => BR.net ? (netNow() - BR.at) / 1000 : BR.t, brHost = () => !
 
 // ------------------------------------------------------------ the fog: where it is safe, for every moment of the match (the same in every player's game)
 function brZones(seed) {
-  const R = brSeed(seed), M = W.M.inner, L = []; let c = { x: BR.c.x, z: BR.c.z, r: BR.c.r }, t = BR.mode === 'duel' ? 10 : 28; for (const [wait, close, r, dmg] of BR.mode === 'duel' ? [[45, 30, 105, 2], [25, 25, 48, 5], [18, 20, 18, 9], [12, 18, 3, 14]] : [[75, 60, 900, 1], [45, 45, 480, 2], [35, 40, 250, 4], [30, 35, 120, 7], [25, 30, 48, 10], [20, 25, 5, 14]]) {
+  const R = brSeed(seed), M = W.M.inner, L = []; let c = { x: BR.c.x, z: BR.c.z, r: BR.c.r }, t = BR.mode === 'duel' ? 10 : 28; for (const [wait, close, r, dmg] of BR.mode === 'duel' ? BR.quick || [[45, 30, 105, 2], [25, 25, 48, 5], [18, 20, 18, 9], [12, 18, 3, 14]] : [[75, 60, 900, 1], [45, 45, 480, 2], [35, 40, 250, 4], [30, 35, 120, 7], [25, 30, 48, 10], [20, 25, 5, 14]]) {
     let to = { x: c.x, z: c.z, r }; for (let k = 0; k < 80; k++) { const a = R() * TAU, d = Math.sqrt(R()) * (c.r - r) * 0.85, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (x < M.minx + r * 0.5 + 40 || x > M.minx + M.w - r * 0.5 - 40 || z < M.minz + r * 0.5 + 40 || z > M.minz + M.h - r * 0.5 - 40 || terrainH(x, z) < 1.5 || insideBuilding(x, z) || nearestNode(x, z, 4, 60) < 0) continue; to = { x, z, r }; break; } L.push({ a: t, b: t + wait, c: t + wait + close, from: c, to, dmg }); t += wait + close; c = to;
   } return L;
 }
@@ -29756,7 +29766,7 @@ function relEarly() { if (!window.COOS_EARLY) return false; const q = relMark();
 // which version it stands for
 const relB = () => window.COOS_EARLY && !relEarly() ? relMark().b : window.COOS_BUILT || 0;
 // how it can change over: 1 a web page, 2 the app with everything here, 3 the app that is still fetching, 4 a file, which cannot
-const relCan = () => !updCan() ? 4 : !APPH ? 1 : window.COOS_EARLY || REL.has && REL.has === (REL.b || REL.next) ? 2 : 3;
+const relCan = () => window.COOS_BRAWL || !updCan() ? 4 : !APPH ? 1 : window.COOS_EARLY || REL.has && REL.has === (REL.b || REL.next) ? 2 : 3;
 const relJ = () => Object.assign({ u: relCan(), b: relB() }, relEarly() ? { e: 1 } : {});
 // is the version the list names another one than this?
 function relNewer(v) { if (v.r > REL.r) REL.r = v.r; return v.b > (window.COOS_BUILT || 0) || v.r > (window.COOS_BUILT || 0) && v.b !== relB(); }
@@ -29910,7 +29920,7 @@ function relTick() {
   else if (left < (REL.s === 'ask' ? -7000 : 0)) relEnd();      // the server said nothing more
 }
 function relEnd() { relShut(); REL.s = ''; REL.how = ''; }
-setInterval(relTick, 200); setInterval(() => { if (REL.s === 'ask') relPad(); }, 50); setInterval(() => { if (REL.next && !REL.s) relReady(); }, 60000);
+if (!window.COOS_BRAWL) setInterval(relTick, 200); setInterval(() => { if (REL.s === 'ask') relPad(); }, 50); setInterval(() => { if (REL.next && !REL.s) relReady(); }, 60000);
 if (APPH) APPH.addEventListener('message', e => { const m = e.data; if (!m || m.t !== 'state' || !(REL.next || REL.b)) return; if (m.st === 'get' && m.all > 0) REL.got = Math.floor(100 * m.got / m.all); else if (m.st === 'new' || m.st === 'ready') { REL.got = 0; REL.look = false; relReady(); } });
 
 // ============================================================ the owner's part of it: what lies ready, who is there, and the button that asks them all (Owner tab)
@@ -36514,6 +36524,90 @@ const trSend = () => { const T = trOf(car); return T ? [Math.round(T.a * 1000) /
 function trPeer(p, o, a, dt) {
   const T = o.md && o.md.trl; if (!T) { p.trl = null; return; } const b = p.trl || (p.trl = { id: p.id, on: 0, solid: false, vx: 0, vz: 0, x: o.x, z: o.z, nw: 1 }), x = b.x, z = b.z; T.a = a && realN(a) ? clamp(+a, -1.5, 1.5) : 0; T.spin = o.spin || 0; const P = p.trP || (p.trP = {}); P.x = o.x; P.y = o.y; P.z = o.z; P.yaw = o.yaw; P.pitch = o.md.group.rotation.x; trLand(P, T, dt > 0 && dt < 0.1 && T.y !== null && Math.abs(T.y - o.y) < 6 ? dt : 0); trPose(T, o.yaw, T.spin);
   Object.assign(b, trBox(o, T.a, T), { md: o.md, d: p.d }); const V = (n, m) => dt > 0 ? clamp((n - m) / dt, -60, 60) : 0; b.vx = V(b.x, x); b.vz = V(b.z, z); if (b.nw || Math.hypot(b.x - x, b.z - z) > 40) { b.nw = 0; b.solid = b.trs = false; b.vx = b.vz = 0; }
+}
+
+// ============================================================ inside a Bounce Brawl 2 fight: BeeZap sends both players into one quick 1v1
+// Bounce Brawl opens this page in a frame (?brawl=1, see the top of p1-head.html) and lays its own screen over it until the match is on. Everything here sleeps in the normal game.
+// The two pages talk with postMessage. In: cfg {me, foe: {role 'bee' | 'mask', name, pic: the picture of their ball}}, host, join {c}, solo, sound {on}. Out: hello, load {k}, ready, code {c}, on, beat {hp, foe, t}, end {win: 'me' | 'foe' | 'draw'}, fail {why}
+const BRW = { on: !!window.COOS_BRAWL, cfg: null, up: false, live: false, sent: false, want: null, t: 0, tex: {} };
+const brwSay = o => { if (BRW.on) parent.postMessage(Object.assign({ coos: 1 }, o), location.origin); };
+function brwFail(why) { if (BRW.on && !BRW.sent) { BRW.sent = true; brwSay({ t: 'fail', why }); } }
+
+// ------------------------------------------------------------ the two of them
+function brwImg(k, url) { if (!BRW.tex[k]) { const t = BRW.tex[k] = new THREE.Texture(), im = new Image(); t.encoding = THREE.GammaEncoding; renderer.gammaFactor = 1.5; im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = url; } return BRW.tex[k]; }
+const brwMat = (o, map) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.62, metalness: 0, map }, o));
+const BRWGREY = { skin: '#8f9296', shirt: '#62666b', pants: '#3f4246', hat: 'none', face: 0, top: 'none', legs: 'none', shoes: 'none' };
+// whoever is called Bee wears the owner's own skin (p143), anybody else is grey, with the picture of their ball as a mask
+function brwDress(av, who) {
+  const k = who.role + '|' + (who.pic || '').length; if (av.brw === k) return; av.brw = 0;
+  if (av.brwM) { for (const o of av.brwM) av.head.remove(o); av.brwM = null; }
+  if (who.role === 'bee') { av.dress(bzzLook()); av.face.visible = true; av.brw = k; return; }
+  av.dress(BRWGREY); av.brw = k; av.face.visible = false; const L = av.brwM = [], r = 0.74 * STUD, z = -0.665 * STUD, add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; av.head.add(o); L.push(o); }, dark = brwMat({ color: '#1a1c1e' });
+  add(new THREE.CylinderGeometry(r, r, 0.045 * STUD, 40).rotateX(Math.PI / 2).translate(0, 0.02, z), dark); add(new THREE.CylinderGeometry(0.625 * STUD, 0.625 * STUD, 0.13 * STUD, 32, 1, true).translate(0, 0.03, 0), dark);
+  if (who.pic) add(new THREE.CircleGeometry(r * 0.985, 40).rotateY(Math.PI).translate(0, 0.02, z - 0.045 * STUD), brwMat({ roughness: 0.45 }, brwImg(who === BRW.cfg.me ? 'me' : 'foe', who.pic)));
+}
+
+if (BRW.on) {
+  const C = () => BRW.cfg || { me: { role: 'mask', name: 'You' }, foe: { role: 'mask', name: 'Enemy' } }, over = (was, f) => f(was);
+  const css = document.createElement('style'); css.textContent = '#brpick,#brend,#menu,#pause,#brleave2,#load,#toast small,#chat{display:none!important}#brwclick{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;padding:10px 20px;border-radius:8px;background:var(--plate);color:var(--t1);font:700 calc(20px*var(--z)) var(--f);pointer-events:none}'; document.head.append(css);
+  document.title = 'Coos Bay 1v1'; autoOnline = () => {}; ownGuess = () => {}; resetWatch = () => {}; resetAsk = () => {}; save = () => {}; prepRest = () => {}; brPanel = () => {}; brLobbyTick = () => {}; brLobby = () => {}; brToLobby = () => {}; tutTick = () => {}; netFell = () => { brwFail('net'); return false; }; cardLost = () => brwFail('card');
+  // no update film, no votes, no reset and no reload in the middle of it, no menu that stops the match, and no chat box (it's hidden here)
+  relFilm = filmStart = relHear = relHello = relGo = relReady = updGo = resetHear = resetLook = resetMe = brPauseMenu = openChat = () => {}; REL.film = 1;
+  // a room that says no, and a line that drops in the match: it isn't joined again, the other one has seen you leave
+  netHear = over(netHear, was => s => { was(s); if (s[0] === 'X') brwFail('room'); });
+  // the other one's line fell away in the match: nobody won it
+  NET.hear.left = over(NET.hear.left, was => i => { if (BRW.live && !BRW.warm && BR.stage === 'play') brwFail('left'); was(i); });
+  // the match starts without a click in here, so some browsers keep the sound asleep until there is one
+  for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume(); }, true);
+  // a shorter fog: about a minute and a half until there is nowhere left to stand
+  BR.quick = [[20, 18, 78, 2], [12, 14, 36, 5], [8, 12, 13, 10], [4, 8, 2, 20]];
+  // the middle of the old town, and both come down in the open, by a street
+  const SPOT = 2; brSide = (i, seed) => {
+    const a = (Math.abs(seed) % 628) / 100 + (i > 0 ? Math.PI : 0), open = (x, z) => { if (terrainH(x, z) < 2 || nearestNode(x, z, 4, 40) < 0) return false; for (let k = 0; k < 8; k++) if (insideBuilding(x + Math.cos(k * 0.785) * 5, z + Math.sin(k * 0.785) * 5)) return false; return !insideBuilding(x, z); };
+    for (let d = 72; d > 30; d -= 6) for (const q of [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) { const x = BR.c.x + Math.cos(a + q) * d, z = BR.c.z + Math.sin(a + q) * d; if (open(x, z)) return [x, z]; } return dryNear(BR.c.x + (i ? -30 : 30), BR.c.z, 20) || [BR.c.x + (i ? -30 : 30), BR.c.z];
+  };
+  // two coolers where each of them comes down, so nobody starts with nothing
+  brChests = over(brChests, was => seed => {
+    was(seed); const L = BR.chests; for (const i of [0, 1]) { const p = brSide(i, seed), a = Math.atan2(BR.c.x - p[0], BR.c.z - p[1]); for (const s of [-1, 1]) { const q = dryNear(p[0] + Math.cos(a) * s * 3.4, p[1] - Math.sin(a) * s * 3.4, 6) || p; L.push({ id: 'c' + L.length, x: q[0], y: surfaceAt(q[0], q[1], 999).h, z: q[1], yaw: a }); } }
+    scene.remove(BR.chestM); BR.chestM.dispose(); const m = BR.chestM = new THREE.InstancedMesh(itemGeo('c', COOLER), toolM(), L.length), d = new THREE.Object3D(); L.forEach((c, i) => { d.position.set(c.x, c.y, c.z); d.rotation.y = c.yaw; d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); m.frustumCulled = false; m.castShadow = true; scene.add(m);
+  });
+  brWin = () => { const m = brMe(); BR.endT = brTime(); BR.zoomed = false; toast('You won!', ''); FOOT.act = 'cheer'; playChime(true); };
+  brCheck = over(brCheck, was => () => { was(); if (BRW.live && BR.stage === 'done' && !BRW.sent) { BRW.sent = true; brwSay({ t: 'end', win: !BR.winner ? 'draw' : BR.winner.id === BR.my ? 'me' : 'foe' }); } });
+  brQuit = over(brQuit, was => q => { was(q); if (BRW.live) brwFail('left'); });
+  brJoined = () => { if (BRW.began || BRW.live) { brwFail('net'); return; } BR.net = true; BR.mode = 'duel'; BR.wait = false; brwSay({ t: 'code', c: NET.code }); };
+  appStart = () => { try { brwReady(); } catch (e) { console.error(e); brwFail('start'); } };
+  progress = over(progress, was => (f, m) => { brwSay({ t: 'load', k: 0.3 + 0.62 * f }); return was(f, m); });
+  const down = setInterval(() => { if (BRW.up || BRW.sent) clearInterval(down); else if (FILES.all && FILES.n < FILES.all) brwSay({ t: 'load', k: 0.3 * FILES.n / FILES.all }); }, 200);
+  // nothing moves and nothing is drawn while the other one is still loading
+  tick = over(tick, was => dt => { if (BRW.live) was(dt); else { netTick(dt); brwWait(); } brwTick(dt); });
+  renderFrame = over(renderFrame, was => () => { if (BRW.live || BRW.warm) was(); });
+  addEventListener('message', e => {
+    const m = e.data; if (e.source !== parent || e.origin !== location.origin || !m || m.coos !== 1) return;
+    if (m.t === 'cfg') { BRW.cfg = m; } else if (m.t === 'host' || m.t === 'join' || m.t === 'solo') { BRW.want = m; brwWant(); } else if (m.t === 'sound') { GAME.sound = !!m.on; if (BRW.cfg) BRW.cfg.sound = m.on ? 1 : 0; setVolume(GAME.sound); }
+  });
+  brwSay({ t: 'hello' });
+  // the map stands: go to the arena once, behind the curtain, so the streets, the shaders and the rooms there are ready
+  function brwReady() {
+    const G = GAME; G.tut = -1; G.refund = 0; G.fresh = 0; G.bzz = 0; G.mvol = 0; G.name = C().me.name; G.pid = ''; G.spawn = 'downtown'; if (C().sound === 0) G.sound = false; setVolume(G.sound); setEnvironment('afternoon', 'clear');
+    startDriving(); BR.mode = 'duel'; BR.net = false; BR.pick = SPOT; BR.score = {}; brLaunch(7, 0, null); BRW.warm = 1; brwCast(); for (const y of [0, 1.6, 3.2, 4.8]) { FOOT.cam.yaw = y; for (let i = 0; i < 3; i++) { netOff(); warmTick(1 / 30); } renderFrame(); } BRW.warm = 0; brClear(); BR.on = false; GAME.br = null; BR.stage = 'off'; GAME.state = 'br';
+    BRW.up = true; brwSay({ t: 'ready' }); brwWant();
+  }
+  function netOff() { if (NET.state !== 'off') goOffline(true); }
+  function warmTick(dt) { BRW.live = true; const s = BRW.sent; BRW.sent = true; tick(dt); BRW.sent = s; BRW.live = false; }
+  function brwWant() {
+    const w = BRW.want; if (!w || !BRW.up || BRW.went) return; BRW.went = 1; BR.mode = 'duel'; BR.pick = SPOT;
+    if (w.t === 'solo') { BR.net = false; brLaunch((Math.random() * 2 ** 31) | 0, 0, null); } else goOnline('duel', w.t === 'host' ? 'NEW' : String(w.c));
+  }
+  // both are here and the clocks agree: the one the room calls its host starts it (not always who opened it)
+  function brwWait() { if (BRW.went && online() && BR.net && !BR.on && amHost() && NET.peers.size && NET.off != null && !BRW.began) { BRW.began = 1; const seed = (Math.random() * 2 ** 31) | 0, at = Math.round(netNow() + 1500), ids = [NET.id, ...NET.peers.keys()]; netSend('L', '1'); netSend('K', { stage: 'play' }); emit({ t: 'brgo', seed, at, ids, spot: SPOT }); brLaunch(seed, at, ids, SPOT); } }
+  brLaunch = over(brLaunch, was => (...a) => { was(...a); toastT = 0; $('toast').style.opacity = 0; { const ids = BR.net && Array.isArray(a[2]) ? [...a[2]].sort((p, q) => p - q) : null, p = brSide(ids ? ids.indexOf(NET.id) : 0, a[0]); FOOT.x = p[0]; FOOT.z = p[1]; FOOT.y = surfaceAt(p[0], p[1], 999).h + 27; for (const m of BR.men.values()) if (m.kind === 'bot') { const q = brSide(1, a[0]); m.x = q[0]; m.z = q[1]; m.y = terrainH(q[0], q[1]) + 27; } } if (BRW.up) { BRW.live = true; BRW.t = 0; for (const m of BR.men.values()) m.name = m.id === BR.my ? C().me.name : C().foe.name; } });
+  function brwCast() { for (const m of BR.men.values()) { const av = m.id === BR.my ? FOOT.av : m.av || m.peer && m.peer.av; if (av) brwDress(av, m.id === BR.my ? C().me : C().foe); } }
+  const say = document.createElement('div'); say.id = 'brwclick'; say.textContent = 'Click to aim'; say.hidden = true; document.body.append(say);
+  function brwTick(dt) {
+    if (!BRW.live || BRW.warm) return; brwCast(); BRW.t += dt; BRW.n = (BRW.n || 0) + 1; if (BRW.n === 12) { brwSay({ t: 'on' }); canvas.focus(); }
+    const m = brMe(), hint = !(m && m.alive && !GAME.touch && !BR.noLock && document.pointerLockElement !== canvas && GAME.state === 'drive'); if (say.hidden !== hint) say.hidden = hint;
+    if ((BRW.beat = (BRW.beat || 0) - dt) <= 0) { BRW.beat = 0.5; const f = [...BR.men.values()].find(q => q !== m); brwSay({ t: 'beat', hp: m ? Math.max(0, Math.round(m.hp)) : 0, foe: f ? Math.max(0, Math.round(f.hp)) : 0, at: Math.round(brTime()) }); if (BR.net && !BRW.sent && !online() && (BRW.gone = (BRW.gone || 0) + 1) > 3) brwFail('net'); }
+  }
 }
 
 </script>
