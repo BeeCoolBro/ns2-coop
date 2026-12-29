@@ -706,6 +706,33 @@ svg.mst.on { fill: var(--gold); }
 .bzres:empty { display: none; }
 .bzres.pop { animation: popIn .45s var(--spring); }
 /* ---- BeeZap's admin console: a server console window over the fight ---- */
+/* /send @a coosbay: the way there and back (p7r-coos.js). Everything that moves here is a transform, so it goes on while the town loads */
+.czroot { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #020203; }
+.czroot iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #020203; }
+.czcover { position: absolute; inset: 0; display: grid; place-items: center; background: #020203; transition: opacity .25s steps(3, end); }
+.czcover.off { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .25s steps(3, end), visibility 0s .25s; }
+.czin { position: relative; display: grid; justify-items: center; gap: 26px; width: min(680px, 90vw); }
+.czbig { position: relative; isolation: isolate; font: 400 clamp(54px, 11vw, 132px)/.95 var(--fd); letter-spacing: 2px; color: #f4f4f7; white-space: nowrap; }
+.czbig b { font-weight: 400; display: block; text-align: center; }
+.czbig .r, .czbig .c { position: absolute; inset: 0; z-index: -1; will-change: transform; }
+.czbig .r { color: #ff2d4d; animation: czr 1.3s steps(1, end) infinite; } .czbig .c { color: #22d3ff; animation: czc 1.7s steps(1, end) infinite; }
+@keyframes czr { 0%, 100% { transform: translate(-3px, 0); } 12% { transform: translate(-14px, 3px); } 18% { transform: translate(-2px, 1px); } 55% { transform: translate(-7px, -4px); } 61% { transform: translate(-24px, 2px); } 66% { transform: translate(-3px, 0); } }
+@keyframes czc { 0%, 100% { transform: translate(3px, 0); } 20% { transform: translate(11px, -3px); } 27% { transform: translate(3px, 1px); } 48% { transform: translate(20px, 4px); } 53% { transform: translate(4px, 0); } 80% { transform: translate(9px, 2px); } }
+.cztear { position: absolute; inset: 0; overflow: hidden; }
+.cztear i { position: absolute; left: 0; right: 0; top: 0; height: 9vh; background: linear-gradient(90deg, transparent, rgba(255,45,77,.16) 30%, rgba(34,211,255,.14) 70%, transparent); will-change: transform; animation: cztear 2.6s steps(13, end) infinite; }
+.cztear i:nth-child(2) { height: 2px; background: rgba(255,255,255,.35); animation-duration: 1.9s; animation-timing-function: steps(23, end); } .cztear i:nth-child(3) { height: 3vh; animation-duration: 3.7s; animation-direction: reverse; }
+@keyframes cztear { from { transform: translateY(-10vh); } to { transform: translateY(105vh); } }
+.czvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 26px; width: 100%; }
+.czvs em { font: 400 30px/1 var(--fd); font-style: normal; color: var(--mute); }
+.czp { display: grid; justify-items: center; gap: 2px; min-width: 0; text-align: center; }
+.czp b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 21px/1.2 var(--fb); color: var(--txt); } .czp span { color: #9a9aa4; }
+.czbar { width: 100%; height: 6px; background: #17171c; overflow: hidden; } .czbar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s; }
+.cznote { margin: -12px 0 0; font: 600 18px/1.3 var(--fb); color: #c9c9d2; text-align: center; white-space: pre-wrap; }
+.czkeys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; color: #a9a9b3; font-size: 15px; } .czkeys span { display: inline-flex; align-items: center; gap: 7px; } .czkeys .kbd { font-size: 12px; line-height: 20px; padding: 0 7px; color: #ddd; font-style: normal; }
+.czcover.res .czbar, .czcover.res .czkeys, .czcover.lost .czbar, .czcover.lost .czkeys { display: none; }
+.czcover.res .cznote { margin: 0; font-size: 24px; color: #fff; }
+.czquit { position: absolute; left: 14px; top: 14px; background: rgba(6,6,8,.72); color: #d6d6de; }
+@media (prefers-reduced-motion: reduce) { .czbig .r, .czbig .c, .cztear i { animation: none; } .cztear { display: none; } }
 .bzcon { --tm: "Cascadia Mono", Consolas, "SF Mono", Menlo, "Share Tech Mono", ui-monospace, monospace; --ui: "Segoe UI", system-ui, -apple-system, sans-serif;
   position: absolute; left: 50%; top: max(10px, 5vh); z-index: 30; width: min(900px, calc(100% - 24px)); transform: translateX(-50%);
   display: flex; flex-direction: column; background: #0d0d10; border: 1px solid #3a3a42; border-radius: 8px; overflow: hidden;
@@ -1307,7 +1334,7 @@ body:has(.bzrip) .toast { z-index: 110; }   /* a message still shows over the fi
 // A fight is played out from a seed, separately in each player's browser, so
 // the simulation may only use + - * / and sqrt (the same in every engine):
 // no Math.sin/cos/atan2/hypot/pow/exp, no Math.random, no clocks.
-const VERSION = 36;
+const VERSION = 37;
 const HP_SCALE = 0.33;                     // every ball's health is scaled by this, so fights end sooner
 const TAU = 6.283185307179586, PI = 3.141592653589793, HALF_PI = 1.5707963267948966;
 const DT = 1 / 60, SUB = 3;            // 60 steps a second, 3 physics substeps each
@@ -2496,7 +2523,7 @@ function shapePlace(S, x, y, pad) {
 }
 // BeeZap bends the map to a new shape, when a takeover comes due
 function bzBend(S, f) {
-  if (S.calm || S.bzTakes >= BZ_TAKES) return;
+  if (S.calm || S.bzTakes >= bzMax(S)) return;
   bzTake(S);
   const ffa = S.F.length > 2, from = S.shape ? S.shape.id : null, list = Object.keys(SHAPES).filter(k => k !== from && !(ffa && SHAPES[k].thin)), to = list[Math.floor(S.rng() * list.length)];
   const rule = S.rule, oldMap = S.map;
@@ -3782,7 +3809,7 @@ BALL_LIST.push(
   // damage, every time it loses another 45% of its health
   { id: 'beezap', name: 'BeeZap', rar: 'M', cat: 'trick', special: 1, hidden: 1, giveOnly: 1, col: '#f5bd12', hp: 180, upright: 1,
     init(S, f) { f.bz = { next: 1 - BZ_EVERY, plan: bzPlan(S), godT: 0, pend: null, hist: [], lag: null, loanT: 0 }; beezapRoll(S, f); },
-    desc: 'An admin who abuses it. At the start of the fight it gives itself a random Mythic ball\u2019s power, and every 45% of health it loses it swaps that for another and turns its damage up by 25%. Between those it types commands, swings the ban hammer, confiscates your weapons and powers, lags you out, sets part of the map to lava, calls in the mods, changes the map and its rules, and drags its enemy into a quick game where the winner hits the loser for 15. The first time it would die, it rolls the server back a few seconds instead.' },
+    desc: 'An admin who abuses it. At the start of the fight it gives itself a random Mythic ball\u2019s power, and every 45% of health it loses it swaps that for another and turns its damage up by 25%. Between those it types commands, swings the ban hammer, confiscates your weapons and powers, lags you out, sets part of the map to lava, calls in the mods, changes the map and its rules, and drags its enemy into a quick game where the winner hits the loser for 15. Once a fight it sends both players into Coos Bay for a 1v1, and the loser\u2019s ball loses half its health. The first time it would die, it rolls the server back a few seconds instead.' },
 );
 // a BeeZap hooks into a fight (HOOK, p7h): the ball on that side leaves with everything it made, and
 // BeeZap drops in where it was, at full health, against the same foe. Every screen swaps at the same step.
@@ -3860,6 +3887,8 @@ function bzRollback(S, f) {
 // or a new modifier, shuffled. Winning a minigame moves a map bend to the front of the queue. Each is announced first
 // (the fight stops for it) and lands on the step after. A new power at a health mark goes ahead of all of them and
 // always happens, once the gap has passed, even past BZ_TAKES; so does the rollback.
+// One on one there is one more, third in the plan, once a fight: both players go to Coos Bay for a 1v1 (p7r-coos.js). The sim
+// only knows a minigame there, which is also what runs when the town can't; a real result comes in as pend.big.
 const BZ_KICK_DMG = 8;
 // what a command does and to whom. The fight's own pick uses it, and so does a command BeeZap's player types: the
 // fight waits for them on every screen, and a screen with nobody typing just keeps the fight's own pick
@@ -3867,7 +3896,7 @@ function bzAdminFor(S, cmd, o) {
   const ffa = S.F.length > 2;
   return { cmd, all: ffa && (cmd === 'freeze' || cmd === 'tp' || cmd === 'nerf' || cmd === 'smite') ? 1 : 0, ts: ffa && (cmd === 'kick' || cmd === 'ban') ? o.kt : o.ts, pair: cmd === 'feud' ? o.pr : null, box: cmd === 'lava' ? o.box : null };
 }
-const BZ_TAKES = 6, BZ_PACE = 48;                  // with nobody getting hurt, the fight counts as over after BZ_PACE s
+const BZ_TAKES = 6, bzMax = S => BZ_TAKES + (S.F.length === 2 ? 1 : 0), BZ_PACE = 48;                  // with nobody getting hurt, the fight counts as over after BZ_PACE s
 const bzGap = S => (S.F.length > 2 ? 5 : 3.5);     // never closer together than this
 function bzTake(S) { S.bzTakes++; S.bzLast = S.t; }
 // how far through is the fight? As far as the time, BeeZap's lost health or everyone else's lost health says
@@ -3875,7 +3904,7 @@ function bzDue(S, f) {
   let hp = 0, max = 0;
   for (const x of S.F) if (x !== f) { hp += Math.max(0, x.hp); max += x.maxHp; }
   const at = Math.max(S.t / (S.F.length > 2 ? BZ_PACE * 1.5 : BZ_PACE), 1 - f.hp / f.maxHp, 1 - hp / max);
-  return at >= S.bzTakes / (BZ_TAKES + 1);
+  return at >= S.bzTakes / (bzMax(S) + 1);
 }
 // the abuse with a screen of its own: the ban hammer, confiscating weapons, lag, //set lava and the mods. Typing the
 // command in the console sets off the same ones
@@ -4081,8 +4110,10 @@ function bzTick(S, f, dt) {
   if (z.lag) bzLagTick(S, f, z.lag, dt);
   if (z.pend && (z.pend.t -= dt) <= 0) { const p = z.pend; z.pend = null; bzLand(S, f, p); }
   if (z.spin && f.alive && !z.pend && S.t - S.bzLast >= bzGap(S)) { z.spin = false; beezapRoll(S, f); }
-  if (f.alive && !z.pend && z.plan.length && S.F.some(x => x !== f && x.alive) && S.bzTakes < BZ_TAKES && S.t - S.bzLast >= bzGap(S) && bzDue(S, f)) {
-    const k = z.plan.shift();
+  if (!z.coos) { z.coos = 1; if (S.F.length === 2 && !S.calm) z.plan.splice(2, 0, 'coos'); }
+  if (f.alive && !z.pend && z.plan.length && S.F.some(x => x !== f && x.alive) && S.bzTakes < bzMax(S) && S.t - S.bzLast >= bzGap(S) && bzDue(S, f)) {
+    let k = z.plan.shift();
+    if (k === 'coos') { if (S.coosed) k = 'mod'; S.coosed = true; }      // two BeeZaps: still once
     if (k === 'admin') {
       const foes = S.F.filter(x => x !== f && x.alive), ffa = S.F.length > 2;
       const own = ffa ? BZ_CMDS_FFA.filter(c => c !== 'feud' || foes.length >= 2) : BZ_CMDS, cmd = own[Math.floor(S.rng() * own.length)], list = own.concat(BZ_ABUSE);
@@ -4098,12 +4129,12 @@ function bzTick(S, f, dt) {
       z.pend = Object.assign({ t: 0.01, k: 'admin' }, d);
       bzTake(S);
       emit(S, { e: k, id: f.id, side: f.side, ts: d.ts, foe: S.F[d.ts].def.id, box: d.box });
-    } else if (k === 'game') {
+    } else if (k === 'game' || k === 'coos') {
       // in a free for all it drags in whoever is winning (the most health left), not just the nearest
       const t = S.F.length > 2 ? S.F.filter(x => x !== f && x.alive).reduce((m, x) => (x.hp / x.maxHp > m.hp / m.maxHp ? x : m)) : f.foe, rec = bzGame(S);
       z.pend = { t: 0.01, k: 'game', win: rec.win, ts: t.side };
       bzTake(S);
-      emit(S, Object.assign({ e: 'game', id: f.id, side: f.side, ts: t.side, foe: t.def.id }, rec));
+      emit(S, Object.assign({ e: k, id: f.id, side: f.side, ts: t.side, foe: t.def.id }, rec));
     } else if (k === 'mod') {
       // it changes at once; the screen shows it happening while the fight waits
       if (!S.calm) { bzTake(S); emit(S, Object.assign({ e: 'mod', id: f.id, side: f.side }, mapSwitch(S))); }
@@ -4115,7 +4146,7 @@ function bzLand(S, f, p) {
   let t = f.foe;
   if (S.calm && p.k === 'admin' && (p.cmd === 'border' || p.cmd === 'gravity' || p.cmd === 'rotate')) return;   // not in a ball's preview
   // winning big: the map bends next, when the next takeover is due
-  if (p.k === 'game' && p.win === 0 && f.bz.plan[0] !== 'shape') f.bz.plan.unshift('shape');
+  if (p.k === 'game' && !p.big && p.win === 0 && f.bz.plan[0] !== 'shape') f.bz.plan.unshift('shape');
   if (p.k === 'admin' && p.cmd === 'border') { if (!S.boxRate) { S.boxRate = 110; S.halfNow = (S.box.x1 - S.box.x0) / 2; } S.borderT = 7; return; }
   if (p.k === 'admin' && p.cmd === 'gravity') { const a = Math.floor(S.rng() * 8) * TAU / 8; S.pull = { t: 6, x: dcos(a), y: dsin(a), side: f.side }; return; }
   if (p.k === 'admin' && p.cmd === 'rotate') { S.spin = { t: 0, T: 7, dir: S.rng() < 0.5 ? 1 : -1 }; return; }
@@ -4129,6 +4160,10 @@ function bzLand(S, f, p) {
   if (p.k === 'admin' && BZ_IS_ABUSE[p.cmd]) { bzAbuse(S, f, S.F[p.ts] && S.F[p.ts].alive ? S.F[p.ts] : t, p); return; }
   if (p.k === 'game') {          // the game's winner hits the loser; a draw hurts nobody
     const o = S.F[p.ts] && S.F[p.ts].alive ? S.F[p.ts] : t, [w, l] = p.win === 0 ? [f, o] : [o, f];
+    if (p.big) {          // from Coos Bay: half of what the loser has left, whatever shields it has
+      if (p.win >= 0 && l.alive) { const a = l.hp / 2; l.hp -= a; emit(S, { e: 'hit', id: l.id, x: l.x, y: l.y, a: Math.max(1, Math.round(a)), k: 'zap' }); emit(S, { e: 'boom', x: l.x, y: l.y, r: 120 }); }
+      return;
+    }
     if (p.win >= 0 && l.alive) { hurt(S, w, l, BZ_GAME_DMG, 'zap', l.x, l.y); emit(S, { e: 'boom', x: l.x, y: l.y, r: 80, small: 1 }); }
     return;
   }
@@ -9255,6 +9290,7 @@ function startFight(o) {
   if (o.mode === 'pvp') { G.coins -= o.stake; save(); }
   MUSIC.boost(false);
   if (bzIntroDue(F)) openIntro(F); else MUSIC.play(fightSong());
+  czSoon(F);
   if (F.phase !== 'intro') bzFightFilms(F);   // loaded now, so they're ready if BeeZap goes down, or wins
   if (!REDUCED && S.F.some(f => f.def.id === 'theking')) filmOf(CK_SAC);
   arena.resize(); arena.draw(S, 0);
@@ -9486,7 +9522,7 @@ function onKey(e) {
     // more taps of the key that skipped it: they don't walk out of a fight that's already won, or out of the bee's visit after it
     if (FIGHT.phase === 'ko' && !FIGHT.done || performance.now() - (FIGHT.bzSkipT || -1e9) < 2500) return;
     if (e.repeat && (FIGHT.done || k === 'Escape')) return;  // a key held down since a film doesn't press on (or leave the fight)
-    if (k === 'Escape') { if (FIGHT.wheel && CK_NOESC[FIGHT.wheel.kind]) return; if (FIGHT.done) { endFightScreen(); renderView(); } else FIGHT.root.leave.click(); }
+    if (k === 'Escape') { if (FIGHT.wheel && CK_NOESC[FIGHT.wheel.kind] && FIGHT.mode !== 'watch') return; if (FIGHT.done) { endFightScreen(); renderView(); } else FIGHT.root.leave.click(); }
     else if (k === 'Enter' && FIGHT.done) { const b = FIGHT.result && FIGHT.result.querySelector('.btn2'); if (b) b.click(); }
     return;
   }
@@ -10128,7 +10164,7 @@ function replayKO(F) {
   if (!F || F.replaying || !F.nf) return;
   F.replaying = true;
   const S = newFight(F.nf), from = Math.max(0, F.S.t - 3.4);
-  while (S.t < from && !S.over) { step(S); S.ev.length = 0; }
+  while (S.t < from && !S.over) { step(S); czFix(F, S); S.ev.length = 0; }
   const wrap = F.root.querySelector('.arena');
   const cv = h('canvas', { class: 'replay', 'aria-label': 'Replay' });
   const tag = h('div', { class: 'rtag2' }, h('i'), 'REPLAY');
@@ -10144,7 +10180,7 @@ function replayKO(F) {
     if (done || !cv.isConnected) { stop(); return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     A.resize();
-    if (!S.over) { acc += dt * 0.45 * FIGHT_SPEED; while (acc >= DT && !S.over) { acc -= DT; step(S); A.events(S); } }
+    if (!S.over) { acc += dt * 0.45 * FIGHT_SPEED; while (acc >= DT && !S.over) { acc -= DT; step(S); czFix(F, S); A.events(S); } }
     else if ((after += dt) > 1.8) { stop(); return; }
     A.step(dt * (S.over ? 0.35 : 0.6)); A.draw(S, t);
     requestAnimationFrame(frame);
@@ -10231,7 +10267,7 @@ const ease = q => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
 const easeIO = q => { q = clamp(q, 0, 1); return q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; };
 
 // BeeZap's moments that take the screen over; the fight waits for each in turn (F.wheelQ)
-const BZ_TAKE = { give: 1, admin: 1, ban: 1, take: 1, lag: 1, lava: 1, mods: 1, rollback: 1, game: 1, hookin: 1, mod: 1, shape: 1, sac: 1, promote: 1 };
+const BZ_TAKE = { give: 1, admin: 1, ban: 1, take: 1, lag: 1, lava: 1, mods: 1, rollback: 1, game: 1, hookin: 1, mod: 1, coos: 1, shape: 1, sac: 1, promote: 1 };
 function openTake(F) {
   const e = F.wheelQ.shift();
   if (!e) { F.wheel = null; return; }
@@ -10298,7 +10334,7 @@ const BZ_BLOCK = String.fromCharCode(9608), BZ_SHADE = String.fromCharCode(9617)
 // script: [[secs, kind, text, then()]] lines that appear in order; 'cmd' is typed into the command box (with
 // the console's suggestions) and sent when the next line comes; 'bar' fills until the next line.
 const BZ_LVL = { warn: 'WARN', audit: 'INFO', bar: 'INFO' };
-const BZ_USAGE = { '/ban': '<player> [reason]', '/deop': '<player>', '/effect': '<target> <effect> [seconds]', '/freeze': '<player> [time]', '/gamemode': '<mode> [player]',
+const BZ_USAGE = { '/send': '<player> <server>', '/ban': '<player> [reason]', '/deop': '<player>', '/effect': '<target> <effect> [seconds]', '/freeze': '<player> [time]', '/gamemode': '<mode> [player]',
   '/give': '<player> <item> [count]', '/god': '[player]', '/kick': '<player> [reason]', '/kill': '<target>', '/list': '', '/nerf': '<player> <amount>', '/op': '<player>',
   '/say': '<message>', '/smite': '<player>', '/stop': '', '/tp': '<player> <destination>', '/tps': '', '/whitelist': 'on|off|add|remove',
   '/worldborder': 'set <size> [time]', '/gravity': '<player> <direction> [time]', '/rotate': 'world <degrees>' };
@@ -12038,6 +12074,7 @@ const bzRange = (a, b) => a + Math.random() * (b - a);
 function bzHurtLevel(F) {
   if (REDUCED || F.phase !== 'run' || F.S.over || (F.masks && F.masks.length)) return 0;
   if (F.wheel && (F.wheel.kind === 'kick' || F.wheel.kind === 'death')) return 0;   // the kick's fake menu has to look real
+  if (F.wheel && F.wheel.Z && F.wheel.Z.st === 'live') return 0;     // off in Coos Bay: it would cover the health and the map there
   let low = 2;
   for (const f of F.S.F) if (f.def.id === 'beezap' && f.alive) low = Math.min(low, f.hp / f.maxHp);
   const at = 1 - BZ_HURT_AT;
@@ -13139,7 +13176,8 @@ function applyHook(F, side, pick, name, role) {
   F.masks = F.arena.masks = [{ side, id: oldId }];
   F.wheelQ = [{ e: 'hookin', side, role, oldId, oldName, name, lvl: pick.lvl }].concat(wz);
   F.acc = 0;
-  if (!REDUCED) { bzDeathFilm(); if (role === 'victim') bzAfterLoad(F); }   // he wasn't in this fight when it started
+  if (!REDUCED) { bzDeathFilm(); if (role === 'victim') bzAfterLoad(F); }
+  czSoon(F);   // he wasn't in this fight when it started
   openTake(F);
 }
 function watchResult(F) {
@@ -13955,7 +13993,7 @@ function facDrawRoom(f, r, b, dt) {
 // ===== The King, on screen: the sacrifice, the promotion, and how a fight with it ends ==================================
 const CK_NAME = { king: 'King', rook: 'Rook', knight: 'Knight', bishop: 'Bishop', pawn: 'Pawn', queen: 'Queen', last: 'King' };
 const CK_SAC = { FADE: 0.22, WAIT: 1.5, STALL: 2.5, FILE: 'bounce-brawl-sacrifice.mp4', el: null };
-const CK_NOESC = { death: 1, sac: 1, promote: 1, ckend: 1 };   // Escape twice here would forfeit a bet
+const CK_NOESC = { death: 1, sac: 1, promote: 1, ckend: 1, coos: 1 };   // Escape twice here would forfeit a bet
 function ckPlate(F, e) {
   const p = F.plates[e.side === F.mySide ? 0 : 1], f = F.S.F[e.side];
   if (!p || !f) return;
@@ -15615,6 +15653,182 @@ function bzIntroDone(F) {
   W.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BZ_ENTER.OUT * 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => W.root.remove();
 }
 
+
+// ===== /send @a coosbay: once a fight, one on one, BeeZap sends both players into Coos Bay Drive for a quick 1v1 =====================
+// The town runs in a frame over the fight (/coos-drive?brawl=1, coosbay-drive/src/p238-brawl.js), and the two pages talk with
+// postMessage. The loser's ball loses half of the health it has left (bzLand, big). Whoever is called Bee wears the owner's own
+// skin there, anybody else is grey, with the picture of their ball for a face.
+// One screen decides (the host: side 0, or the only player). What each has to say goes out in the field the minigames use (gm), as small
+// numbers in fixed places, see CZM. If it can't be played (a phone, a slow connection, the town is closed) the fight's own minigame runs instead.
+const CZ = { st: 0, n: 0, all: 0, t0: 0 }, CZ_URL = '/coos-drive?brawl=1', CZ_LOAD = 60, CZ_LONG = 200, CZ_BAD = 'bb.nocoos';
+const CZM = { can: 0, load: 1, c: 2, v: 6, out: 7, hp: 8, foe: 9 };       // can 1 no 2 yes; load 0 to 63, 63 is ready; c the room's four letters; v the host's word; out 1 gave up 2 broke
+const CZV = { go: 1, mini: 2, bee: 3, foe: 4, draw: 5 };
+// a computer with a real graphics card, on the site itself, that didn't fail at this today
+function czAble() {
+  if (CZ.able === undefined) {
+    let ok = ON_SITE && !matchMedia('(pointer: coarse)').matches && innerWidth >= 700 && (navigator.deviceMemory || 8) >= 4 && !(navigator.connection && navigator.connection.saveData);
+    if (ok) try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); ok = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { ok = false; }
+    CZ.able = ok;
+  }
+  return CZ.able && lsGet(CZ_BAD) !== String(today());
+}
+// the town's files, brought in quietly while the fight goes on, so the browser has them when they're needed
+async function czFetch() {
+  const net = navigator.connection;
+  if (CZ.st > 0 || !czAble() || net && (net.type === 'cellular' || net.effectiveType && net.effectiveType !== '4g')) return;
+  const stop = CZ.stop = new AbortController(), o = { priority: 'low', signal: stop.signal };
+  CZ.st = 1; CZ.t0 = performance.now(); CZ.n = 0;
+  try {
+    const r = await fetch(CZ_URL, o), t = r.ok ? await r.text() : '', a = t.indexOf('window.COOS_FILES = '), b = t.indexOf('</scr' + 'ipt>', a);
+    if (a < 0 || !t.includes('COOS_BRAWL')) throw new Error('not there');
+    const L = Object.entries(JSON.parse(t.slice(a + 20, b))).filter(([id, f]) => !f[2] || id === 'lay0' || id === 'cars0').map(x => x[1]);
+    CZ.all = L.reduce((q, f) => q + f[1], 0);
+    await Promise.all([0, 1, 2].map(async () => { for (let f; (f = L.shift());) { const q = await fetch(f[0], o); if (!q.ok) throw new Error('missing'); await q.arrayBuffer(); CZ.n += f[1]; if (!FIGHT || czLeft() > 90000) stop.abort(); } }));
+    CZ.st = 2;
+  } catch (e) { CZ.st = -1; stop.abort(); }      // too slow for it, or the fight is over: what is here stays for the next time
+}
+const czLeft = () => (CZ.n ? (CZ.all - CZ.n) / (CZ.n / (performance.now() - CZ.t0)) : Infinity);      // ms still to go
+// all here, or as good as
+function czReady() {
+  if (!czAble() || CZ.st < 1) return false;
+  return CZ.st === 2 || czLeft() < 12000;
+}
+const czDue = F => !F.all && F.mode !== 'boss' && F.mode !== 'watch' && F.S.F.some(f => f.def.id === 'beezap');
+function czSoon(F) { if (czDue(F) && CZ.st < 1) setTimeout(() => { if (FIGHT === F) czFetch(); }, 5000); }      // after his films
+
+BZ_OPEN.coos = openCoos; BZ_OPEN.coosgo = openCoosGo;
+function czPut(Z, i, v) { if (Z.role === 'watch' || Z.m[i] === v) return; Z.m[i] = v; Z.dirty = true; }
+function czSend(Z) { if (Z.dirty && performance.now() - Z.sent > 250) { Z.dirty = false; Z.sent = performance.now(); NET.set({ gm: { k: Z.key, m: Z.m.slice() } }); } }
+// what the player on that side says, null before they say anything; moved: they did, and have gone on to something else since
+function czHear(Z, s) {
+  const w = Z.who[s]; if (w.k !== 'net') return null;
+  Z.me.add(NET.me());
+  // a line that dropped and came back has a new id: whoever else speaks about this same trip is them
+  const o = Z.who[1 - s], p = NET.peers.find(x => x.peer === w.peer) || NET.peers.find(x => x.presence && x.presence.gm && x.presence.gm.k === Z.key && !Z.me.has(x.peer) && x.peer !== o.peer);
+  if (p) w.peer = p.peer;
+  const gm = p && p.presence && p.presence.gm;
+  Z.gone[s] = p ? 0 : Z.gone[s] || performance.now();
+  if (gm && gm.k === Z.key && Array.isArray(gm.m)) { Z.said[s] = gm.m; Z.moved[s] = false; } else if (gm && Z.said[s]) Z.moved[s] = true;
+  return Z.said[s] || null;
+}
+function openCoos(F, e) {
+  const who = [bzWho(F, 0), bzWho(F, 1)], host = who[0].k !== 'ai' ? 0 : 1, my = who.findIndex(w => w.k === 'me');
+  const Z = F.cz = { key: bzGameKey(F, 400), who, host, my, role: my < 0 ? 'watch' : my === host ? 'host' : 'guest', solo: who[1 - host].k === 'ai', m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], me: new Set(), said: [], gone: [], moved: [], sent: -1e9, st: 'ask', t0: 0 };
+  if (czDue(F)) czFetch();
+  czPut(Z, CZM.can, F.mode !== 'boss' && czReady() ? 2 : 1); czSend(Z);
+  const cmd = '/send @a coosbay', run = 1 + cmd.length * 0.07 + 0.7;
+  F.wheelQ.unshift(Object.assign({}, e, { e: 'coosgo' }));
+  bzConsole(F, e, 'coos', [[0.2, 'sys', 'RCON session opened by BeeZap from /127.0.0.1'], [0.55, 'warn', 'That command can only be used once.'], [1, 'cmd', cmd], [run, 'ok', '[SERVER] Sending 2 players to another server.', () => bzBlip(F, 200)]], run + 0.7);
+}
+const czMini = (F, e) => { const W = F.wheel; W.close(); F.wheelQ.unshift(Object.assign({}, e, { e: 'game' })); openTake(F); };
+function czName(F, s) { return String((s === F.mySide ? F.mode !== 'watch' && myNick() || F.me.name : F.foe.name) || 'Player').slice(0, 16); }
+const czBall = (F, s) => F.S.F[s].def;
+function czWhoIs(F, s) { const name = czName(F, s); return { name, role: name.trim().toLowerCase() === 'bee' ? 'bee' : 'mask', pic: ballIcon(czBall(F, s).id, 220).toDataURL() }; }
+
+function openCoosGo(F, e) {
+  const Z = F.cz, you = Z.my, side = s => h('div', { class: 'czp' }, ballImg(czBall(F, s).id, 92, ''), h('b', { text: czName(F, s) }), h('span', { text: czBall(F, s).name }));
+  const bar = h('i'), note = h('p', { class: 'cznote', role: 'status' }), big = h('div', { class: 'czbig' }, h('b', { text: 'TELEPORTING' }), h('b', { class: 'r', 'aria-hidden': 'true', text: 'TELEPORTING' }), h('b', { class: 'c', 'aria-hidden': 'true', text: 'TELEPORTING' }));
+  const key = (k, t) => h('span', {}, h('i', { class: 'kbd', text: k }), t);
+  const cover = h('div', { class: 'czcover' }, h('div', { class: 'cztear', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('div', { class: 'czin' }, big, h('div', { class: 'czvs' }, side(0), h('em', { text: 'VS' }), side(1)), h('div', { class: 'czbar' }, bar), note,
+    you < 0 ? null : h('div', { class: 'czkeys' }, key('WASD', 'move'), key('E', 'open a cooler, there are guns in it'), key('CLICK', 'shoot'), key('RIGHT CLICK', 'aim'), key('1-6', 'swap'), key('R', 'reload'), key('SPACE', 'jump'))));
+  const quit = h('button', { class: 'btn2 czquit', hidden: true, text: 'GIVE UP' }), root = h('div', { class: 'czroot' }, cover, quit);
+  root.style.visibility = 'hidden'; F.root.append(root);
+  const W = F.wheel = { kind: 'coos', e, Z, T: 0, root, cover, bar, note, big, quit, frame: coosFrame, close() { removeEventListener('message', W.hear); if (W.fr) { W.fr.remove(); W.fr = null; } root.remove(); if (Z.role !== 'watch') focus(); } };
+  W.post = m => { if (W.fr && W.fr.contentWindow) W.fr.contentWindow.postMessage(Object.assign({ coos: 1 }, m), location.origin); };
+  W.hear = ev => {
+    const m = ev.data; if (!W.fr || ev.source !== W.fr.contentWindow || ev.origin !== location.origin || !m || m.coos !== 1) return;
+    if (m.t === 'hello' && W.met) { W.broke = true; czPut(Z, CZM.out, 2); }      // it started over: whatever was going on in there is lost
+    else if (m.t === 'hello') { W.met = 1; W.post({ t: 'cfg', me: czWhoIs(F, you), foe: czWhoIs(F, 1 - you), sound: (W.snd = G.sfx) ? 1 : 0 }); }
+    else if (m.t === 'load') czPut(Z, CZM.load, Math.max(Z.m[CZM.load], Math.min(62, Math.round(62 * clamp(+m.k || 0, 0, 1)))));
+    else if (m.t === 'ready') { W.ready = true; czPut(Z, CZM.load, 63); }
+    else if (m.t === 'code' && Z.role === 'host') String(m.c).toUpperCase().split('').slice(0, 4).forEach((c, i) => czPut(Z, CZM.c + i, c.charCodeAt(0) - 64));
+    else if (m.t === 'on') { W.on = true; W.snd = null; }
+    else if (m.t === 'beat') { czPut(Z, CZM.hp, clamp(Math.ceil((+m.hp || 0) * 0.63), 0, 63)); czPut(Z, CZM.foe, clamp(Math.ceil((+m.foe || 0) * 0.63), 0, 63)); }
+    else if (m.t === 'end') W.end = m.win === 'me' ? you : m.win === 'foe' ? 1 - you : -1;
+    else if (m.t === 'fail') { W.broke = true; czPut(Z, CZM.out, 2); }
+  };
+  addEventListener('message', W.hear);
+  quit.onpointerdown = ev => ev.preventDefault();      // the keys stay with the town
+  quit.onclick = () => {
+    quit.blur(); if (W.fr) W.fr.focus();
+    if (Z.role === 'watch') { forfeit(); return; }
+    if (!W.sure) { W.sure = 1; quit.textContent = Z.st === 'live' ? 'TAP AGAIN: YOU LOSE' : 'TAP AGAIN TO LEAVE'; setTimeout(() => { W.sure = 0; quit.textContent = Z.st === 'live' ? 'GIVE UP' : 'LEAVE'; }, 3000); return; }
+    if (Z.st !== 'live') { forfeit(); return; }
+    quit.hidden = true; czPut(Z, CZM.out, 1);
+  };
+  Z.t0 = performance.now();
+}
+function czShow(F, W) {      // the way in: everything tears, and the word is over it all
+  if (W.shown) return; W.shown = true; W.root.style.visibility = ''; bzBlip(F, 260); SFX.warp(); W.opaqueAt = W.T + 0.3;
+  W.quit.textContent = 'LEAVE'; W.quit.hidden = false;
+}
+function coosFrame(F, dt) {
+  const W = F.wheel, Z = W.Z, e = W.e, now = performance.now(), host = Z.role === 'host', guest = Z.role === 'guest', h0 = Z.role === 'watch' || guest ? czHear(Z, Z.host) : Z.m, g0 = Z.solo ? null : guest ? Z.m : czHear(Z, 1 - Z.host);
+  const at = (m, k) => (m && m[k]) || 0, late = (now - Z.t0) / 1000, quiet = (s, ms) => Z.gone[s] && now - Z.gone[s] > (ms || 7000), say = t => { if (W.said !== t) W.note.textContent = W.said = t; };
+  W.T += dt;
+  if (W.opaqueAt && W.T > W.opaqueAt) W.opaque = 1;
+  if (W.met && W.snd !== G.sfx) { W.snd = G.sfx; W.post({ t: 'sound', on: G.sfx ? 1 : 0 }); }
+  const set = v => { czPut(Z, CZM.v, v); W.v = v; };
+  if (Z.st !== 'done') {
+    // the host's word, wherever it comes from
+    if (!host) { W.v = at(h0, CZM.v); if (W.v < CZV.mini && (Z.moved[Z.host] || quiet(Z.host, Z.st === 'live' ? 20000 : 7000))) W.v = W.on || Z.role === 'watch' && W.v ? czOf(e, W.end) : CZV.mini; }
+    if (Z.st === 'ask') {
+      const a = at(h0, CZM.can), b = Z.solo ? 2 : at(g0, CZM.can);
+      if (a === 1 || b === 1 || host && at(g0, CZM.out)) W.v = CZV.mini;
+      else if (a === 2 && b === 2) { Z.st = 'load'; Z.t0 = now; czShow(F, W); if (Z.role !== 'watch') { const f = W.fr = h('iframe', { title: 'Coos Bay 1v1', allow: 'autoplay; fullscreen; gamepad', src: CZ_URL }); W.root.prepend(f); } }
+      else if (late > 8 && (host || late > 16)) set(CZV.mini);
+    } else if (Z.st === 'load') {
+      const a = at(h0, CZM.load), b = Z.solo ? 63 : at(g0, CZM.load);
+      W.bar.style.transform = `scaleX(${(Math.min(a, b) / 63).toFixed(3)})`;
+      const mine = Z.role === 'watch' ? 0 : Z.m[CZM.load];
+      say(Z.role === 'watch' ? 'They are on their way to Coos Bay' : mine < 63 ? 'Loading Coos Bay' : Z.solo ? 'Nearly there' : `Waiting for ${czName(F, 1 - Z.my)}`);
+      if (W.ready && !W.asked) {
+        const code = [0, 1, 2, 3].map(i => at(h0, CZM.c + i)).filter(Boolean).map(n => String.fromCharCode(64 + n)).join('');
+        if (host) { W.asked = 1; W.post({ t: Z.solo ? 'solo' : 'host' }); } else if (code.length === 4) { W.asked = 1; W.post({ t: 'join', c: code }); }
+      }
+      if (host && W.on) set(CZV.go);
+      else if (host && (W.broke || at(g0, CZM.out) || late > CZ_LOAD || quiet(1 - Z.host) || Z.moved[1 - Z.host])) { if (!W.ready && (W.broke || late > CZ_LOAD)) try { localStorage.setItem(CZ_BAD, String(today())); } catch (x) { /* storage blocked */ } set(CZV.mini); }
+      else if (guest && late > CZ_LOAD && !W.ready) { try { localStorage.setItem(CZ_BAD, String(today())); } catch (x) { /* storage blocked */ } czPut(Z, CZM.out, 2); }
+      else if (!host && late > CZ_LOAD + 30 && !W.v) W.v = CZV.mini;
+      if (Z.role === 'watch' ? W.v === CZV.go : W.on) { Z.st = 'live'; Z.t0 = now; if (W.fr) { W.cover.classList.add('off'); W.quit.textContent = 'GIVE UP'; W.quit.hidden = false; W.fr.focus(); bzJolt(W.fr, BZ_TP, 500); SFX.reveal(2); } }
+    } else if (Z.st === 'live') {
+      if (Z.role === 'watch') { const p = [h0, h0]; W.bar.style.transform = `scaleX(${clamp(late / 110, 0, 1).toFixed(3)})`; say(`${czName(F, Z.host)} ${Math.round(at(p[0], CZM.hp) / 0.63)}   :   ${Math.round(at(p[1], CZM.foe) / 0.63)} ${czName(F, 1 - Z.host)}`); if (late > CZ_LONG + 20 && W.v < CZV.bee) W.v = CZV.draw; }
+      else if (host) {
+        const o = at(g0, CZM.out);
+        if (Z.m[CZM.out] === 1) set(czOf(e, 1 - Z.host)); else if (o === 1) set(czOf(e, Z.host));
+        else if (W.end !== undefined) set(czOf(e, W.end));
+        // a line that fell away: each side sees it its own way, so it's a draw for both
+        else if (W.broke || o === 2 || quiet(1 - Z.host) || late > CZ_LONG) set(CZV.draw);
+      } else {      // the host decides; gone quiet after the end of it, what was seen here stands
+        if (W.end !== undefined && !W.endAt) W.endAt = now;
+        if (W.v < CZV.bee && (W.endAt && now - W.endAt > 12000 || late > CZ_LONG + 20)) W.v = czOf(e, W.endAt ? W.end : -1);
+      }
+    }
+    if (W.v === CZV.mini) {
+      if (W.shown && !W.sorry) { W.sorry = W.T; W.cover.classList.remove('off'); W.cover.classList.add('lost'); say(at(g0, CZM.out) && host || guest && !W.broke ? 'Coos Bay is off. A quick game decides it instead.' : 'Coos Bay would not load. A quick game decides it instead.'); W.quit.hidden = true; if (W.fr) { W.fr.remove(); W.fr = null; } }
+      if (guest && at(h0, CZM.v) !== CZV.mini) czPut(Z, CZM.out, 2);      // settled here, so the host has to hear it
+      if (!W.shown || W.T - W.sorry > 1.8) { Z.sent = -1e9; czSend(Z); czMini(F, e); return; }
+    } else if (W.v >= CZV.bee) { Z.st = 'done'; W.doneAt = W.T; czSettle(F, W); }
+  } else {
+    const q = W.T - W.doneAt, wait = W.fr || W.held ? 1.3 : 0.2;
+    if (W.fr) W.held = 1;
+    if (q > wait && !W.back) { W.back = 1; W.quit.hidden = true; W.cover.classList.remove('off'); W.cover.classList.add('res'); bzBlip(F, 220); SFX.warp(); if (W.fr) { if (document.pointerLockElement) document.exitPointerLock(); W.fr.remove(); W.fr = null; } }
+    if (q > wait + 3.2) { bzBlip(F, 240); SFX.boom(); W.close(); openTake(F); return; }
+  }
+  czSend(Z);
+}
+const czOf = (e, side) => side === undefined || side < 0 ? CZV.draw : side === e.side ? CZV.bee : CZV.foe;
+// the players' result takes the place of the one the sim made up, and it costs the loser half
+function czSettle(F, W) {
+  const e = W.e, win = W.v === CZV.bee ? 0 : W.v === CZV.foe ? 1 : -1, f = F.S.F[e.side], w = win === 0 ? e.side : e.ts, l = win === 0 ? e.ts : e.side;
+  F.czFix = { n: F.S.n, side: e.side, win };
+  czFix(F, F.S);
+  for (const b of W.big.children) b.textContent = win < 0 ? 'DRAW' : w === F.mySide && F.mode !== 'watch' ? 'YOU WIN' : czName(F, w).toUpperCase() + ' WINS';
+  W.note.textContent = win < 0 ? 'Nobody gets hurt.' : `${czBall(F, l).name} loses half its health.`;
+}
+// for a replay too, which plays the fight again without the players
+function czFix(F, S) { const x = F.czFix, f = x && S.n === x.n && S.F[x.side]; if (f && f.bz && f.bz.pend && f.bz.pend.k === 'game') { f.bz.pend.win = x.win; f.bz.pend.big = 1; } }
+
 // ===== players online: presence, matchmaking, leaderboard =================
 // Everything goes through each viewer's presence (the platform's "who is here"
 // object), which every viewer may set. A match is two players who each name
@@ -15960,6 +16174,7 @@ async function netInit() {
   if (NET.room) {
     NET.room.onPeers(ch => {
       NET.peers = ch.peers;
+      if (FIGHT && FIGHT.cz) { czHear(FIGHT.cz, 0); czHear(FIGHT.cz, 1); }      // their last word counts, also while this tab is hidden
       resolveNames();
       if (MM.active) mmTick();
       checkPending();
