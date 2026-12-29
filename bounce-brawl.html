@@ -437,6 +437,7 @@ svg.i { width: 1em; height: 1em; flex: none; vertical-align: -0.12em; }
 .result p { margin: 16px 0 0; color: #66666e; font-size: 13px; font-weight: 600; max-width: 42ch; }
 .result .foot { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
 .vs { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; background: #030304; overflow: hidden; animation: fadeIn .25s ease; }
+.vs.bzdark { display: block; background: #000; }
 .vs .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; text-align: center; min-width: 0; }
 .vs .side.you { background: radial-gradient(ellipse at 50% 50%, rgba(74,163,255,.16), transparent 70%); border-right: 1px solid var(--line); }
 .vs .side.foe { background: radial-gradient(ellipse at 50% 50%, rgba(255,70,70,.16), transparent 70%); }
@@ -1304,7 +1305,7 @@ body:has(.bzrip) .toast { z-index: 110; }   /* a message still shows over the fi
 // A fight is played out from a seed, separately in each player's browser, so
 // the simulation may only use + - * / and sqrt (the same in every engine):
 // no Math.sin/cos/atan2/hypot/pow/exp, no Math.random, no clocks.
-const VERSION = 35;
+const VERSION = 36;
 const HP_SCALE = 0.33;                     // every ball's health is scaled by this, so fights end sooner
 const TAU = 6.283185307179586, PI = 3.141592653589793, HALF_PI = 1.5707963267948966;
 const DT = 1 / 60, SUB = 3;            // 60 steps a second, 3 physics substeps each
@@ -3851,8 +3852,7 @@ function bzRollback(S, f) {
   bzTake(S);
   emit(S, { e: 'rollback', id: f.id, side: f.side, secs: Math.round((S.t - at.t) * 10) / 10, hp, to: S.F.map(x => x.hp) });
 }
-// BeeZap takes the screen over BZ_TAKES times a fight, counting the power it opens with (the sike before that makes
-// one more when it's in disguise). They're spread over the whole fight, however long it turns out to be: the next one
+// BeeZap takes the screen over BZ_TAKES times a fight, counting the power it opens with. They're spread over the whole fight, however long it turns out to be: the next one
 // is due once the fight is that far through (bzDue) and a few seconds have passed since the last (bzGap). A piece of
 // admin abuse (BZ_ABUSE) comes first and the map bends next, then another piece of abuse, a typed command, and a minigame
 // or a new modifier, shuffled. Winning a minigame moves a map bend to the front of the queue. Each is announced first
@@ -7805,10 +7805,10 @@ const SFX = (() => {
 })();
 
 // ===== music: a small step sequencer ======================================
-// BeeZap's fight music is the owner's track (bounce-brawl-music.mp3, next to the page), streamed and
+// BeeZap's fight music is his own song, built on the owner's old intro (bounce-brawl-beezap.mp3, from beezap-music/, next to the page), streamed and
 // looped through the music volume. Where it can't load (the all-in-one page has no file beside it) the
 // beezap loop below plays instead. bpm and at0 (where its first beat falls) keep the crowd's heys on the beat.
-const TRACK = { el: null, ok: true, on: false, bpm: 125, at0: 0.03 };
+const TRACK = { el: null, ok: true, on: false, bpm: 140, at0: 0 };
 // menu: a relaxed shuffle in F with an arrangement over it (menuStep); fight: dark phonk in F minor that picks up
 // in overtime (fightStep). Notes are scheduled a little ahead on the audio clock.
 const MUSIC = (() => {
@@ -8171,8 +8171,8 @@ const MUSIC = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.045, t + len); g.gain.linearRampToValueAtTime(0.0001, t + len + 0.04);
     s.connect(f); f.connect(g); out(g, 0, 2); s.start(t); s.stop(t + len + 0.06);
   }
-  // the owner's track for BeeZap: true if it's playing
-  function trackStart() {
+  // BeeZap's song, fetched ahead of when it's needed
+  function trackLoad() {
     const ac = SFX.ctx;
     if (!TRACK.ok || !ac) return false;
     if (!TRACK.el) {
@@ -8182,9 +8182,14 @@ const MUSIC = (() => {
         TRACK.ok = TRACK.on = false;
         if (song === 'beezap') { next = SFX.ctx.currentTime + 0.08; stepN = 0; }   // the loop takes over
       });
-      el.src = 'bounce-brawl-music.mp3';
+      el.src = 'bounce-brawl-beezap.mp3';
       try { ac.createMediaElementSource(el).connect(SFX.musBus); } catch (e) {}
     }
+    return true;
+  }
+  // true if it's playing
+  function trackStart() {
+    if (!trackLoad()) return false;
     TRACK.el.currentTime = 0; TRACK.el.playbackRate = 1;
     const p = TRACK.el.play();
     if (p && p.catch) p.catch(() => {});
@@ -8210,6 +8215,7 @@ const MUSIC = (() => {
     }
   }
   return {
+    load: trackLoad,
     play(name) {
       if (song === name) return;
       song = name;
@@ -9220,10 +9226,7 @@ function startFight(o) {
     : { seed: o.seed >>> 0, a: { id: pick(0).id, lvl: pick(0).lvl }, b: { id: pick(1).id, lvl: pick(1).lvl }, keepEv: true, rule: o.rule };
   const S = newFight(nf);
   const cv = h('canvas', { 'aria-label': 'The fight' });
-  // a BeeZap hides as a plain ball until the fight starts, on both players' screens (see openReveal)
-  const plain = ffa || o.mode === 'watch' || o.mode === 'hook';
-  const fake = bzFake(o.seed), hide = info => info.id === 'beezap' && !plain ? Object.assign({}, info, { id: fake }) : info;
-  const youP = plate('you', hide(me)), foeP = ffa ? ffaField(o) : plate('foe', foe.id === 'beezap' && !plain ? Object.assign(hide(foe), { name: bzFakeName(o.seed) }) : hide(foe));
+  const youP = plate('you', me), foeP = ffa ? ffaField(o) : plate('foe', foe);
   const clock = h('span', { class: 'clock', text: '0:00' }), ot = h('span', { class: 'lab', text: o.mode === 'bot' ? 'PRACTICE' : o.mode === 'friendly' ? 'FRIENDLY' : o.mode === 'cup' ? 'CUP ' + CUP_ROUNDS[o.cupRound] : o.mode === 'boss' ? 'BOSS RAID' : ffa ? 'FREE FOR ALL' : o.mode === 'watch' ? 'WATCHING' : o.mode === 'hook' ? 'HOOKED' : 'RANKED' });
   const rule = S.rule !== 'normal' ? h('span', { class: 'rule', title: RULES[S.rule].desc, text: RULES[S.rule].name.toUpperCase() }) : null;
   const pot = o.mode === 'pvp' ? h('span', { class: 'pot', html: 'POT ' + COIN_SVG + fmt(o.stake * 2) }) : ffa ? h('span', { class: 'pot left', text: o.all.length + ' LEFT' }) : null;
@@ -9245,11 +9248,11 @@ function startFight(o) {
   const F = FIGHT = Object.assign({}, o, { S, arena, root, cv, banner, clock, ot, nf, plates: ffa ? [youP] : [youP, foeP], field: ffa ? foeP : null, leftEl: ffa ? pot : null,
     acc: 0, t: 0, phase: 'count', pt: 0, slow: 1, done: false, settled: false, dmg: 0, worst: 0 });
   F.otBase = ot.textContent;
-  F.masks = arena.masks = plain ? [] : [0, 1].filter(s => pick(s).id === 'beezap').map(s => ({ side: s, id: fake }));
-  if (F.masks.length) SFX.sike(true);   // decoded now, ready for the reveal
+  F.masks = arena.masks = [];   // a ball drawn as another one, while a BeeZap hooks in
   if (o.mode === 'pvp') { G.coins -= o.stake; save(); }
-  MUSIC.play(fightSong()); MUSIC.boost(false);
-  if (!REDUCED && S.F.some(f => f.def.id === 'beezap')) { bzDeathFilm(); bzAfterLoad(F); }   // loaded now, so it's ready if BeeZap goes down, or wins
+  MUSIC.boost(false);
+  if (bzIntroDue(F)) openIntro(F); else MUSIC.play(fightSong());
+  if (F.phase !== 'intro') bzFightFilms(F);   // loaded now, so they're ready if BeeZap goes down, or wins
   if (!REDUCED && S.F.some(f => f.def.id === 'theking')) filmOf(CK_SAC);
   arena.resize(); arena.draw(S, 0);
   updatePlates(F);
@@ -9291,7 +9294,8 @@ function fightFrame(F, dt) {
   F.t += dt;
   F.arena.resize();
   fxTick(F, dt);
-  if (F.phase === 'count') {
+  if (F.phase === 'intro') { if (F.wheel) F.wheel.frame(F, dt); else F.phase = 'count'; }
+  else if (F.phase === 'count') {
     F.pt += dt;
     const n = 3 - Math.floor(F.pt / 0.7);
     const label = n > 0 ? String(n) : 'FIGHT!';
@@ -9318,7 +9322,7 @@ function fightFrame(F, dt) {
         const wz = S.ev.filter(e => BZ_TAKE[e.e]);
         for (const e of S.ev) if (e.e === 'chess') ckPlate(F, e);
         F.arena.events(S);
-        if (wz.length) { F.wheelQ = bzQueue(F, wz); F.acc = 0; openTake(F); break; }
+        if (wz.length) { F.wheelQ = wz; F.acc = 0; openTake(F); break; }
       }
     }
     if (S.over && !F.wheel) {
@@ -9445,7 +9449,7 @@ function settleFight(F) {
 function endFightScreen() {
   const F = FIGHT;
   if (!F) return;
-  if (F.wheel && CK_NOESC[F.wheel.kind]) closeWheels(F);
+  if (F.wheel && (CK_NOESC[F.wheel.kind] || F.wheel.kind === 'intro')) closeWheels(F);
   bzHurtClear(F);
   const root = F.root;
   root.classList.add('out'); root.inert = true;
@@ -9472,6 +9476,7 @@ function onKey(e) {
   const k = e.key;
   if (k === 'm' || k === 'M') { G.sfx = G.music = !(G.sfx || G.music); SFX.sfx = G.sfx; SFX.music = G.music; if (G.music) { SFX.resume(); if (!bzFilmOn()) MUSIC.play(FIGHT ? fightSong() : 'menu'); } save(); toast(G.sfx ? 'Sound on' : 'Sound off', 1200); return; }
   if (FIGHT) {
+    if (FIGHT.phase === 'intro') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); bzIntroSkip(FIGHT); } return; }
     if (e.repeat && FIGHT.done) return;                      // a key held down since the film doesn't press on
     if (k === 'Escape') { if (FIGHT.wheel && CK_NOESC[FIGHT.wheel.kind]) return; if (FIGHT.done) { endFightScreen(); renderView(); } else FIGHT.root.leave.click(); }
     else if (k === 'Enter' && FIGHT.done) { const b = FIGHT.result && FIGHT.result.querySelector('.btn2'); if (b) b.click(); }
@@ -10214,11 +10219,6 @@ ART.beezap = c => {
 };
 
 function fightSong() { return FIGHT && !(FIGHT.masks && FIGHT.masks.length) && FIGHT.S.F.some(f => f.def.id === 'beezap') ? 'beezap' : 'fight'; }
-// what a BeeZap pretends to be on the VS screen and until the fight starts: any ball in the game, off the seed so
-// both screens agree
-function bzFake(seed) { return BALLS[(seed >>> 0) % BALLS.length].id; }
-// and the name its opponent sees over it until the reveal, so the player's own name can't give it away
-function bzFakeName(seed) { seed >>>= 0; const a = GH_A[seed % GH_A.length], b = GH_B[(seed >>> 8) % GH_B.length]; return seed & 16 ? a + b : a + '_' + b; }
 const ease = q => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
 const easeIO = q => { q = clamp(q, 0, 1); return q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; };
 
@@ -10227,12 +10227,12 @@ const BZ_TAKE = { give: 1, admin: 1, ban: 1, take: 1, lag: 1, lava: 1, mods: 1, 
 function openTake(F) {
   const e = F.wheelQ.shift();
   if (!e) { F.wheel = null; return; }
-  (e.e === 'cups' ? openCups : e.e === 'sac' ? openSac : e.e === 'promote' ? openPromote : e.e === 'reveal' ? openReveal : e.e === 'hookin' ? openHookin : e.e === 'admin' ? openAdmin : e.e === 'game' ? openGame : e.e === 'mod' ? openMod : e.e === 'shape' ? openShape : e.e === 'kickout' ? openKick : BZ_OPEN[e.e])(F, e);
+  (e.e === 'cups' ? openCups : e.e === 'sac' ? openSac : e.e === 'promote' ? openPromote : e.e === 'hookin' ? openHookin : e.e === 'admin' ? openAdmin : e.e === 'game' ? openGame : e.e === 'mod' ? openMod : e.e === 'shape' ? openShape : e.e === 'kickout' ? openKick : BZ_OPEN[e.e])(F, e);
 }
 function closeWheels(F) {
   if (F.wheel) { F.wheel.close(); F.arena.cv.style.opacity = ''; }
   F.wheel = null; F.wheelQ = [];
-  bzUnmask(F);
+  if (F.masks && F.masks.length) { F.masks = F.arena.masks = []; updatePlates(F); }   // hooked in, cut short
 }
 
 // a canvas over the box, sized to it, for the takeovers that bend the arena itself
@@ -10639,7 +10639,7 @@ function bzBgBuild() {
   B.cur = a;
   B.root = h('div', { id: 'bzbg', 'aria-hidden': 'true' }, b, a);
   document.body.append(B.root);
-  setTimeout(() => { B.one.stream(); B.two.stream(); }, 3000);
+  setTimeout(() => { B.one.stream(); B.two.stream(); bzEnterFilm(); }, 3000);   // and the start of a fight, ready before it's needed
 }
 function bzBgTick() {
   const B = BZ_BG, on = !REDUCED && !FIGHT && !FG && TAB === 'menu' && G.eq === 'beezap' && !document.body.classList.contains('pre');
@@ -10680,55 +10680,6 @@ function deathFrame(F, dt) {
   W.shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => W.shade.remove();
 }
 
-// ---- the reveal: against a BeeZap you see a plain ball until the fight starts; then it glitches back
-// to BeeZap (with the owner's "sike" clip) and the console announces it. Its owner sees all of it too.
-function bzQueue(F, wz) {
-  const w = wz.find(e => e.e === 'give');
-  if (w && !F.bzRevealed) { F.bzRevealed = 1; wz.unshift({ e: 'reveal', side: F.masks.length === 1 ? F.masks[0].side : w.side, fake: bzFake(F.seed) }); }
-  return wz;
-}
-function bzPlate(F, side, id) {
-  const mine = side === F.mySide, p = F.plates[mine ? 0 : 1], bn = p && p.querySelector('.bn');
-  if (!p) return;
-  p.replaceChild(ballImg(id, 46, ''), p.firstChild);
-  if (bn) bn.textContent = `${BALL[id].name} · LV ${(mine ? F.me : F.foe).lvl}`;
-  const who = p.querySelector('.who');
-  if (!mine && who && F.foe.id === 'beezap') who.textContent = (id === 'beezap' ? F.foe.name : bzFakeName(F.seed)).toUpperCase();
-}
-function bzUnmask(F) {
-  if (!F.masks || !F.masks.length) return;
-  for (const m of F.masks) bzPlate(F, m.side, 'beezap');
-  F.masks = F.arena.masks = []; updatePlates(F);
-}
-function openReveal(F, e) {
-  const cv = bzLayer(F);
-  F.wheel = { kind: 'reveal', e, cv, T: 0, D: F.masks.length ? 2 : 1.2, frame: revealFrame, close() { cv.remove(); } };
-  SFX.sike(); SFX.rip();
-}
-function revealFrame(F, dt) {
-  const W = F.wheel, A = F.arena, T = (W.T += dt), q = clamp(T / W.D, 0, 1);
-  A.cv.style.opacity = '0';
-  if (F.masks.length) {
-    // it flickers between the disguise and the BeeZap underneath, faster and faster
-    const off = Math.floor(T * (5 + 30 * q)) % 2 === 1 || Math.random() < q * 0.4;
-    if (W.shown !== off) { W.shown = off; for (const m of F.masks) { m.off = off; bzPlate(F, m.side, off ? 'beezap' : m.id); } }
-    if (Math.random() < 0.12) bzBlip(F, 90);
-  }
-  bzGlitch(bzFit(F, W.cv), A.cv, 0.3 + 0.7 * q, 10 + 50 * q);
-  if (T >= W.D) {
-    bzUnmask(F);
-    MUSIC.play(fightSong()); bzSmite(F); SFX.zap();
-    W.close(); A.cv.style.opacity = '';
-    const mine = W.e.side === F.mySide, fake = W.e.fake && BALL[W.e.fake].name, an = fake && /^[aeiou]/i.test(fake) ? "an" : "a";
-    bzConsole(F, W.e, 'reveal', [
-      [0.15, 'big', 'ADMIN HAS JOINED THE GAME'],
-      [1.0, 'sys', '[+] BeeZap joined the game (op)'],
-      [1.5, 'warn', '[WARN] Anti-cheat disabled by BeeZap'],
-      [2.0, 'warn', fake ? (mine ? `[WARN] They thought you were ${an} ${fake}.` : `[WARN] That was never ${an} ${fake}.`) : '[WARN] Logging paused by BeeZap'],
-      [2.6, 'ok', mine ? '[SERVER] Your BeeZap runs this server now.' : '[SERVER] Good luck.'],
-    ], 4.4);
-  }
-}
 // what each command does to the screen itself
 function adminBend(F, e) {
   const { bee } = bzPlates(F, e), wrap = F.root.querySelector('.arena');
@@ -13028,7 +12979,7 @@ function watchFight(peer, spy) {
   pk[me].name = nick;
   const F = startFight({ mode: 'watch', seed: fx.s, rule: fx.r, mySide: me, me: pk[me], foe: pk[1 - me],
     watch: { peer, id: fx.id, peers: [me ? (fx.hk ? fx.hk.p : fx.op) : peer, me ? peer : (fx.hk ? fx.hk.p : fx.op)] } });
-  F.phase = 'run'; F.arena.pop = 1; F.bzRevealed = 1; F.spy = !!spy;   // spy: the owner watching from the owner panel
+  F.phase = 'run'; F.arena.pop = 1; F.spy = !!spy;   // spy: the owner watching from the owner panel
   showBanner(F, '');
   // catch up, swapping in a BeeZap that already hooked in on the way
   watchCatchUp(F, fx, true);
@@ -13166,7 +13117,7 @@ function applyHook(F, side, pick, name, role) {
   S.ev.length = 0;
   const info = { id: 'beezap', lvl: pick.lvl, name };
   if (mine) F.me = Object.assign({}, F.me, info); else F.foe = Object.assign({}, F.foe, info);
-  F.bzOn = undefined; F.bzRevealed = 1;
+  F.bzOn = undefined;
   F.hooked = { side, oldId, oldName, name };
   F.masks = F.arena.masks = [{ side, id: oldId }];
   F.wheelQ = [{ e: 'hookin', side, role, oldId, oldName, name, lvl: pick.lvl }].concat(wz);
@@ -15378,7 +15329,7 @@ const BZ_SAID = [[5.4, 7.15, "I don't even know where to start with you."], [7.1
 const BZ_HALVES = { from: 13, rows: [[.0000,.00,1.000],[.0220,.40,1.160],[.1600,.78,1.123],[.2350,1.17,1.070],[.2770,1.47,1.038],[.3060,1.60,1.011],[.3128,1.61,1.000],[.3128,1.62,1.000],[.3141,1.63,1.000],[.3153,1.65,1.000],[.3163,1.66,1.000],[.3137,1.67,1.000],[.3165,1.68,1.000],[.3169,1.69,1.000],[.3172,1.70,1.000],[.3155,1.71,1.000],[.3183,1.72,1.000],[.3187,1.73,1.000],[.3175,1.74,1.000],[.3179,1.75,1.000],[.3196,1.76,1.000],[.3204,1.77,1.000],[.3180,1.78,1.000],[.3203,1.79,1.000],[.3208,1.80,1.000],[.3215,1.81,1.000],[.3191,1.82,1.000],[.3222,1.83,1.000],[.3223,1.84,1.000],[.3218,1.85,1.000],[.3212,1.86,1.000],[.3235,1.87,1.000],[.3239,1.87,1.000],[.3220,1.88,1.000],[.3235,1.89,1.000],[.3245,1.90,1.000],[.3251,1.91,1.000],[.3226,1.92,1.000],[.3256,1.92,1.000],[.3256,1.93,1.000],[.3256,1.94,1.000],[.3241,1.95,1.000],[.3269,1.96,1.000],[.3269,1.96,1.000],[.3256,1.97,1.000],[.3262,1.98,1.000],[.3277,1.98,1.000],[.3281,1.99,1.000],[.3257,2.00,1.000],[.3283,2.01,1.000],[.3285,2.01,1.000],[.3287,2.02,1.000],[.3266,2.03,1.000],[.3298,2.03,1.000],[.3294,2.04,1.000],[.3287,2.04,1.000],[.3284,2.05,1.000],[.3306,2.06,1.000],[.3305,2.06,1.000],[.3286,2.07,1.000],[.3304,2.07,1.000],[.3310,2.08,1.000],[.3312,2.08,1.000],[.3289,2.09,1.000],[.3321,2.09,1.000],[.3316,2.10,1.000],[.3314,2.10,1.000],[.3301,2.11,1.000],[.3329,2.11,1.000],[.3324,2.12,1.000],[.3310,2.12,1.000],[.3319,2.13,1.000],[.3332,2.13,1.000],[.3331,2.13,1.000],[.3309,2.14,1.000],[.3336,2.14,1.000],[.3334,2.15,1.000],[.3333,2.15,1.000],[.3315,2.15,1.000],[.3347,2.16,1.000],[.3338,2.16,1.000],[.3330,2.16,1.000],[.3329,2.17,1.000],[.3349,2.17,1.000],[.3343,2.17,1.000],[.3325,2.17,1.000],[.3345,2.18,1.000],[.3348,2.18,1.000],[.3346,2.18,1.000],[.3325,2.18,1.000],[.3357,2.18,1.000],[.3348,2.19,1.000],[.3343,2.19,1.000],[.3334,2.19,1.000],[.3360,2.19,1.000],[.3350,2.19,1.000],[.3336,2.19,1.000],[.3348,2.20,1.000],[.3357,2.20,1.000],[.3352,2.20,1.000],[.3332,2.20,1.000],[.3360,2.20,1.000],[.3354,2.20,1.000],[.3350,2.20,1.000],[.3323,2.20,1.000],[.3380,2.20,1.000],[.3353,2.20,1.000],[.3309,2.12,1.000],[.3252,1.92,1.000],[.3223,1.65,1.000],[.3112,1.35,1.000],[.2987,1.08,1.000],[.3025,.88,1.000],[.3007,.80,1.000],[.2985,1.59,1.000],[.3369,3.53,1.000],[.4200,6.00,1.000],[.5800,1.75,1.000],[.7800,16.93,1.000],[1.0000,2.00,1.000]] };
 const BZ_CUT = Math.tan(3.5 * Math.PI / 180);   // how much the tear leans
 let BZ_ON = null;                               // the film that's playing
-const bzFilmOn = () => !!(BZ_ON && BZ_ON.on);   // the game's own music waits for it
+const bzFilmOn = () => !!(BZ_ON && BZ_ON.on) || !!(FIGHT && FIGHT.phase === 'intro');   // the game's own music waits for it
 
 // which of the two a finished fight gets
 function bzAfterKind(F) {
@@ -15567,6 +15518,61 @@ function bzRipView(W) {
     end() { leave(500); },
     close() { removeEventListener('resize', fit); removeEventListener('keydown', key, true); drop(); root.remove(); glass.free(); },
   };
+}
+
+
+// ===== the first thing in any BeeZap fight: black, the owner's animation, black, then the box ==============================
+// No VS screen comes before it (see showVs) and the fight's music starts after it. The film (blender/enter) fades in and out
+// of black by itself. With real players in the fight everyone has to come out of it together, so there it runs on the clock
+// (it can't be skipped, and one that loads late joins where it should be by then). Alone it waits for the film and has SKIP
+const BZ_ENTER = { FILE: 'bounce-brawl-bee-enter.mp4', LEN: 7.5, WAIT: 5, OUT: 0.5, el: null };
+// streamed, not fetched whole like the others: it's needed at once, so it has to start before all of it is here
+function bzEnterFilm() {
+  const D = BZ_ENTER;
+  if (D.el && !D.el.error && D.el.networkState !== 3) return D.el;
+  const v = D.el = h('video', { preload: 'auto', playsinline: true, 'aria-hidden': 'true' });
+  for (const src of ON_SITE ? [FILM_CDN + D.FILE, '/' + D.FILE] : [D.FILE, FILM_CDN + D.FILE]) v.append(h('source', { src, type: 'video/mp4' }));
+  v.load();
+  return v;
+}
+// his other films, for later in the fight. After the intro, so they don't slow it down
+function bzFightFilms(F) { if (REDUCED || !F.S.F.some(f => f.def.id === 'beezap')) return; bzDeathFilm(); bzAfterLoad(F); }
+const bzIntroDue = F => !REDUCED && F.mode !== 'watch' && F.mode !== 'hook' && F.S.F.some(f => f.def.id === 'beezap');
+const bzIntroLive = F => F.mode === 'ffa' || !!(F.peer && !F.ghost);
+function openIntro(F) {
+  const v = bzEnterFilm(), live = bzIntroLive(F), root = h('div', { class: 'bzdeath bzenter' }, v);
+  if (!live) root.append(h('button', { class: 'btn2 bzskip', text: 'SKIP', onclick: () => bzIntroSkip(F) }));
+  document.body.append(root);
+  MUSIC.stop(); MUSIC.load();
+  F.phase = 'intro';
+  F.wheel = { kind: 'intro', e: { e: 'intro' }, opaque: 1, v, root, live, t0: performance.now(), on: 0, seen: -1, seenT: 0, frame: introFrame, close() { v.pause(); root.remove(); } };
+  try { v.currentTime = 0; } catch (e) {}
+}
+function introFrame(F) {
+  const W = F.wheel, v = W.v, D = BZ_ENTER, T = (performance.now() - W.t0) / 1000;
+  if (!W.on) {
+    if (!v.error && (v.readyState === 4 || v.readyState >= 2 && T > 2) && (!W.live || T < D.LEN - 1.5)) {
+      W.on = 1; W.seenT = T;
+      if (W.live && T > 0.4) try { v.currentTime = T; } catch (e) {}
+      v.volume = 0.85; v.muted = !(G.sfx || G.music);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { v.muted = W.muted = true; v.play().catch(() => { W.fail = 1; }); });
+    }
+  } else {
+    if (!W.muted) v.muted = !(G.sfx || G.music);
+    if (v.currentTime > W.seen + 0.02) { W.seen = v.currentTime; W.seenT = T; W.root.classList.add('on'); }
+    if (v.paused && !v.ended && T - W.seenT > 0.3) v.play().catch(() => {});   // the phone or another tab paused it
+  }
+  if (W.live ? T >= D.LEN : v.ended || W.fail || (W.on ? T - W.seenT > 4 : T > D.WAIT)) bzIntroDone(F);
+}
+function bzIntroSkip(F) { if (F.wheel && F.wheel.kind === 'intro' && !F.wheel.live) bzIntroDone(F); }
+function bzIntroDone(F) {
+  const W = F.wheel;
+  F.wheel = null; F.phase = 'count'; F.pt = 0;
+  W.v.pause(); W.root.classList.remove('on'); W.root.style.pointerEvents = 'none';
+  const b = W.root.querySelector('button'); if (b) b.remove();
+  if (FIGHT === F) { MUSIC.play(fightSong()); bzFightFilms(F); }
+  W.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BZ_ENTER.OUT * 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => W.root.remove();
 }
 
 // ===== players online: presence, matchmaking, leaderboard =================
@@ -15772,17 +15778,17 @@ function ghostMatch() {
   });
 }
 function showVs(me, foe, stake, friendly, seed, go) {
-  const rule = RULES[ruleOf(seed)];
-  const hide = p => p.id === 'beezap' ? Object.assign({}, p, { id: bzFake(seed) }) : p;   // it hides until the fight starts
-  me = hide(me); foe = foe.id === 'beezap' ? Object.assign(hide(foe), { name: bzFakeName(seed) }) : foe;
-  const el = h('div', { class: 'vs' },
+  const rule = RULES[ruleOf(seed)], bee = !REDUCED && (me.id === 'beezap' || foe.id === 'beezap');
+  // a BeeZap fight has no VS screen: straight to black, and out of the black comes its animation
+  if (bee) { bzEnterFilm(); MUSIC.stop(); }
+  const el = bee ? h('div', { class: 'vs bzdark' }) : h('div', { class: 'vs' },
     h('div', { class: 'side you' }, h('div', { class: 'lab', text: 'You' }), ballImg(me.id, 200, ''), h('div', { class: 'who', text: me.name.toUpperCase() }), h('div', { class: 'bn', text: `${BALL[me.id].name} · LV ${me.lvl}` })),
     h('div', { class: 'side foe' }, h('div', { class: 'lab', text: 'Opponent' }), ballImg(foe.id, 200, ''), h('div', { class: 'who', text: foe.name.toUpperCase() }), h('div', { class: 'bn', text: `${BALL[foe.id].name} · LV ${foe.lvl}` })),
     h('div', { class: 'mark', text: 'VS' }),
     h('div', { class: 'potline' }, rule !== RULES.normal ? h('span', { class: 'vrule', text: `${rule.name.toUpperCase()} · ${rule.desc}` }) : null,
       h('span', { html: friendly ? 'FRIENDLY MATCH' : 'POT ' + COIN_SVG + ' ' + fmt(stake * 2) })));
   document.body.append(el);
-  SFX.clang();
+  if (!bee) SFX.clang();
   let tries = 0;
   const attempt = () => {
     tries++;
@@ -15791,10 +15797,11 @@ function showVs(me, foe, stake, friendly, seed, go) {
     if (!ready && tries < 12) { setTimeout(attempt, 400); return; }
     // the fight is built underneath, then the two halves slide apart to show it
     go();
+    if (bee) { el.remove(); return; }
     el.classList.add('go');
     setTimeout(() => el.remove(), 520);
   };
-  setTimeout(attempt, 2200);
+  setTimeout(attempt, bee ? 600 : 2200);
 }
 // once both players have posted a result, make sure they agree
 function checkPending() {
