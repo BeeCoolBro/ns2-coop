@@ -389,8 +389,8 @@ svg.i { width: 1em; height: 1em; flex: none; vertical-align: -0.12em; }
 .bzwall { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 /* the box's canvases reach the screen's edges, or a popup's dimming would stop short of them */
 #fight.walled > .arena { margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
-.bzwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .62; }
-.bzwall i { position: absolute; inset: 0; background: linear-gradient(#030304 0, rgba(3,3,4,.9) 74px, rgba(3,3,4,0) 150px), linear-gradient(0deg, rgba(3,3,4,.92) 0, rgba(3,3,4,.75) 52px, rgba(3,3,4,0) 110px); }
+.bzwall canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .74; }
+.bzwall i { position: absolute; inset: 0; background: linear-gradient(#030304 0, rgba(3,3,4,.9) 74px, rgba(3,3,4,0) 150px), linear-gradient(0deg, rgba(3,3,4,.96) 0, rgba(3,3,4,.9) 58px, rgba(3,3,4,0) 120px); }
 #fight { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(ellipse at 50% 0%, rgba(70,8,34,.35), transparent 55%), #030304; box-sizing: border-box;
   padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: center; max-width: 1000px; width: 100%; margin: 0 auto; }
@@ -9533,6 +9533,7 @@ function endFightScreen() {
   const F = FIGHT;
   if (!F) return;
   czaLeave(F);
+  if (F.wall) BW_KEPT.clear();
   if (F.wheel && (CK_NOESC[F.wheel.kind] || F.wheel.kind === 'intro')) closeWheels(F);
   bzHurtClear(F);
   const root = F.root;
@@ -16141,131 +16142,145 @@ function czaSettle(F, W) {
   czFix(F, F.S);
 }
 
-// ===== the wall behind any fight with a BeeZap in it: scribbled admin windows, sliding down for as long as it lasts, new ones coming in at the top =====
-// Only for show, so it may use Math.random. Each kind of window is drawn once (twice really, a little differently: the lines wobble between the
-// two) and kept, so a frame is only a few dozen pictures being put down. Two depths: small dim ones further back show through the holes in front.
-const BW = { GOLD: '#ffd633', RED: '#ff3b3b', INK: '#f4f4f6', FALL: 34, HOLE: 0.1 };
-// a hand's alphabet: strokes on a grid 4 wide and 6 high, two digits a point
-const BW_ABC = { A: '06 20 46|13 33', B: '00 06 36 45 44 33 03|33 42 41 30 00', C: '41 30 10 01 05 16 36 45', D: '00 06 26 44 42 20 00', E: '40 00 06 46|03 33', F: '40 00 06|03 33', G: '41 30 10 01 05 16 36 45 43 23', H: '00 06|40 46|03 43', I: '20 26', J: '40 45 36 16 05', K: '00 06|40 03 46', L: '00 06 46',
-  M: '06 00 23 40 46', N: '06 00 46 40', O: '10 30 41 45 36 16 05 01 10', P: '06 00 30 41 42 33 03', Q: '10 30 41 45 36 16 05 01 10|24 46', R: '06 00 30 41 42 33 03|23 46', S: '41 30 10 01 02 13 33 44 45 36 16 05', T: '00 40|20 26', U: '00 05 16 36 45 40', V: '00 26 40', W: '00 16 23 36 40', X: '00 46|40 06', Y: '00 23 40|23 26', Z: '00 40 06 46',
-  0: '10 30 41 45 36 16 05 01 10|14 32', 1: '11 20 26|16 36', 2: '01 10 30 41 42 06 46', 3: '00 40 23 43 45 36 06', 4: '30 04 44|30 36', 5: '40 00 02 32 43 45 36 06', 6: '40 10 02 05 16 36 45 44 33 03', 7: '00 40 16', 8: '10 30 41 42 33 13 02 01 10|13 04 05 16 36 45 44 33', 9: '43 13 02 01 10 30 41 43 36',
-  '/': '40 06', '@': '33 13 12 32 34 44 41 30 10 01 05 16 46', '!': '20 24|26 26', '?': '01 10 30 41 42 23 24|26 26', '>': '00 43 06', '_': '06 46', '.': '26 26', ':': '22 22|25 25', '-': '03 43', '%': '40 06|01 01|45 45', '=': '02 42|04 44', '*': '21 25|03 43|01 45' };
+// ===== the wall behind any fight with a BeeZap in it: his BeeSide Admin windows, stacked up and sliding down for as long as it lasts, new ones coming in at the top =====
+// Every one is the window from his films and his ball's picture (blender/split/gui_art.py: gold frame, OP tag, tabs, big console words, the server's
+// bars). Not the older grey popups: the owner doesn't want those here. They use the names and balls in this fight. Only for show, so it may use
+// Math.random. A window's pictures (a few each, for what moves in it) are drawn once and kept, so a frame is only a few dozen of them being put
+// down. Two depths: small dim ones further back show through the holes in front.
+const BW = { FALL: 34, HOLE: 0.08, UI: '"Segoe UI", system-ui, -apple-system, sans-serif', TM: 'Consolas, "Cascadia Mono", "SF Mono", Menlo, "Share Tech Mono", monospace' };
+const BWC = { gold: '#ffd60a', dark: '#c4a000', ink: '#0d0d10', top: '#1d1d23', tabs: '#16161b', line: '#3a3a42', white: '#ececf2', gray: '#85858f', green: '#98c379', blue: '#61afef', red: '#e06c75', bad: '#e23645', off: '#24242b', bars: '#5f8a4a', op: '#e5c07b' };
+let BW_WHO = { bee: 'BeeZap', foes: ['Enemy'], balls: ['sword'] };      // who is in this fight
+const bwFoe = i => BW_WHO.foes[i % BW_WHO.foes.length], bwBall = i => BW_WHO.balls[i % BW_WHO.balls.length];
 class BwPen {
-  constructor(c, s, wob) { this.c = c; this.s = s; this.wob = wob; c.lineCap = c.lineJoin = 'round'; }
-  j() { return (Math.random() - 0.5) * this.wob; }
-  // one stroke through the points, the way a hand does it: never quite straight, never quite there
-  line(p, col, w) {
-    const c = this.c; c.strokeStyle = col || BW.INK; c.lineWidth = (w || 1) * this.s;
-    c.shadowColor = col || BW.INK; c.shadowBlur = this.s * 2.4;
-    c.beginPath(); c.moveTo(p[0][0] + this.j(), p[0][1] + this.j());
-    if (p.length === 1 || p.length === 2 && p[0][0] === p[1][0] && p[0][1] === p[1][1]) c.lineTo(p[0][0] + 0.5, p[0][1] + 0.5);
-    else for (let i = 1; i < p.length; i++) c.quadraticCurveTo((p[i - 1][0] + p[i][0]) / 2 + this.j() * 1.3, (p[i - 1][1] + p[i][1]) / 2 + this.j() * 1.3, p[i][0] + this.j(), p[i][1] + this.j());
-    c.stroke();
+  constructor(c, s) { this.c = c; c.scale(s, s); c.textBaseline = 'middle'; c.lineJoin = 'round'; }
+  box(x, y, w, hh, col, r, edge, lw) { const c = this.c; if (r) rrect(c, x, y, w, hh, r); else { c.beginPath(); c.rect(x, y, w, hh); } if (col) { c.fillStyle = col; c.fill(); } if (edge) { c.strokeStyle = edge; c.lineWidth = lw || 1.5; c.stroke(); } }
+  dot(x, y, r, col) { circ(this.c, x, y, r); this.c.fillStyle = col; this.c.fill(); }
+  line(p, col, w) { const c = this.c; c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.strokeStyle = col; c.lineWidth = w || 1.6; c.stroke(); }
+  ui(str, x, y, col, z, al, bold) { const c = this.c; c.font = `${bold ? 700 : 400} ${z}px ${BW.UI}`; c.textAlign = al || 'left'; c.fillStyle = col; c.fillText(str, x, y); }
+  // console words, as big as z and never wider than w. at: 0 from the left, 0.5 in the middle, 1 to the right; whole: sized for that, so typing doesn't change it
+  big(str, x, y, w, col, z, at, whole) {
+    const c = this.c; c.font = `700 100px ${BW.TM}`; const q = Math.min(z, w / Math.max(0.01, c.measureText(whole || str).width) * 100);
+    c.font = `700 ${q.toFixed(2)}px ${BW.TM}`; c.textAlign = 'left'; c.fillStyle = col; const n = c.measureText(str).width, x0 = x + (w - n) * (at || 0); c.fillText(str, x0, y + q * 0.04); return [x0 + n, q];
   }
-  oval(x, y, rx, ry, col, w) { const p = []; for (let i = 0; i <= 11; i++) p.push([x + Math.cos(i / 10.6 * TAU - 1) * rx, y + Math.sin(i / 10.6 * TAU - 1) * ry]); this.line(p, col, w); }
-  box(x, y, w, hh, col, lw) { this.line([[x, y], [x + w, y], [x + w, y + hh], [x, y + hh], [x, y]], col, lw); }
-  // words in a box, as big as they go; at: 0 from the left, 0.5 in the middle
-  text(str, x, y, w, hh, o) {
-    o = o || {};
-    const n = str.length * 5.4 - 1.4, kx = Math.min(w / n, hh / 6 * 1.15), ky = Math.min(hh / 6, kx * 1.7), x0 = x + (w - n * kx) * (o.at === undefined ? 0.5 : o.at), y0 = y + (hh - ky * 6) / 2;
-    [...str].forEach((ch, i) => { const d = (Math.random() - 0.5) * 0.35 * ky; if (BW_ABC[ch]) for (const s of BW_ABC[ch].split('|')) this.line(s.split(' ').map(q => [x0 + (i * 5.4 + +q[0]) * kx, y0 + d + +q[1] * ky]), o.col, o.w || clamp(ky * 0.62 / this.s, 0.7, 1.9)); });
-  }
-  lines(list, x, y, w, hh, o) { const q = hh / list.length; list.forEach((t, i) => this.text(t, x, y + i * q + q * 0.1, w, q * 0.8, o)); }
-}
-// pictures: p the pen, x y the middle, r half the size
-const BW_PIC = {
-  crown(p, x, y, r, col) { p.line([[x - r, y + r * 0.6], [x - r, y - r * 0.4], [x - r * 0.45, y + r * 0.1], [x, y - r * 0.75], [x + r * 0.45, y + r * 0.1], [x + r, y - r * 0.4], [x + r, y + r * 0.6], [x - r, y + r * 0.6]], col || BW.GOLD, 1.5); },
-  hammer(p, x, y, r) { p.line([[x - r * 0.75, y - r * 0.25], [x + r * 0.1, y - r * 0.95], [x + r * 0.55, y - r * 0.4], [x - r * 0.3, y + r * 0.3], [x - r * 0.75, y - r * 0.25]], BW.RED, 1.5); p.line([[x + r * 0.13, y - r * 0.02], [x + r * 0.85, y + r * 0.9]], 0, 2.2); for (const a of [2.5, 3, 3.6]) p.line([[x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 0.9 + r * 0.2], [x + Math.cos(a) * r * 1.35, y + Math.sin(a) * r * 1.15 + r * 0.25]], 0, 0.8); },
-  cursor(p, x, y, r) { p.line([[x - r * 0.5, y - r], [x - r * 0.5, y + r * 0.6], [x - r * 0.1, y + r * 0.25], [x + r * 0.2, y + r], [x + r * 0.45, y + r * 0.88], [x + r * 0.18, y + r * 0.15], [x + r * 0.65, y + r * 0.1], [x - r * 0.5, y - r]], BW.GOLD, 1.4); },
-  bolt(p, x, y, r) { p.line([[x + r * 0.3, y - r], [x - r * 0.5, y + r * 0.15], [x + r * 0.05, y + r * 0.1], [x - r * 0.3, y + r], [x + r * 0.55, y - r * 0.2], [x, y - r * 0.15], [x + r * 0.3, y - r]], BW.GOLD, 1.5); },
-  eye(p, x, y, r) { p.line([[x - r, y], [x - r * 0.4, y - r * 0.5], [x + r * 0.4, y - r * 0.5], [x + r, y], [x + r * 0.4, y + r * 0.5], [x - r * 0.4, y + r * 0.5], [x - r, y]], 0, 1.4); p.oval(x, y, r * 0.3, r * 0.3, BW.GOLD, 1.4); p.line([[x - r * 0.95, y + r * 0.8], [x + r * 0.95, y - r * 0.8]], BW.RED, 1.5); },
-  lock(p, x, y, r) { p.box(x - r * 0.65, y - r * 0.1, r * 1.3, r, BW.GOLD, 1.5); p.line([[x - r * 0.4, y - r * 0.1], [x - r * 0.4, y - r * 0.65], [x, y - r], [x + r * 0.4, y - r * 0.65], [x + r * 0.4, y - r * 0.1]], 0, 1.4); p.line([[x, y + r * 0.25], [x, y + r * 0.6]], 0, 1.6); },
-  skull(p, x, y, r) { p.line([[x - r * 0.4, y + r * 0.45], [x - r * 0.8, y + r * 0.1], [x - r * 0.75, y - r * 0.6], [x, y - r], [x + r * 0.75, y - r * 0.6], [x + r * 0.8, y + r * 0.1], [x + r * 0.4, y + r * 0.45], [x + r * 0.4, y + r * 0.9], [x - r * 0.4, y + r * 0.9], [x - r * 0.4, y + r * 0.45]], 0, 1.4); for (const s of [-1, 1]) { p.line([[x + s * r * 0.35 - r * 0.15, y - r * 0.25], [x + s * r * 0.35 + r * 0.15, y + r * 0.05]], BW.RED, 1.3); p.line([[x + s * r * 0.35 + r * 0.15, y - r * 0.25], [x + s * r * 0.35 - r * 0.15, y + r * 0.05]], BW.RED, 1.3); } for (const d of [-0.13, 0.13]) p.line([[x + d * r, y + r * 0.6], [x + d * r, y + r * 0.88]], 0, 1); },
-  gear(p, x, y, r) { const q = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, z = i % 4 < 2 ? r : r * 0.74; q.push([x + Math.cos(a) * z, y + Math.sin(a) * z]); } p.line(q, 0, 1.3); p.oval(x, y, r * 0.3, r * 0.3, BW.GOLD, 1.3); },
-  sword(p, x, y, r) { p.line([[x - r * 0.35, y + r * 0.2], [x + r * 0.75, y - r * 0.95], [x + r * 0.95, y - r * 0.75], [x - r * 0.15, y + r * 0.4], [x - r * 0.35, y + r * 0.2]], '#7fe9ff', 1.4); p.line([[x - r * 0.6, y + r * 0.05], [x, y + r * 0.65]], 0, 1.6); p.line([[x - r * 0.35, y + r * 0.42], [x - r * 0.85, y + r * 0.92]], 0, 1.9); },
-  star(p, x, y, r) { p.line([[x, y - r], [x + r * 0.2, y - r * 0.2], [x + r, y], [x + r * 0.2, y + r * 0.2], [x, y + r], [x - r * 0.2, y + r * 0.2], [x - r, y], [x - r * 0.2, y - r * 0.2], [x, y - r]], 0, 1.2); },
-};
-// the windows: [name in its top bar ('' has none), units wide, units high, red frame, what is in it (p, x, y, w, h)]
-const bwT = (...t) => (p, x, y, w, hh) => p.lines(t, x, y, w, hh), bwP = (k, label) => (p, x, y, w, hh) => { const q = label ? hh * 0.68 : hh; BW_PIC[k](p, x + w / 2, y + q / 2, Math.min(w, q) * 0.44); if (label) p.text(label, x, y + hh * 0.76, w, hh * 0.24); };
-const BW_WIN = [
-  ['BAN MENU', 5, 4, 1, bwP('hammer', 'BANNED')],
-  ['CONSOLE', 6, 3.5, 0, (p, x, y, w, hh) => ['> /OP BEEZAP', '> /DEOP @A', '> /KICK YOU', '> _'].forEach((t, i) => p.text(t, x, y + i * hh / 4, w, hh / 4 * 0.72, { at: 0, col: i === 2 ? BW.RED : 0 }))],
-  ['CONFIRM', 5, 3, 1, (p, x, y, w, hh) => { p.text('BAN THEM?', x, y, w, hh * 0.36); p.box(x, y + hh * 0.55, w * 0.44, hh * 0.42, BW.GOLD); p.text('YES', x + w * 0.06, y + hh * 0.63, w * 0.32, hh * 0.26); p.box(x + w * 0.56, y + hh * 0.55, w * 0.44, hh * 0.42); p.text('YES', x + w * 0.62, y + hh * 0.63, w * 0.32, hh * 0.26); BW_PIC.cursor(p, x + w * 0.42, y + hh * 0.86, hh * 0.18); }],
-  ['PERMS', 4, 4.5, 0, (p, x, y, w, hh) => ['FLY', 'GOD', 'BAN', 'FAIR'].forEach((t, i) => { const q = hh / 4, b = q * 0.62, y0 = y + i * q + q * 0.12; p.box(x, y0, b, b, BW.GOLD, 0.9); if (i < 3) p.line([[x + b * 0.15, y0 + b * 0.45], [x + b * 0.45, y0 + b * 0.85], [x + b * 1.15, y0 - b * 0.15]], 0, 1.4); p.text(t, x + b * 1.7, y0, w - b * 1.7, b, { at: 0, col: i === 3 ? BW.RED : 0 }); if (i === 3) p.line([[x + b * 1.6, y0 + b * 0.5], [x + w * 0.95, y0 + b * 0.5]], BW.RED, 1.2); })],
-  ['PLAYERS', 4, 4, 0, (p, x, y, w, hh) => ['BEE', 'YOU', 'NOOB', 'MOD'].forEach((t, i) => { const q = hh / 4; p.text(t, x, y + i * q, w * 0.72, q * 0.7, { at: 0 }); if (i) p.line([[x - 2, y + (i + 0.45) * q], [x + w * 0.75, y + (i + 0.25) * q]], BW.RED, 1.4); else BW_PIC.crown(p, x + w * 0.85, y + q * 0.35, q * 0.3); })],
-  ['TPS', 5, 3, 0, (p, x, y, w, hh) => { p.line([[x, y], [x, y + hh], [x + w, y + hh]], 0, 1); p.line([0.2, 0.25, 0.12, 0.3, 0.2, 0.85, 0.6, 0.95, 0.7, 0.9].map((v, i) => [x + w * (0.05 + i * 0.1), y + hh * v]), BW.RED, 1.5); }],
-  ['MODS', 5, 3, 0, (p, x, y, w, hh) => [0.8, 0.35, 1].forEach((v, i) => { const y0 = y + hh * (0.18 + i * 0.32); p.line([[x, y0], [x + w, y0]], 0, 0.9); p.line([[x, y0], [x + w * v * 0.94, y0]], BW.GOLD, 1.8); p.oval(x + w * v * 0.94, y0, hh * 0.09, hh * 0.09, 0, 1.4); })],
-  ['', 6, 2, 1, bwT('GET BANNED')], ['', 6, 2, 0, bwT('/KICK @A')], ['CHAT', 4, 3, 0, bwT('ADMIN', 'ABUSE')], ['', 3, 3, 0, bwT('MY', 'SERVER')], ['SERVER', 5, 3.5, 0, bwT('NO RULES', 'FOR ME')], ['', 3, 2, 0, bwT('GG', 'EZ')], ['', 4, 1.5, 1, bwT('/BAN YOU')], ['', 4, 1.5, 0, bwT('/GOD ON')],
-  ['VANISH', 4, 3, 0, bwP('eye')], ['', 2, 2, 0, bwP('lock')], ['OP ONLY', 3, 3.5, 0, bwP('lock', 'NOPE')], ['/KILL', 4, 4, 1, bwP('skull', '@E')], ['SMITE', 3, 4, 0, bwP('bolt')], ['', 2, 2.5, 0, bwP('bolt')], ['', 2, 2, 0, bwP('gear')], ['GIVE', 4, 4, 0, bwP('sword', 'X 64')],
-  ['', 5, 4, 0, (p, x, y, w, hh) => { for (const [a, b, r] of [[0.24, 0.3, 0.2], [0.7, 0.62, 0.3], [0.75, 0.16, 0.1], [0.25, 0.8, 0.12]]) BW_PIC.star(p, x + w * a, y + hh * b, Math.min(w, hh) * r); }],
-  ['LOADING', 5, 2.5, 0, (p, x, y, w, hh) => { p.box(x, y + hh * 0.05, w, hh * 0.45, BW.GOLD); for (let i = 0; i < 9; i++) p.line([[x + w * (0.05 + i * 0.075), y + hh * 0.42], [x + w * (0.1 + i * 0.075), y + hh * 0.13]], 0, 1.4); p.text('BAN 99%', x, y + hh * 0.66, w, hh * 0.34); }],
-  ['ERROR', 5, 3, 1, bwT('FAIRNESS', 'NOT FOUND')], ['', 2, 1, 0, bwT('LOL')], ['', 1, 1, 1, bwT('X')], ['', 1, 1, 0, bwT('!')], ['', 1, 1.5, 0, bwT('?')], ['', 1, 1, 0, bwT('>')], ['', 2, 1, 0, bwT('>_')], ['', 2, 1, 1, bwT('BAN')], ['', 2, 1.5, 0, bwT('OP')], ['', 1, 2, 0, bwT('A', 'F', 'K')], ['', 3, 1, 0, bwT('KICKED')], ['', 3, 1.5, 0, bwT('1 HP')], ['', 2, 2, 0, bwP('crown')],
-];
-const BW_KEPT = new Map();
-function bwPics(i, U) {
-  const key = i + '|' + U; let q = BW_KEPT.get(key);
-  if (q) return q;
-  const [title, uw, uh, red, fill] = BW_WIN[i], w = Math.round(uw * U), hh = Math.round(uh * U), col = red ? BW.RED : BW.GOLD, s = clamp(U / 26, 1, 3), m = Math.max(2, U * 0.06);
-  q = [0, 1].map(() => {
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
-    const c = cv.getContext('2d'), p = new BwPen(c, s, U * 0.05);
-    c.fillStyle = '#050507'; c.fillRect(m, m, w - m * 2, hh - m * 2);
-    p.box(m + s, m + s, w - m * 2 - s * 2, hh - m * 2 - s * 2, col, 1.1);
-    let top = m + U * 0.22;
-    if (title) {
-      const b = U * 0.62, z = b * 0.34; p.line([[m + s, m + b], [w - m - s, m + b]], col, 0.9);
-      p.text(title, m + U * 0.18, m + b * 0.28, w - m * 2 - U * 0.36 - z * 4.6, b * 0.46, { at: 0, col, w: 0.75 });
-      const xr = w - m - U * 0.2, yy = m + b * 0.33; p.line([[xr - z, yy], [xr, yy + z]], 0, 0.8); p.line([[xr, yy], [xr - z, yy + z]], 0, 0.8); p.box(xr - z * 2.6, yy, z, z, 0, 0.7); p.line([[xr - z * 4.2, yy + z], [xr - z * 3.2, yy + z]], 0, 0.8);
-      top = m + b + U * 0.2;
+  caret(e, y) { this.box(e[0] + e[1] * 0.08, y - e[1] * 0.42, e[1] * 0.45, e[1] * 0.84, BWC.white); }
+  ball(id, x, y, z) { this.c.drawImage(ballIcon(id, 64), x - z / 2, y - z / 2, z, z); }
+  btn(x, y, w, hh, word, col, ink) { this.box(x, y, w, hh, col, 7); this.ui(word, x + w / 2, y + hh / 2, ink, hh * 0.66, 'center', 1); }
+  bars(x, y, w, hh, n, f, red) { const q = w / n; for (let i = 0; i < n; i++) { const v = 0.55 + 0.45 * Math.abs(Math.sin((i + f) * 12.9898) * 43758.5453 % 1), bad = red && red(i); this.box(x + i * q, y + hh * (1 - v), q * 0.7, hh * v, bad ? BWC.red : BWC.bars); } }
+  blocks(x, y, w, hh, n, on, col) { const q = w / n; for (let i = 0; i < n; i++) this.box(x + i * q, y, q * 0.8, hh, i < on ? col : BWC.off); }
+  // the frame of every one: the bar with its badge, name and OP, the tabs (tab: the open one), and the server's bars along the bottom. Gives back [top, bottom] of what's left
+  win(w, hh, tab, n) {
+    const wide = w > 250, H = 36; this.box(0, 0, w, H, BWC.top); this.box(13, 10, 26, 19, BWC.ink, 3.5, '#5a5a66', 1.4); this.ui('>_', 26, 19, BWC.gold, 11.5, 'center', 1);
+    this.ui('BeeSide Admin', 46, 19.5, BWC.white, 16, 'left', 1); const e = 46 + this.c.measureText('BeeSide Admin').width + 9; if (e + 28 < w - (wide ? 84 : 30)) { this.box(e, 11, 27, 17, BWC.op, 3); this.ui('OP', e + 13.5, 20, BWC.ink, 11.5, 'center', 1); }
+    const x = w - 26, g = '#b8b8c2'; this.line([[x - 5, 14], [x + 5, 24]], g); this.line([[x - 5, 24], [x + 5, 14]], g); if (wide) { this.box(x - 31, 14, 10, 10, null, 0, g, 1.6); if (w > 300) this.line([[x - 58, 19], [x - 47, 19]], g); }
+    let top = H;
+    if (tab) {
+      this.box(0, H, w, 24, BWC.tabs); this.box(0, H + 23, w, 1.3, BWC.line); let at = 12;
+      for (const t of [tab, ...['Console', 'Players', 'World', 'Files'].filter(q => q !== tab)]) { this.c.font = `400 12.5px ${BW.UI}`; const z = this.c.measureText(t).width + 22; if (at + z > w - 8) break; if (t === tab) this.box(at, H + 4, z, 21, BWC.ink); this.ui(t, at + z / 2, H + 13, t === tab ? BWC.white : BWC.gray, 12.5, 'center'); at += z + 4; }
+      top += 24;
     }
-    const px = m + U * (uw < 2 ? 0.22 : 0.3); fill(p, px, top, w - px * 2, hh - top - m - U * 0.22);
-    return cv;
-  });
-  BW_KEPT.set(key, q);
-  return q;
+    this.box(0, hh - 25, w, 25, BWC.top); this.dot(17, hh - 14, 3.6, BWC.green); this.ui('Connected', 26, hh - 14, BWC.gray, 11.5); this.bars(w * 0.56, hh - 22, w * 0.44 - 12, 16, Math.round(w / 15), n);
+    return [top, hh - 25];
+  }
+}
+const bwType = (str, n) => str.slice(0, Math.max(0, Math.round(n)));
+const bwSword = (p, x, y, r) => { p.line([[x - r * 0.4, y + r * 0.4], [x + r, y - r]], '#7fe9ff', r * 0.34); p.line([[x - r * 0.75, y + r * 0.05], [x - r * 0.05, y + r * 0.75]], '#5a6a72', r * 0.24); p.line([[x - r * 0.45, y + r * 0.45], [x - r, y + r]], '#8a5a2a', r * 0.28); };
+const bwWord = (str, col) => (p, x, y, w, hh) => p.big(str, x, y + hh / 2, w, col || BWC.gold, hh * (hh < 70 ? 1.05 : 0.62), 0.5);
+// [units wide, units high, the open tab ('' has the bar only, null is a plain tile), how many pictures, how many a second, what is in it (p, x, y, w, h, which picture)]. A unit is 48 pixels at size one
+const BW_WIN = [
+  [8, 5.5, 'Console', 10, 3, (p, x, y, w, hh, n) => { const L = [['ADMIN HAS JOINED', BWC.gold, 0.24, 0.16], ['THE GAME', BWC.gold, 0.24, 0.42], ['Anti-cheat disabled by BeeZap', BWC.red, 0.13, 0.68], ['BeeZap runs this server now.', BWC.green, 0.13, 0.87]]; let e, k = 0;
+    L.forEach((l, i) => { const q = bwType(l[0], (n - i * 2) * l[0].length / 2 + 4 * (n >= i * 2)); if (n >= i * 2 || !i) { e = p.big(q, x, y + hh * l[3], w, l[1], hh * l[2], 0, i < 2 ? L[0][0] : L[2][0]); k = l[3]; } }); if (n % 2 === 0) p.caret(e, y + hh * k); }],
+  [7, 5, 'Teleport', 4, 4, (p, x, y, w, hh, n) => { p.big('TELEPORT', x, y + hh * 0.26, w, BWC.gold, hh * 0.42, 0.5); const g = [0, 2, 4, 2][n]; p.btn(x + w * 0.17 - g, y + hh * 0.54 - g, w * 0.66 + g * 2, hh * 0.4 + g * 2, 'GO', [BWC.dark, '#dcb604', BWC.gold, '#dcb604'][n], BWC.ink); }],
+  [7, 5, 'Teleport', 8, 3, (p, x, y, w, hh, n) => { p.big('TELEPORTING' + '.'.repeat(n % 4), x, y + hh * 0.2, w, BWC.gold, hh * 0.3, 0, 'TELEPORTING...'); p.blocks(x, y + hh * 0.42, w + 3, hh * 0.25, 14, (n + 1) * 1.75, BWC.blue); p.big('> /tp bee', x, y + hh * 0.85, w * 0.6, BWC.white, hh * 0.19); p.big(Math.round((n + 1) * 12.5) + '%', x + w * 0.65, y + hh * 0.85, w * 0.35, BWC.white, hh * 0.22, 1); }],
+  [6, 4.5, 'Console', 2, 1.5, (p, x, y, w, hh, n) => { p.big('ADMIN', x, y + hh * 0.32, w, BWC.gold, hh * 0.62, 0.5); const e = p.big('/op bee', x, y + hh * 0.8, w * 0.9, BWC.green, hh * 0.3, 0.45); if (n) p.caret(e, y + hh * 0.8); }],
+  [6, 5, 'Players', 2, 1.5, (p, x, y, w, hh, n) => { p.ball(bwBall(0), x + hh * 0.24, y + hh * 0.26, hh * 0.5); p.big('BAN', x + hh * 0.56, y + hh * 0.15, w - hh * 0.56, BWC.gold, hh * 0.27); p.big(bwFoe(0) + '?', x + hh * 0.56, y + hh * 0.4, w - hh * 0.56, BWC.white, hh * 0.22); p.btn(x, y + hh * 0.62, w * 0.48, hh * 0.36, 'YES', n ? BWC.bad : '#ff8a94', '#fff'); p.btn(x + w * 0.52, y + hh * 0.62, w * 0.48, hh * 0.36, 'YES', BWC.bad, '#fff'); }],
+  [6, 5, 'Players', 1, 1, (p, x, y, w, hh) => [[BW_WHO.bee, 'OP', BWC.gold], [bwFoe(0), 'BANNED', BWC.red], [bwFoe(1) === bwFoe(0) ? 'Noob' : bwFoe(1), 'KICKED', BWC.red], ['MOD_Buzz', 'MOD', BWC.green]].forEach((l, i) => { const v = y + hh * (0.13 + i * 0.25), e = p.big(l[0], x, v, w * 0.6, i ? BWC.white : BWC.gold, hh * 0.15); p.big(l[1], x + w * 0.64, v, w * 0.36, l[2], hh * 0.15, 1); if (i === 1 || i === 2) p.box(x, v, e[0] - x, 2, BWC.red); })],
+  [6, 5, 'World', 4, 1.2, (p, x, y, w, hh, n) => { const q = [0.4, 0.65, 0.85, 1][n], W = w * q, H = hh * 0.66 * q, c = p.c; c.save(); c.globalAlpha = 0.2; p.box(x + 4, y + 4, W - 8, H - 4, BWC.gold); c.restore(); c.save(); c.setLineDash([9, 6]); p.box(x + 4, y + 4, W - 8, H - 4, null, 0, BWC.gold, 2.5); c.restore(); p.box(x, y, 9, 9, BWC.gold); p.box(x + W - 9, y + H - 5, 9, 9, BWC.gold); p.big('//set lava', x, y + hh * 0.87, w * 0.62, BWC.white, hh * 0.18); p.big(['4 x 4', '7 x 6', '9 x 8', '11 x 10'][n], x + w * 0.66, y + hh * 0.87, w * 0.34, BWC.gold, hh * 0.18, 1); }],
+  [6, 4.5, 'Players', 6, 3, (p, x, y, w, hh, n) => { p.big('999 ms', x, y + hh * 0.22, w * 0.62, BWC.red, hh * 0.38); p.big(bwFoe(0), x + w * 0.66, y + hh * 0.22, w * 0.34, BWC.white, hh * 0.17, 1); p.bars(x, y + hh * 0.46, w + 3, hh * 0.52, 22, n, i => i + n > 9); }],
+  [6, 4, 'Console', 6, 2.5, (p, x, y, w, hh, n) => { const t = `/kick ${bwFoe(0)}`, e = p.big(bwType(t, 2 + n * t.length / 3), x, y + hh * 0.27, w * 0.9, BWC.white, hh * 0.3, 0, t); if (n < 4) p.caret(e, y + hh * 0.27); else p.big('Kicked: skill issue', x, y + hh * 0.75, w, BWC.red, hh * 0.24); }],
+  [5, 4, 'Console', 2, 1.2, (p, x, y, w, hh, n) => { p.big('GOD MODE', x, y + hh * 0.26, w, BWC.gold, hh * 0.4, 0.5); p.btn(x + w * 0.24, y + hh * 0.56, w * 0.52, hh * 0.42, 'ON', n ? BWC.green : '#b5e08f', BWC.ink); }],
+  [5, 4, 'World', 1, 1, (p, x, y, w, hh) => { p.big('GRAVITY', x, y + hh * 0.28, w, BWC.gold, hh * 0.44, 0.5); p.big('sideways', x, y + hh * 0.76, w * 0.84, BWC.green, hh * 0.28, 0.5); }],
+  [6, 4.5, 'Players', 2, 0.8, (p, x, y, w, hh, n) => { const q = Math.min(w / 5, hh * 0.5); for (let i = 0; i < 5; i++) { const X = x + (w - q * 5) / 2 + i * q; p.box(X + 2, y + 2, q - 5, q - 5, i === (n ? 3 : 1) ? '#3a2f10' : '#17171c', 3, i === (n ? 3 : 1) ? BWC.gold : BWC.line); if (i === (n ? 3 : 1)) bwSword(p, X + q / 2 - 1, y + q / 2 - 1, q * 0.28); } p.big('CONFISCATED', x, y + hh * 0.8, w, BWC.gold, hh * 0.3, 0.5); }],
+  [6, 4, 'Files', 6, 2, (p, x, y, w, hh, n) => { p.big('Deleting evidence', x, y + hh * 0.16, w, BWC.red, hh * 0.24); p.blocks(x, y + hh * 0.38, w + 3, hh * 0.26, 12, (n + 1) * 2, BWC.blue); p.big('latest.log', x, y + hh * 0.86, w * 0.6, BWC.white, hh * 0.2); p.big([16, 33, 50, 66, 83, 100][n] + '%', x + w * 0.66, y + hh * 0.86, w * 0.34, BWC.white, hh * 0.22, 1); }],
+  [5, 4, 'Players', 4, 1.5, (p, x, y, w, hh, n) => { p.big(n + 2 + ' MODS', x, y + hh * 0.28, w, BWC.gold, hh * 0.44, 0.5); p.big('are on their way', x, y + hh * 0.76, w, BWC.green, hh * 0.22, 0.5); }],
+  [5, 4, 'World', 2, 1, (p, x, y, w, hh, n) => { p.big('UH, NO?', x, y + hh * 0.28, w, n ? BWC.gold : BWC.white, hh * 0.44, 0.5); p.big('/rollback 5s', x, y + hh * 0.76, w * 0.92, BWC.blue, hh * 0.24, 0.5); }],
+  [5, 3.5, '', 1, 1, bwWord('ADMIN')], [5, 3.5, '', 1, 1, (p, x, y, w, hh) => { p.big('/deop @a', x, y + hh * 0.3, w, BWC.white, hh * 0.38, 0.5); p.big('everyone but bee', x, y + hh * 0.76, w, BWC.red, hh * 0.25, 0.5); }], [5, 3.5, '', 2, 1.5, (p, x, y, w, hh, n) => { const e = p.big('/smite', x, y + hh / 2, w * 0.88, BWC.gold, hh * 0.56, 0.4); if (n) p.caret(e, y + hh / 2); }],
+  [5, 3.5, '', 1, 1, (p, x, y, w, hh) => { p.big('BANNED', x, y + hh * 0.32, w, BWC.red, hh * 0.52, 0.5); p.big('forever', x, y + hh * 0.8, w * 0.8, BWC.gray, hh * 0.26, 0.5); }],
+  // the back of it, honeycomb and all, and plain tiles
+  [4, 3, null, 2, 1.2, (p, x, y, w, hh, n) => bwBack(p, x, y, w, hh, n)], [3, 2, null, 2, 1.2, (p, x, y, w, hh, n) => bwBack(p, x, y, w, hh, n)], [2, 2, null, 2, 1.5, (p, x, y, w, hh, n) => { const e = p.big('>', x, y + hh / 2, w * 0.45, BWC.gold, hh * 0.8); if (n) p.box(e[0] + 2, y + hh * 0.74, w * 0.42, 6, BWC.gold); }],
+  [4, 1, null, 1, 1, bwWord('/ban')], [4, 1.5, null, 1, 1, bwWord('/op bee', BWC.green)], [3, 1, null, 1, 1, bwWord('/kick', BWC.white)], [3, 1, null, 1, 1, bwWord('/god')], [3, 1.5, null, 1, 1, bwWord('ADMIN')], [2, 1, null, 1, 1, bwWord('OP')], [2, 1, null, 1, 1, bwWord('BAN', BWC.red)], [2, 1, null, 1, 1, bwWord('/tp', BWC.blue)],
+  [2, 2, null, 1, 1, (p, x, y, w, hh) => p.ball('beezap', x + w / 2, y + hh / 2, w * 1.04)], [2, 2, null, 1, 1, (p, x, y, w, hh) => { p.ball(bwBall(0), x + w / 2, y + hh / 2, w * 0.9); p.line([[x + 4, y + 4], [x + w - 4, y + hh - 4]], BWC.bad, 6); p.line([[x + w - 4, y + 4], [x + 4, y + hh - 4]], BWC.bad, 6); }], [2, 1.5, null, 5, 3, (p, x, y, w, hh, n) => p.bars(x, y, w + 2, hh, 7, n, i => i > 5)],
+  [1, 1, null, 1, 1, (p, x, y, w, hh) => { p.line([[x + 4, y + 4], [x + w - 4, y + hh - 4]], '#dcdce1', 3); p.line([[x + w - 4, y + 4], [x + 4, y + hh - 4]], '#dcdce1', 3); }], [1, 1, null, 1, 1, bwWord('/')], [1, 1, null, 1, 1, bwWord('!', BWC.red)], [1, 1, null, 1, 1, (p, x, y, w, hh) => bwSword(p, x + w / 2, y + hh / 2, w * 0.46)], [1, 1.5, null, 5, 3, (p, x, y, w, hh, n) => p.bars(x, y, w + 1, hh, 3, n, i => i > 1)], [1, 2, null, 5, 3, (p, x, y, w, hh, n) => p.bars(x, y, w + 1, hh, 3, n, i => i > 1)],
+];
+function bwBack(p, x, y, w, hh, n) {
+  const c = p.c, r = Math.max(9, hh * 0.17); c.save(); c.beginPath(); c.rect(x - 9, y - 9, w + 18, hh + 18); c.clip(); c.beginPath();
+  for (let a = -1; a * r * 1.5 < hh + r * 3; a++) for (let b = -1; b * r * 1.74 < w + r * 3; b++) { const X = x - 9 + b * r * 1.74 + (a & 1) * r * 0.87, Y = y - 9 + a * r * 1.5; for (let k = 0; k <= 6; k++) { const t = (k * 60 + 30) * PI / 180, u = X + Math.cos(t) * r * 0.94, v = Y + Math.sin(t) * r * 0.94; if (k) c.lineTo(u, v); else c.moveTo(u, v); } }
+  c.strokeStyle = '#463c10'; c.lineWidth = 2.5; c.stroke(); c.restore(); p.big(n ? '>_' : '> ', x, y + hh / 2, w * 0.7, BWC.gold, hh * 0.72, 0.5, '>_');
+}
+const BW_KEPT = new Map();
+let BW_TILL = Infinity;      // drawing one takes a moment, so a frame stops making new ones here: the wall opens window by window and the fight never waits for it
+function bwPic(i, U, n) {
+  const key = i + '|' + U + '|' + n; let cv = BW_KEPT.get(key);
+  if (cv || performance.now() > BW_TILL) return cv;
+  const [uw, uh, tab, , , fill] = BW_WIN[i], w = Math.round(uw * U), hh = Math.round(uh * U), s = U / 48, m = Math.max(1, U * 0.03);
+  cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+  const c = cv.getContext('2d'), W = (w - m * 2) / s, H = (hh - m * 2) / s, bw = Math.min(5, 2.6 + Math.min(uw, uh) * 0.6);
+  c.translate(m, m); const p = new BwPen(c, s); p.box(0, 0, W, H, BWC.ink);
+  const [a, b] = tab === null ? [0, H] : p.win(W, H, tab, n), g = tab === null ? Math.min(12, 5 + uw * 2) : 15, v = tab === null ? g : 11;
+  c.save(); fill(p, g, a + v, W - g * 2, b - a - v * 2, n); c.restore();
+  p.box(bw / 2, bw / 2, W - bw, H - bw, null, 0, BWC.gold, bw);
+  BW_KEPT.set(key, cv);
+  return cv;
 }
 // one depth of it: windows stacked upwards from the bottom, always into the lowest gap. top[] is how high each column has got
 class BwLayer {
   constructor(o) { this.o = o; this.set = []; this.last = []; this.y = 0; }
   size(W, H) {
-    this.W = W; this.H = H; const n = clamp(Math.round(W / this.o.unit), 9, 34); this.U = Math.ceil(W / n); this.n = n; this.y = 0; this.set = [];
+    this.W = W; this.H = H; const n = clamp(Math.round(W / this.o.unit), 9, 160); this.U = Math.ceil(W / n); this.n = n; this.y = 0; this.set = [];
     this.top = Array.from({ length: n }, () => H + Math.floor(Math.random() * 3) * this.U); this.fill();
   }
   fill() {
     const U = this.U, T = this.top;
-    for (let g = 0; g < 400; g++) {
+    for (let g = 0; g < 1500; g++) {
       let a = 0; for (let i = 1; i < this.n; i++) if (T[i] > T[a]) a = i;
       if (T[a] + this.y < -U * 0.5) return;
       let L = 1; while (a + L < this.n && T[a + L] === T[a]) L++;
-      const list = BW_WIN.map((_, i) => i).filter(i => BW_WIN[i][1] <= L && L - BW_WIN[i][1] !== 1), fresh = list.filter(i => !this.last.includes(i)), from = fresh.length ? fresh : list;
+      // a narrow gap: how far up to its lower neighbour. Something that fills it exactly, or nothing at all, and there's room for a big one again
+      const up = T[a] - Math.max(a ? T[a - 1] : -Infinity, a + L < this.n ? T[a + L] : -Infinity);
+      if (L < 5 && up <= U * 2 && Math.random() < 0.45) { for (let j = a; j < a + L; j++) T[j] -= up; continue; }
+      const list = BW_WIN.map((_, i) => i).filter(i => BW_WIN[i][0] <= L && L - BW_WIN[i][0] !== 1), fresh = list.filter(i => !this.last.includes(i)), from = fresh.length ? fresh : list;
       // the big ones first, or a wide gap fills up with crumbs; and hardly ever one that is up there already
-      const wt = from.map(i => (BW_WIN[i][1] * BW_WIN[i][2] + 1) / (1 + 12 * this.set.reduce((s, q) => s + (q.i === i), 0))); let r = Math.random() * wt.reduce((x, y) => x + y, 0), k = 0; while ((r -= wt[k]) > 0 && k < from.length - 1) k++;
-      const i = from[k], w = BW_WIN[i][1], hh = BW_WIN[i][2] * U, x = Math.random() < 0.5 ? a : a + L - w;
+      const wt = from.map(i => (BW_WIN[i][0] * BW_WIN[i][1]) ** 1.5 * (BW_WIN[i][0] === L && Math.abs(BW_WIN[i][1] * U - up) < 1 ? 12 : 1) / (1 + 12 * this.set.reduce((s, q) => s + (q.i === i), 0))); let r = Math.random() * wt.reduce((x, y) => x + y, 0), k = 0; while ((r -= wt[k]) > 0 && k < from.length - 1) k++;
+      const i = from[k], w = BW_WIN[i][0], hh = BW_WIN[i][1] * U, x = Math.random() < 0.5 ? a : a + L - w;
       if (Math.random() > (this.o.hole || 0)) { this.set.push({ i, x: x * U, y: T[a] - hh, h: hh, ph: Math.random() }); this.last.push(i); if (this.last.length > 14) this.last.shift(); }
       const t = T[a] - hh; for (let j = x; j < x + w; j++) T[j] = t;
     }
   }
   step(d) { this.y += d; this.fill(); if (this.set.some(q => q.y + this.y > this.H)) this.set = this.set.filter(q => q.y + this.y <= this.H); }
-  draw(c, t) { c.globalAlpha = this.o.alpha; for (const q of this.set) if (q.y + this.y + q.h > 0) c.drawImage(bwPics(q.i, this.U)[Math.floor(t * 3.5 + q.ph * 2) % 2], q.x, q.y + this.y); c.globalAlpha = 1; }
+  draw(c, t) { c.globalAlpha = this.o.alpha; for (const q of this.set) if (q.y + this.y + q.h > 0) { const n = BW_WIN[q.i][3]; const pic = bwPic(q.i, this.U, this.o.still ? n - 1 : Math.floor(t * BW_WIN[q.i][4] + q.ph * n) % n); if (pic) q.pic = pic; if (q.pic) c.drawImage(q.pic, q.x, q.y + this.y); } c.globalAlpha = 1; }
 }
 function bzWallStart(F) {
   if (!F.S.F.some(f => f.def.id === 'beezap')) return;
+  const S = F.S, bee = S.F.find(f => f.def.id === 'beezap'), name = f => String((F.all ? F.all[f.side] : f.side === F.mySide ? F.me : F.foe).name || 'Enemy'), foes = S.F.filter(f => f !== bee);
+  BW_WHO = { bee: name(bee), foes: foes.map(name), balls: foes.map(f => f.def.id) }; BW_KEPT.clear();
   const cv = h('canvas'), el = h('div', { class: 'bzwall', 'aria-hidden': 'true' }, cv, h('i'));
   F.root.prepend(el); F.root.classList.add('walled');
   F.wall = { el, cv, t: 0, w: 0, h: 0, layers: null };
   bzWallTick(F, 0);
 }
 function bzWallTick(F, dt) {
+  // a BeeZap that hooked in halfway: once it's out of its disguise
+  if (!F.wall && !(F.masks && F.masks.length)) bzWallStart(F);
   const W = F.wall; if (!W) return;
   const small = Math.min(innerWidth, innerHeight) < 600, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.25), w = Math.round(innerWidth * dpr), hh = Math.round(innerHeight * dpr);
   if (W.w !== w || W.h !== hh) {
     W.w = W.cv.width = w; W.h = W.cv.height = hh; BW_KEPT.clear();
-    const u = (small ? 34 : clamp(innerWidth / 24, 48, 84)) * dpr;
-    W.layers = [new BwLayer({ unit: u * 0.6, alpha: 0.3, fall: 0.5 }), new BwLayer({ unit: u, alpha: 1, fall: 1, hole: BW.HOLE })];
+    const u = (small ? 35 : clamp(innerWidth / 30, 42, 72)) * dpr;
+    W.layers = [new BwLayer({ unit: u * 0.6, alpha: 0.32, fall: 0.5, still: 1 }), new BwLayer({ unit: u, alpha: 1, fall: 1, hole: BW.HOLE })];
     for (const l of W.layers) l.size(w, hh);
   } else if (REDUCED || !dt) return;
   dt = Math.min(dt, 0.1); W.t += dt;
   const c = W.cv.getContext('2d'); c.clearRect(0, 0, w, hh);
+  BW_TILL = REDUCED ? Infinity : performance.now() + 5;
   for (const l of W.layers) { l.step(REDUCED ? 0 : BW.FALL * dpr * l.o.fall * dt); l.draw(c, W.t); }
 }
 
