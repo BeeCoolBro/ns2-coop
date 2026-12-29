@@ -10686,7 +10686,7 @@ const FILM_TOUCH = matchMedia('(pointer: coarse)').matches;
 function filmSound(D) {
   if (D.snd !== undefined || !window.AudioContext && !window.webkitAudioContext) return;
   D.snd = null;
-  const f = D.FILE.replace('.mp4', '.mp3'), urls = ON_SITE ? ['/' + f, FILM_CDN + f] : [f, FILM_CDN + f];
+  const f = D.SOUND || D.FILE.replace('.mp4', '.mp3'), urls = ON_SITE ? ['/' + f, FILM_CDN + f] : [f, FILM_CDN + f];
   const next = i => { if (i >= urls.length) return; fetch(urls[i]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => SFX.decode(b)).then(b => { D.snd = b; }).catch(() => next(i + 1)); };
   next(0);
 }
@@ -15453,7 +15453,12 @@ MENU.push(['owner', 'Owner', () => { const n = NET.peers.filter(p => !p.sameTab 
 // The videos come from blender/split (game_pack.py). See-through video isn't safe in every browser, so the colour and how solid
 // each spot is lie side by side in an ordinary film, and a small WebGL canvas puts them together.
 const BZ_VISIT = { FILE: 'bounce-brawl-bee-visit.mp4', WAIT: 6, FPS: 24, el: null };
-const BZ_RIP = { FILE: 'bounce-brawl-bee-rip.mp4', WAIT: 4, FPS: 24, el: null };
+const BZ_RIP = { FILE: 'bounce-brawl-bee-rip.mp4', WAIT: 4, FPS: 24, el: null, W: 1920, H: 1080, FILM: [1, 0.5], C: [0, 0.5, 0.5, 0.5], A: [0.5, 0.5, 0.5, 0.5] };
+// the same film made for a phone held upright, frame for frame. W, H: the picture; FILM: how much of the video it takes up; C, A: his hands' colour, and how solid
+const BZ_TALL = { FILE: 'bounce-brawl-bee-rip-tall.mp4', SOUND: 'bounce-brawl-bee-rip.mp3', WAIT: 4, FPS: 24, el: null, W: 1080, H: 2160, FILM: [2 / 3, 1], C: [2 / 3, 0, 1 / 3, 0.5], A: [2 / 3, 0.5, 1 / 3, 0.5] };
+// whichever shows more of itself on this screen. Turned since it was fetched, and the other one isn't here yet? Then the one that is
+const bzRipFit = () => (innerWidth / innerHeight < 0.94 ? BZ_TALL : BZ_RIP);
+const bzRipPick = () => { const a = bzRipFit(), b = a === BZ_RIP ? BZ_TALL : BZ_RIP; return !a.here && b.here ? b : a; };
 // what is said in the visit, for whoever plays without sound: from second, to second, words
 const BZ_SAID = [[5.4, 7.15, "I don't even know where to start with you."], [7.15, 9.5, 'I mean, do you even know who you\'re talking to?']];
 // where the two halves are on each frame: half the gap (of the picture's width), extra turn, sideways stretch. From game_pack.py table
@@ -15475,12 +15480,13 @@ function bzAfterLoad(F) {
   const go = n => setTimeout(() => {
     if (FIGHT !== F) return;
     if (!BZ_DEATH.here && n < 40) { go(n + 1); return; }
-    filmOf(BZ_VISIT); filmOf(BZ_RIP);
+    filmOf(BZ_VISIT); filmOf(bzRipFit());
   }, 500);
   go(0);
 }
 function bzAfter(F) {
   const kind = bzAfterKind(F);
+  if (kind === 'rip') filmOf(bzRipFit());      // the phone was turned since the fight began
   if (kind) setTimeout(() => bzPlay(F, kind), kind === 'rip' ? 1150 : 350);   // the numbers have counted up before it's torn
 }
 
@@ -15519,7 +15525,7 @@ function bzGlass(cv, C, A) {
 
 function bzPlay(F, kind) {
   if (FIGHT !== F || !F.result || F.replaying || BZ_ON) return;
-  const D = kind === 'rip' ? BZ_RIP : BZ_VISIT, v = filmOf(D);
+  const D = kind === 'rip' ? bzRipPick() : BZ_VISIT, v = filmOf(D);
   const W = BZ_ON = { F, D, v, kind, t0: performance.now(), on: 0, seen: -1, seenT: 0, gone: 0, tried: 0, last: 0 };
   W.view = (kind === 'rip' ? bzRipView : bzVisitView)(W);
   if (!W.view) { BZ_ON = null; return; }
@@ -15600,16 +15606,16 @@ function bzVisitView(W) {
 
 // ---- the rip
 function bzRipView(W) {
-  const F = W.F, back = h('canvas', { width: 1920, height: 1080 }), front = h('canvas', { width: 1920, height: 1080 });
-  const glass = bzGlass(front, [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]), c = back.getContext('2d', { alpha: false });
+  const F = W.F, D = W.D, back = h('canvas', { width: D.W, height: D.H }), front = h('canvas', { width: D.W, height: D.H });
+  const glass = bzGlass(front, D.C, D.A), c = back.getContext('2d', { alpha: false });
   if (!glass) return null;
   const skip = h('button', { class: 'btn2 bzskip', text: 'SKIP', onclick: () => leave(220) });
   const root = h('div', { class: 'bzrip' }, back, front, W.v, skip);
   const rows = BZ_HALVES.rows, from = BZ_HALVES.from, torn = from + rows.length - 1;
   let sides = null, vw = 0, vh = 0, k = 1;
   const fit = () => {
-    vw = innerWidth; vh = innerHeight; k = Math.max(vw / 1920, vh / 1080);
-    for (const cv of [back, front]) Object.assign(cv.style, { width: 1920 * k + 'px', height: 1080 * k + 'px', left: (vw - 1920 * k) / 2 + 'px', top: (vh - 1080 * k) / 2 + 'px' });
+    vw = innerWidth; vh = innerHeight; k = Math.max(vw / D.W, vh / D.H);
+    for (const cv of [back, front]) Object.assign(cv.style, { width: D.W * k + 'px', height: D.H * k + 'px', left: (vw - D.W * k) / 2 + 'px', top: (vh - D.H * k) / 2 + 'px' });
     if (sides) for (const s of sides) shape(s);
   };
   // half of the real screen: a copy of it, cut along the tear, with some dark to spare round it for when it tips over
@@ -15645,17 +15651,17 @@ function bzRipView(W) {
         for (const s of sides) shape(s);
       }
       root.classList.add('on'); F.bzCover = true;
-      c.drawImage(W.v, 0, 0, W.v.videoWidth, W.v.videoHeight / 2, 0, 0, 1920, 1080);
+      c.drawImage(W.v, 0, 0, W.v.videoWidth * D.FILM[0], W.v.videoHeight * D.FILM[1], 0, 0, D.W, D.H);
       if (f > torn) { if (sides) drop(); return; }
       glass.draw(W.v);
-      // on an upright phone the picture is far wider than the screen: open it less, so a strip of the screen stays in view
+      // where the picture is far wider than the screen, open it less, so a strip of the screen stays in view
       const at = clamp(f - from, 0, rows.length - 1), i = Math.min(rows.length - 2, Math.floor(at)), q = at - i, row = j => rows[i][j] + (rows[i + 1][j] - rows[i][j]) * q;
-      const gap = row(0) * Math.min(1920 * k, vw * 1.12), turn = row(1), stretch = row(2);
+      const gap = row(0) * Math.min(D.W * k, vw * 1.12), turn = row(1), stretch = row(2);
       // a bad signal as it's torn open, now and then while he looks, and when he pulls it apart
-      const n = Math.floor(f), t = n - 14, bad = t >= 0 && t < 6 ? 1 - t / 6 : [35, 63, 91].some(x => t >= x && t < x + 3) ? 0.35 : n >= 120 ? 0.6 : 0;
+      const n = Math.floor(f), t = n - 14, j = k * D.H / 1080, bad = t >= 0 && t < 6 ? 1 - t / 6 : [35, 63, 91].some(x => t >= x && t < x + 3) ? 0.35 : n >= 120 ? 0.6 : 0;
       for (const s of sides) {
         s.el.style.transform = `translateX(${s.side * gap}px) scaleX(${stretch}) rotate(${-turn}deg)`;
-        s.page.style.transform = bad ? `translate(${Math.sin(n * 7.3 + s.side) * 14 * bad * k}px, ${Math.sin(n * 4.1) * 5 * bad * k}px) skewX(${Math.sin(n * 9.7) * 1.6 * bad}deg)` : 'translateZ(0)';
+        s.page.style.transform = bad ? `translate(${Math.sin(n * 7.3 + s.side) * 14 * bad * j}px, ${Math.sin(n * 4.1) * 5 * bad * j}px) skewX(${Math.sin(n * 9.7) * 1.6 * bad}deg)` : 'translateZ(0)';
         s.el.classList.toggle('bad', bad > 0.3 && n % 2 === 0);
       }
     },
