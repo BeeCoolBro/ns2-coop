@@ -1153,6 +1153,27 @@ body.bzstage #bg { visibility: hidden; }
 .bzdeath { position: fixed; inset: 0; z-index: 100; display: grid; background: #000; }
 .bzdeath video { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #000; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
 .bzdeath.on video { opacity: 1; }
+/* BeeZap over the result screen: his visit after you beat him, and the rip when he beats you */
+.bzvisit, .bzrip { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.bzvisit { pointer-events: none; }
+.bzvisit canvas { position: absolute; right: 0; bottom: 0; }
+.bzvisit video, .bzrip video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.bzlamp { position: fixed; inset: 0; z-index: 99; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(ellipse 72% 86% at 58% 42%, rgb(82,34,52), rgb(64,26,41) 35%, rgb(30,12,19) 70%, #000); }
+.bzsaid { position: fixed; left: 0; right: 0; bottom: max(7vh, 20px); z-index: 101; width: fit-content; max-width: min(92vw, 900px); margin: 0 auto; text-wrap: balance; padding: 8px 20px 10px; border-radius: 8px; background: rgba(5,5,6,.88); color: #fff; font: 700 clamp(20px, 2.6vw, 38px)/1.2 var(--fb); text-align: center; pointer-events: none; opacity: 0; }
+.bzsaid.on { opacity: 1; }
+.bzrip canvas { position: absolute; visibility: hidden; }
+.bzrip.on { background: #000; }
+.bzrip.on > canvas { visibility: visible; }
+.bzhalf { position: absolute; overflow: hidden; background: #030304; will-change: transform; transform-origin: 50% 50%; }
+.bzhalf canvas { position: static; visibility: visible; }
+.bzpage { position: absolute; transform: translateZ(0); }
+.bzhalf #fight, .bzhalf #fight * { animation: none !important; transition: none !important; }
+.bzhalf.bad .bzpage { filter: hue-rotate(35deg) saturate(1.8) contrast(1.15); }
+.bzhalf > i { position: absolute; top: -10%; height: 120%; width: 48px; transform: rotate(-3.5deg); }
+.bzhalf.l > i { right: 50%; transform-origin: 100% 50%; background: linear-gradient(to left, #ffbe3c 5px, rgba(255,190,60,.35) 6px, transparent); }
+.bzhalf.r > i { left: 50%; transform-origin: 0 50%; background: linear-gradient(to right, #ffbe3c 5px, rgba(255,190,60,.35) 6px, transparent); }
+.btn2.bzskip { position: absolute; right: 18px; bottom: 18px; z-index: 2; background: rgba(5,5,6,.82); border-color: rgba(255,255,255,.4); color: #fff; }
+body:has(.bzrip) .toast { z-index: 110; }   /* a message still shows over the film */
 /* BeeZap under half health: the border round the screen and what's torn out of the bars */
 .bzglitch { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 41; pointer-events: none; }
 /* The King: the sacrifice, and the screens that take over */
@@ -9066,7 +9087,7 @@ function startFight(o) {
   if (F.masks.length) SFX.sike(true);   // decoded now, ready for the reveal
   if (o.mode === 'pvp') { G.coins -= o.stake; save(); }
   MUSIC.play(fightSong()); MUSIC.boost(false);
-  if (!REDUCED && S.F.some(f => f.def.id === 'beezap')) bzDeathFilm();   // loaded now, so it's ready if BeeZap goes down
+  if (!REDUCED && S.F.some(f => f.def.id === 'beezap')) { bzDeathFilm(); bzAfterLoad(F); }   // loaded now, so it's ready if BeeZap goes down, or wins
   if (!REDUCED && S.F.some(f => f.def.id === 'theking')) filmOf(CK_SAC);
   arena.resize(); arena.draw(S, 0);
   updatePlates(F);
@@ -9155,7 +9176,7 @@ function fightFrame(F, dt) {
       else if (F.pt > 1.6 && !F.settled) { showBanner(F, ''); settleFight(F); }
     }
   }
-  if (!(F.wheel && F.wheel.opaque)) {
+  if (!(F.wheel && F.wheel.opaque) && !F.bzCover) {
     F.arena.step(dt * (F.phase === 'ko' ? 0.35 : 1));
     F.arena.draw(S, F.t);
   }
@@ -9247,6 +9268,7 @@ function settleFight(F) {
       F.mode === 'cup' || F.mode === 'boss' ? null : h('button', { class: 'btn2', text: 'DONE', onclick: () => { endFightScreen(); renderView(); } })));
   F.root.querySelector('.arena').append(F.result);
   F.done = true;
+  bzAfter(F);
   setTimeout(() => { xpBar.style.width = (G.xp / xpNeed(G.plv) * 100) + '%'; }, 650);
   for (const e of F.result.querySelectorAll('[data-cu]')) {
     const to = +e.dataset.cu;
@@ -9285,8 +9307,9 @@ function onKey(e) {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (FG) { if (e.key === 'Escape') facClose(); return; }
   const k = e.key;
-  if (k === 'm' || k === 'M') { G.sfx = G.music = !(G.sfx || G.music); SFX.sfx = G.sfx; SFX.music = G.music; if (G.music) { SFX.resume(); MUSIC.play(FIGHT ? fightSong() : 'menu'); } save(); toast(G.sfx ? 'Sound on' : 'Sound off', 1200); return; }
+  if (k === 'm' || k === 'M') { G.sfx = G.music = !(G.sfx || G.music); SFX.sfx = G.sfx; SFX.music = G.music; if (G.music) { SFX.resume(); if (!bzFilmOn()) MUSIC.play(FIGHT ? fightSong() : 'menu'); } save(); toast(G.sfx ? 'Sound on' : 'Sound off', 1200); return; }
   if (FIGHT) {
+    if (e.repeat && FIGHT.done) return;                      // a key held down since the film doesn't press on
     if (k === 'Escape') { if (FIGHT.wheel && CK_NOESC[FIGHT.wheel.kind]) return; if (FIGHT.done) { endFightScreen(); renderView(); } else FIGHT.root.leave.click(); }
     else if (k === 'Enter' && FIGHT.done) { const b = FIGHT.result && FIGHT.result.querySelector('.btn2'); if (b) b.click(); }
     return;
@@ -10610,6 +10633,7 @@ const bzDeathDue = F => !F.bzDied && F.S.F.some(f => f.def.id === 'beezap' && !f
 function openDeath(F) {
   F.bzDied = 1;
   if (REDUCED) return;
+  F.bzFilmed = 1;
   const v = bzDeathFilm(), shade = h('div', { class: 'bzdeath', 'aria-hidden': 'true' }, v);
   BZ_DEATH.stream();
   document.body.append(shade);
@@ -13263,6 +13287,7 @@ function applyHook(F, side, pick, name, role) {
   F.masks = F.arena.masks = [{ side, id: oldId }];
   F.wheelQ = [{ e: 'hookin', side, role, oldId, oldName, name, lvl: pick.lvl }].concat(wz);
   F.acc = 0;
+  if (!REDUCED) { bzDeathFilm(); if (role === 'victim') bzAfterLoad(F); }   // he wasn't in this fight when it started
   openTake(F);
 }
 function watchResult(F) {
@@ -15453,6 +15478,213 @@ function ownerKick() {
 
 MENU.push(['owner', 'Owner', () => { const n = NET.peers.filter(p => !p.sameTab && p.presence && p.presence.app === 'bb').length; return n === 1 ? '1 player online' : n + ' players online'; }, () => false, () => OWNER.ok]);
 
+
+// ===== BeeZap's two films over the result screen ==========================================================================
+// Both play over this player's own, real screen, so their name, coins and words stay true:
+//   the visit: after his death film, on VICTORY. He strolls in in front of the screen, complains and leaves. Nothing is blocked:
+//     the buttons under him work the whole time, and pressing one ends it.
+//   the rip: when he beats you, on DEFEAT. He tears the screen in half from behind, jumps at the camera, and teleports away.
+// The videos come from blender/split (game_pack.py). See-through video isn't safe in every browser, so the colour and how solid
+// each spot is lie side by side in an ordinary film, and a small WebGL canvas puts them together.
+const BZ_VISIT = { FILE: 'bounce-brawl-bee-visit.mp4', WAIT: 6, FPS: 24, el: null };
+const BZ_RIP = { FILE: 'bounce-brawl-bee-rip.mp4', WAIT: 4, FPS: 24, el: null };
+// what is said in the visit, for whoever plays without sound: from second, to second, words
+const BZ_SAID = [[5.4, 7.15, "I don't even know where to start with you."], [7.15, 9.5, 'I mean, do you even know who you\'re talking to?']];
+// where the two halves are on each frame: half the gap (of the picture's width), extra turn, sideways stretch. From game_pack.py table
+const BZ_HALVES = { from: 13, rows: [[.0000,.00,1.000],[.0220,.40,1.160],[.1600,.78,1.123],[.2350,1.17,1.070],[.2770,1.47,1.038],[.3060,1.60,1.011],[.3128,1.61,1.000],[.3128,1.62,1.000],[.3141,1.63,1.000],[.3153,1.65,1.000],[.3163,1.66,1.000],[.3137,1.67,1.000],[.3165,1.68,1.000],[.3169,1.69,1.000],[.3172,1.70,1.000],[.3155,1.71,1.000],[.3183,1.72,1.000],[.3187,1.73,1.000],[.3175,1.74,1.000],[.3179,1.75,1.000],[.3196,1.76,1.000],[.3204,1.77,1.000],[.3180,1.78,1.000],[.3203,1.79,1.000],[.3208,1.80,1.000],[.3215,1.81,1.000],[.3191,1.82,1.000],[.3222,1.83,1.000],[.3223,1.84,1.000],[.3218,1.85,1.000],[.3212,1.86,1.000],[.3235,1.87,1.000],[.3239,1.87,1.000],[.3220,1.88,1.000],[.3235,1.89,1.000],[.3245,1.90,1.000],[.3251,1.91,1.000],[.3226,1.92,1.000],[.3256,1.92,1.000],[.3256,1.93,1.000],[.3256,1.94,1.000],[.3241,1.95,1.000],[.3269,1.96,1.000],[.3269,1.96,1.000],[.3256,1.97,1.000],[.3262,1.98,1.000],[.3277,1.98,1.000],[.3281,1.99,1.000],[.3257,2.00,1.000],[.3283,2.01,1.000],[.3285,2.01,1.000],[.3287,2.02,1.000],[.3266,2.03,1.000],[.3298,2.03,1.000],[.3294,2.04,1.000],[.3287,2.04,1.000],[.3284,2.05,1.000],[.3306,2.06,1.000],[.3305,2.06,1.000],[.3286,2.07,1.000],[.3304,2.07,1.000],[.3310,2.08,1.000],[.3312,2.08,1.000],[.3289,2.09,1.000],[.3321,2.09,1.000],[.3316,2.10,1.000],[.3314,2.10,1.000],[.3301,2.11,1.000],[.3329,2.11,1.000],[.3324,2.12,1.000],[.3310,2.12,1.000],[.3319,2.13,1.000],[.3332,2.13,1.000],[.3331,2.13,1.000],[.3309,2.14,1.000],[.3336,2.14,1.000],[.3334,2.15,1.000],[.3333,2.15,1.000],[.3315,2.15,1.000],[.3347,2.16,1.000],[.3338,2.16,1.000],[.3330,2.16,1.000],[.3329,2.17,1.000],[.3349,2.17,1.000],[.3343,2.17,1.000],[.3325,2.17,1.000],[.3345,2.18,1.000],[.3348,2.18,1.000],[.3346,2.18,1.000],[.3325,2.18,1.000],[.3357,2.18,1.000],[.3348,2.19,1.000],[.3343,2.19,1.000],[.3334,2.19,1.000],[.3360,2.19,1.000],[.3350,2.19,1.000],[.3336,2.19,1.000],[.3348,2.20,1.000],[.3357,2.20,1.000],[.3352,2.20,1.000],[.3332,2.20,1.000],[.3360,2.20,1.000],[.3354,2.20,1.000],[.3350,2.20,1.000],[.3323,2.20,1.000],[.3380,2.20,1.000],[.3353,2.20,1.000],[.3309,2.12,1.000],[.3252,1.92,1.000],[.3223,1.65,1.000],[.3112,1.35,1.000],[.2987,1.08,1.000],[.3025,.88,1.000],[.3007,.80,1.000],[.2985,1.59,1.000],[.3369,3.53,1.000],[.4200,6.00,1.000],[.5800,1.75,1.000],[.7800,16.93,1.000],[1.0000,2.00,1.000]] };
+const BZ_CUT = Math.tan(3.5 * Math.PI / 180);   // how much the tear leans
+let BZ_ON = null;                               // the film that's playing
+const bzFilmOn = () => !!(BZ_ON && BZ_ON.on);   // the game's own music waits for it
+
+// which of the two a finished fight gets
+function bzAfterKind(F) {
+  if (REDUCED || F.mode === 'ffa' || F.mode === 'watch') return '';
+  const w = F.S.winner, mine = w === F.mySide;
+  if (mine) return F.bzFilmed && F.S.F[F.mySide].def.id !== 'beezap' ? 'visit' : '';
+  return w >= 0 && F.S.F[w].def.id === 'beezap' ? 'rip' : '';
+}
+// fetched during the fight, after the death film has had a head start
+function bzAfterLoad(F) {
+  if (REDUCED || F.mode === 'ffa' || F.mode === 'watch') return;
+  setTimeout(() => { if (FIGHT === F) { filmOf(BZ_RIP); filmOf(BZ_VISIT); } }, 1500);
+}
+function bzAfter(F) {
+  const kind = bzAfterKind(F);
+  if (kind) setTimeout(() => bzPlay(F, kind), kind === 'rip' ? 1150 : 350);   // the numbers have counted up before it's torn
+}
+
+// colour from one part of the video, how solid from another. Parts are [x, y, w, h] in fractions, from the top left
+function bzGlass(cv, C, A) {
+  const g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+  if (!g) return null;
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; };
+  const p = g.createProgram();
+  g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 u;uniform sampler2D t;uniform vec4 C,A;uniform vec2 e;
+    vec3 at(vec4 r){return texture2D(t,clamp(r.xy+u*r.zw,r.xy+e,r.xy+r.zw-e)).rgb;}
+    void main(){float a=clamp((at(A).g-.03)/.94,0.,1.);gl_FragColor=vec4(min(at(C),vec3(a)),a);}`));
+  g.linkProgram(p);
+  if (!g.getProgramParameter(p, g.LINK_STATUS)) return null;
+  g.useProgram(p);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const loc = g.getAttribLocation(p, 'p');
+  g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  g.bindTexture(g.TEXTURE_2D, g.createTexture());
+  for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
+  for (const k of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, k, g.LINEAR);
+  g.uniform4fv(g.getUniformLocation(p, 'C'), C); g.uniform4fv(g.getUniformLocation(p, 'A'), A);
+  const e = g.getUniformLocation(p, 'e');
+  return {
+    draw(v) {
+      g.viewport(0, 0, cv.width, cv.height);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v);
+      g.uniform2f(e, 0.75 / v.videoWidth, 0.75 / v.videoHeight);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    },
+    free() { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+  };
+}
+
+function bzPlay(F, kind) {
+  if (FIGHT !== F || !F.result || F.replaying || BZ_ON) return;
+  const D = kind === 'rip' ? BZ_RIP : BZ_VISIT, v = filmOf(D);
+  const W = BZ_ON = { F, D, v, kind, t0: performance.now(), on: 0, seen: -1, seenT: 0, muted: 0, gone: 0, tried: 0, last: 0 };
+  W.view = (kind === 'rip' ? bzRipView : bzVisitView)(W);
+  if (!W.view) { BZ_ON = null; return; }
+  const live = () => BZ_ON === W && !W.gone;
+  // the picture and the screen halves have to move on the same frame, so where the browser says which frame it's showing, use that
+  const paint = t => { try { W.view.frame(t * D.FPS); } catch (e) { bzStop(W); } };
+  const eachFrame = v.requestVideoFrameCallback ? (now, m) => { if (!live()) return; paint(m.mediaTime); v.requestVideoFrameCallback(eachFrame); } : null;
+  const tick = now => {
+    if (BZ_ON !== W) return;
+    if (FIGHT !== F || !F.result.isConnected || F.replaying) { bzStop(W); return; }
+    requestAnimationFrame(tick);
+    if (W.gone) return;
+    if (now - W.last > 1000) W.seenT = now;                  // back from another tab: that wasn't the film standing still
+    W.last = now;
+    if (!W.on) {
+      // it only gets an address once all of it is here, so knowing its size is enough: an iPhone loads no more than that until play()
+      if (v.error || now - W.t0 > D.WAIT * 1000) { bzStop(W); return; }
+      if (v.readyState < 1 || v.seeking) return;
+      if (v.currentTime > 0.01) { v.currentTime = 0; return; }
+      W.on = 1; W.seenT = now;
+      v.volume = 0.85; v.muted = !(G.sfx || G.music);
+      MUSIC.stop();
+      W.view.start();
+      if (eachFrame) v.requestVideoFrameCallback(eachFrame);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { if (!live()) return; W.muted = 1; v.muted = true; v.play().catch(() => bzStop(W)); });
+      return;
+    }
+    if (!W.muted) v.muted = !(G.sfx || G.music);
+    if (v.paused && !v.ended && W.tried < 3 && now - W.seenT > 150) {      // a headset button or the phone paused it
+      W.tried++; W.seenT = now;
+      v.play().catch(() => { if (!live()) return; W.muted = 1; v.muted = true; v.play().catch(() => {}); });
+    }
+    if (v.currentTime !== W.seen) { W.seen = v.currentTime; W.seenT = now; if (!eachFrame && v.readyState > 1) paint(v.currentTime); }
+    if (v.ended) W.view.end(); else if (v.error || now - W.seenT > 3000) bzStop(W);
+  };
+  requestAnimationFrame(tick);
+}
+function bzStop(W) {
+  if (BZ_ON !== W) return;
+  BZ_ON = null; W.gone = 1;
+  W.v.pause();
+  try { W.v.currentTime = 0; } catch (e) {}
+  W.F.bzCover = false;
+  W.view.close();
+  if (W.on && FIGHT === W.F) MUSIC.play(fightSong());
+}
+
+// ---- the visit
+function bzVisitView(W) {
+  const cv = h('canvas', { width: 1344, height: 1080 }), glass = bzGlass(cv, [0, 0, 1, 0.5], [0, 0.5, 1, 0.5]);
+  if (!glass) return null;
+  const lamp = h('div', { class: 'bzlamp', 'aria-hidden': 'true' }), cap = h('div', { class: 'bzsaid', role: 'status' }), root = h('div', { class: 'bzvisit' }, cv, W.v);
+  let said = -1;
+  // he walks in from the right edge of the screen whatever its shape. On a narrow one he gets smaller, so he's never cut off
+  const fit = () => { const k = Math.min(innerHeight / 1080, innerWidth / 1267); cv.style.width = 1344 * k + 'px'; cv.style.height = 1080 * k + 'px'; root.style.setProperty('--k', k); };
+  addEventListener('resize', fit);
+  return {
+    start() { fit(); document.body.append(lamp, root, cap); },
+    frame(f) {
+      glass.draw(W.v);
+      lamp.style.opacity = clamp(Math.min((f - 36) / 22, (267 - f) / 21), 0, 1);
+      const t = f / 24, i = BZ_SAID.findIndex(s => t >= s[0] && t < s[1]);
+      if (i !== said) { said = i; cap.textContent = i < 0 ? '' : BZ_SAID[i][2]; cap.classList.toggle('on', i >= 0); }
+    },
+    end() { bzStop(W); },
+    close() { removeEventListener('resize', fit); lamp.remove(); root.remove(); cap.remove(); glass.free(); },
+  };
+}
+
+// ---- the rip
+function bzRipView(W) {
+  const F = W.F, back = h('canvas', { width: 1920, height: 1080 }), front = h('canvas', { width: 1920, height: 1080 });
+  const glass = bzGlass(front, [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]), c = back.getContext('2d', { alpha: false });
+  if (!glass) return null;
+  const skip = h('button', { class: 'btn2 bzskip', text: 'SKIP', onclick: () => leave(220) });
+  const root = h('div', { class: 'bzrip' }, back, front, W.v, skip);
+  const rows = BZ_HALVES.rows, from = BZ_HALVES.from, torn = from + rows.length - 1;
+  let sides = null, vw = 0, vh = 0, k = 1;
+  const fit = () => {
+    vw = innerWidth; vh = innerHeight; k = Math.max(vw / 1920, vh / 1080);
+    for (const cv of [back, front]) Object.assign(cv.style, { width: 1920 * k + 'px', height: 1080 * k + 'px', left: (vw - 1920 * k) / 2 + 'px', top: (vh - 1080 * k) / 2 + 'px' });
+    if (sides) for (const s of sides) shape(s);
+  };
+  // half of the real screen: a copy of it, cut along the tear, with some dark to spare round it for when it tips over
+  const shape = s => {
+    const ox = vw * 0.2, oy = vh * 0.2, w = vw + ox * 2, hh = vh + oy * 2, x0 = w / 2 - BZ_CUT * hh / 2, x1 = w / 2 + BZ_CUT * hh / 2, far = s.side < 0 ? 0 : w;
+    Object.assign(s.el.style, { left: -ox + 'px', top: -oy + 'px', width: w + 'px', height: hh + 'px', clipPath: `polygon(${far}px 0, ${x0}px 0, ${x1}px ${hh}px, ${far}px ${hh}px)` });
+    Object.assign(s.page.style, { left: ox + 'px', top: oy + 'px', width: vw + 'px', height: vh + 'px' });
+  };
+  const copy = side => {
+    const page = F.root.cloneNode(true), a = F.root.querySelectorAll('canvas'), b = page.querySelectorAll('canvas');
+    a.forEach((cv, i) => { b[i].width = cv.width; b[i].height = cv.height; if (cv.width && cv.height) b[i].getContext('2d').drawImage(cv, 0, 0); });
+    const wrap = h('div', { class: 'bzpage' }, page), el = h('div', { class: 'bzhalf ' + (side < 0 ? 'l' : 'r'), inert: true, 'aria-hidden': 'true' }, wrap, h('i'));
+    return { side, el, page: wrap };
+  };
+  const drop = () => { if (sides) for (const s of sides) s.el.remove(); sides = null; front.remove(); };
+  let left = 0;
+  const leave = ms => {
+    if (left) return;
+    left = 1; W.v.pause(); W.gone = 1;
+    F.bzCover = false; root.style.pointerEvents = 'none'; skip.remove();
+    root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => bzStop(W);
+  };
+  const key = e => {                                         // still caught while it fades, so a second press doesn't reach the buttons
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); leave(220); } };
+  addEventListener('resize', fit);
+  return {
+    start() { fit(); document.body.append(root); addEventListener('keydown', key, true); },
+    frame(f) {
+      if (left || f < from) return;                          // his hands aren't through yet: that's still the real screen
+      if (!root.classList.contains('on') && f <= torn) {
+        sides = [copy(-1), copy(1)];
+        front.before(sides[0].el, sides[1].el);
+        for (const s of sides) shape(s);
+      }
+      root.classList.add('on'); F.bzCover = true;
+      c.drawImage(W.v, 0, 0, W.v.videoWidth, W.v.videoHeight / 2, 0, 0, 1920, 1080);
+      if (f > torn) { if (sides) drop(); return; }
+      glass.draw(W.v);
+      // on an upright phone the picture is far wider than the screen: open it less, so a strip of the screen stays in view
+      const at = clamp(f - from, 0, rows.length - 1), i = Math.min(rows.length - 2, Math.floor(at)), q = at - i, row = j => rows[i][j] + (rows[i + 1][j] - rows[i][j]) * q;
+      const gap = row(0) * Math.min(1920 * k, vw * 1.12), turn = row(1), stretch = row(2);
+      // a bad signal as it's torn open, now and then while he looks, and when he pulls it apart
+      const n = Math.floor(f), t = n - 14, bad = t >= 0 && t < 6 ? 1 - t / 6 : [35, 63, 91].some(x => t >= x && t < x + 3) ? 0.35 : n >= 120 ? 0.6 : 0;
+      for (const s of sides) {
+        s.el.style.transform = `translateX(${s.side * gap}px) scaleX(${stretch}) rotate(${-turn}deg)`;
+        s.page.style.transform = bad ? `translate(${Math.sin(n * 7.3 + s.side) * 14 * bad * k}px, ${Math.sin(n * 4.1) * 5 * bad * k}px) skewX(${Math.sin(n * 9.7) * 1.6 * bad}deg)` : 'translateZ(0)';
+        s.el.classList.toggle('bad', bad > 0.3 && n % 2 === 0);
+      }
+    },
+    end() { leave(500); },
+    close() { removeEventListener('resize', fit); removeEventListener('keydown', key, true); drop(); root.remove(); glass.free(); },
+  };
+}
+
 // ===== players online: presence, matchmaking, leaderboard =================
 // Everything goes through each viewer's presence (the platform's "who is here"
 // object), which every viewer may set. A match is two players who each name
@@ -15874,7 +16106,7 @@ function boot() {
   if (chessGrant(G)) { save(); setTimeout(() => toast('The King is yours. He\u2019s your fighter now, and in Balls.', 4200), 2600); }
   if (coinResetGift(G)) saveQuiet();
   applySettings();
-  const wake = () => { SFX.resume(); if (G.music) MUSIC.play(FIGHT ? fightSong() : 'menu'); };
+  const wake = () => { SFX.resume(); if (G.music && !bzFilmOn()) MUSIC.play(FIGHT ? fightSong() : 'menu'); };
   addEventListener('pointerdown', wake, { once: true });
   addEventListener('keydown', wake, { once: true });
   addEventListener('keydown', onKey);
