@@ -1244,6 +1244,8 @@ body.bzstage #bg { visibility: hidden; }
 .bzdeath { position: fixed; inset: 0; z-index: 100; display: grid; background: #000; }
 .bzdeath video { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #000; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
 .bzdeath.on video { opacity: 1; }
+/* a phone on its side: the result needs all of the height, so the clock and LEAVE behind it make room (DONE does the same) */
+@media (max-height: 520px) { #fight:has(.result) .fbar, #fight:has(.result) .hud .mid { visibility: hidden; } .result h2 { font-size: 44px; } .result .lsub { margin: 4px 0 10px; } .result p { margin-top: 8px; } .result .rlines { margin-top: 8px; } .result .foot { margin-top: 10px; } }
 /* BeeZap over the result screen: his visit after you beat him, and the rip when he beats you */
 .bzvisit, .bzrip { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
 .bzvisit { pointer-events: none; }
@@ -7745,7 +7747,18 @@ const SFX = (() => {
     ac.decodeAudioData(bytes.buffer, buf => { clips[name] = buf; go(buf); }, () => { clips[name] = null; });
   }
   const api = {
-    resume() { if (init() && ac.state === 'suspended') ac.resume(); },
+    resume() { if (init() && ac.state !== 'running') ac.resume(); },      // an iPhone also calls it 'interrupted'
+    decode(bytes) { return new Promise((ok, no) => { if (!init()) { no(); return; } ac.decodeAudioData(bytes, ok, no); }); },
+    // a film's own sound, from a second on. As loud as the film would be, whatever the effects are set to
+    film(buf, from, vol) {
+      if (!init()) return null;
+      if (ac.state !== 'running') ac.resume();
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = buf; s.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(vol, ac.currentTime + 0.02);
+      s.start(0, from);
+      return { t0: ac.currentTime - from, at() { return ac.currentTime - this.t0; }, live: () => ac.state === 'running', stop() { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, 0.01); try { s.stop(ac.currentTime + 0.06); } catch (e) { /* over already */ } } };
+    },
     sike(load) { clip('sike', SIKE_MP3, 1, !load); },
     uhno(load) { clip('uhno', UHNO_MP3, 1, !load); },
     sikeHook() {
@@ -10485,11 +10498,11 @@ function openAdmin(F, e) {
 // other screens as it's typed (in the same presence field the minigames use), and the last message says what ran.
 // The fight waits meanwhile. Run out of time and the fight's own pick runs instead.
 const BZ_ASK = 12, BZ_ASK_NET = 8;      // seconds to type; how much longer other screens wait for someone gone quiet
-const BZ_WORDS = { freeze: '/freeze', tp: '/tp', god: '/god', nerf: '/nerf', smite: '/smite', kick: '/kick', border: '/worldborder', gravity: '/gravity', rotate: '/rotate', clear: '/kill', feud: '/feud', ban: '/ban', take: '/confiscate', lag: '/lag', lava: '//set', mods: '/mods' };
+const BZ_WORDS = { freeze: '/freeze', tp: '/tp', god: '/god', nerf: '/nerf', smite: '/smite', kick: '/kick', border: '/worldborder', gravity: '/gravity', rotate: '/rotate', clear: '/kill', feud: '/feud', ban: '/ban', take: '/confiscate', lag: '/lag', lava: '//set', mods: '/mods', send: '/send' };
 const BZ_WORD_ID = Object.keys(BZ_WORDS);
 const BZ_WHAT = { freeze: ['<player>', 'freeze them solid'], tp: ['<player>', 'throw them in a corner'], god: ['', 'take no damage'], nerf: ['<player>', 'weaken them'], smite: ['<player>', 'lightning'], kick: ['<player>', 'send them to the menu'],
   border: ['set', 'walls close in'], gravity: ['<player>', 'pull them sideways'], rotate: ['world', 'turn the whole map'], clear: ['@e', 'delete shots and hazards'], feud: ['<player> <player>', 'two of them fight'],
-  ban: ['<player>', 'the hammer'], take: ['<player>', 'steal their weapons'], lag: ['<player>', 'ruin their connection'], lava: ['lava', 'flood part of the map'], mods: ['', 'call for backup'] };
+  ban: ['<player>', 'the hammer'], take: ['<player>', 'steal their weapons'], lag: ['<player>', 'ruin their connection'], lava: ['lava', 'flood part of the map'], mods: ['', 'call for backup'], send: ['@a coosbay', 'take them to Coos Bay for a 1v1'] };
 const BZ_ABC = " abcdefghijklmnopqrstuvwxyz0123456789/@~-_.'", BZ_SENT = 63;   // letters as small numbers; 63 means it ran
 const bzEnc = t => [...t].map(ch => BZ_ABC.indexOf(ch)).filter(i => i >= 0);
 const bzDec = m => m.map(i => BZ_ABC[i] || '').join('');
@@ -10502,7 +10515,7 @@ function bzAskOpen(F, W) {
   W.ghost = h('span', { class: 'ghost' }); W.hint = h('span', { class: 'ask' });
   W.input.append(W.ghost, W.hint);
   if (a.me) {
-    bzLog(F, W, 'ok', '[SERVER] You have the console. Type a command.');
+    bzLog(F, W, 'ok', a.trip ? '[SERVER] You have the console. Type /send @a coosbay' : '[SERVER] You have the console. Type a command.');
     W.sug.classList.add('live');
     const inp = W.real = h('input', { class: 'real', type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Type a command', value: '/' });
     // the text cursor stays at the end: what's typed is drawn on the line above, with no cursor to move about
@@ -10544,11 +10557,12 @@ function bzAskDraw(W) {
   const sp = text.indexOf(' '), word = sp < 0 ? text : text.slice(0, sp), id = a.words.indexOf(word) >= 0 ? BZ_WORD_ID.find(c => BZ_WORDS[c] === word) : null;
   let rows = [], bad = false;
   if (sp < 0) {
-    rows = a.words.filter(w => w.startsWith(word)).map(w => { const c = BZ_WORD_ID.find(k => BZ_WORDS[k] === w), [use, what] = BZ_WHAT[c]; return { fill: w, label: w, rest: w.slice(word.length) + (use ? ' ' + use : ''), use, what }; });
+    rows = a.words.filter(w => w.startsWith(word)).map(w => { const c = BZ_WORD_ID.find(k => BZ_WORDS[k] === w), [use, what] = BZ_WHAT[c]; return { fill: c === 'send' ? '/send @a coosbay' : w, label: w, rest: w.slice(word.length) + (use ? ' ' + use : ''), use, what }; });
     bad = !rows.length;
   } else if (id) {
     const arg = text.slice(sp + 1), [use, what] = BZ_WHAT[id];
     if (use.startsWith('<player>')) rows = Object.keys(a.names).filter(n => n.startsWith(arg) && n !== arg).map(n => ({ fill: word + ' ' + n, label: n, rest: n.slice(arg.length), use: '', what: '' }));
+    if (id === 'send' && '@a coosbay'.startsWith(arg) && arg !== '@a coosbay') rows = [{ fill: '/send @a coosbay', label: '@a coosbay', rest: '@a coosbay'.slice(arg.length), use: '', what: BZ_WHAT.send[1] }];
     if (!rows.length && !arg) rows = [{ fill: null, label: word, rest: use, use, what }];
   } else bad = true;
   a.rows = rows;
@@ -10585,6 +10599,10 @@ function bzAskRun(F, W) {
     SFX.drop(); bzJolt(W.input, BZ_WOB, 300);
     return;
   }
+  if (a.trip) {
+    if (sp >= 0 && !/^(@a )?coosbay$/.test(text.slice(sp + 1).trim())) { bzLog(F, W, 'big0', 'Unknown server: ' + text.slice(sp + 1)); SFX.drop(); bzJolt(W.input, BZ_WOB, 300); return; }
+    a.trip.done(1); return;
+  }
   const ts = sp < 0 ? -1 : a.names[text.slice(sp + 1).trim()];
   NET.set({ gm: { k: W.key, m: bzEnc(text).concat(BZ_SENT, BZ_WORD_ID.indexOf(cmd), ts === undefined || ts < 0 ? 15 : ts) } });
   bzAskDone(F, W, cmd, text, ts);
@@ -10614,8 +10632,9 @@ function bzAskTick(F, W, dt) {
   if (a.me) {
     W.hint.textContent = '';
     W.hint.append(h('span', { class: 'keys', text: 'TAB FILLS IN · ENTER RUNS · ' }), String(left));
-    if ((a.pub -= dt) <= 0 && a.dirty) { a.pub = 0.1; a.dirty = false; NET.set({ gm: { k: W.key, m: bzEnc(a.text) } }); }
-    if (a.t >= BZ_ASK) {
+    if (a.trip) { if (a.dirty) { a.dirty = false; a.trip.say(a.text, 0); } a.trip.tick(); if (!W.ask) return; if (a.t >= BZ_ASK) { a.trip.done(2); return; } }
+    else if ((a.pub -= dt) <= 0 && a.dirty) { a.pub = 0.1; a.dirty = false; NET.set({ gm: { k: W.key, m: bzEnc(a.text) } }); }
+    if (!a.trip && a.t >= BZ_ASK) {
       // out of time: the fight's own pick, and it's said out loud so nobody waits
       NET.set({ gm: { k: W.key, m: bzEnc('/').concat(BZ_SENT, BZ_WORD_ID.indexOf(W.e.cmd), 15) } });
       bzAskDone(F, W, W.e.cmd, '/', -1);
@@ -10623,6 +10642,12 @@ function bzAskTick(F, W, dt) {
     }
   } else {
     W.hint.textContent = `${W.bee.toUpperCase()} IS TYPING · ${left}`;
+    if (a.trip) {
+      const [text, st] = a.trip.hear();
+      if (text && text !== a.text) { a.text = text; a.sel = 0; SFX.tick(0.1); }
+      if (st || a.t >= BZ_ASK + BZ_ASK_NET) { a.trip.done(st || 2); return; }
+      bzAskDraw(W); return;
+    }
     const m = bzNetMoves(a.who.peer, W.key);
     if (m) {
       const fin = m.indexOf(BZ_SENT), text = bzDec(fin >= 0 ? m.slice(0, fin) : m);
@@ -10642,7 +10667,45 @@ function bzAskTick(F, W, dt) {
 // through jsDelivr, with the copy beside the page if the CDN can't be reached. If neither can, the fight simply carries on
 const BZ_DEATH = { FADE: 0.7, WAIT: 3.5, STALL: 2.5, MOST: 24, FILE: 'bounce-brawl-bee-death.mp4', el: null };
 const FILM_CDN = 'https://cdn.jsdelivr.net/gh/BeeCoolBro/ns2-coop@main/';
+// A phone won't start a film with sound by itself: only right after a tap, and these come when a fight ends. So the sound is there
+// a second time as a file of its own, and where the film is refused with sound it plays silent with that running beside it, through
+// the game's own sound, which the first tap has woken up. Phones and tablets go straight there, computers only if refused.
+const FILM_TOUCH = matchMedia('(pointer: coarse)').matches;
+function filmSound(D) {
+  if (D.snd !== undefined || !window.AudioContext && !window.webkitAudioContext) return;
+  D.snd = null;
+  const f = D.FILE.replace('.mp4', '.mp3'), urls = ON_SITE ? ['/' + f, FILM_CDN + f] : [f, FILM_CDN + f];
+  const next = i => { if (i >= urls.length) return; fetch(urls[i]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => SFX.decode(b)).then(b => { D.snd = b; }).catch(() => next(i + 1)); };
+  next(0);
+}
+const filmLoud = v => (v.only ? G.sfx : G.sfx || G.music);
+function filmMute(v) { v.muted = !!v.apart || !filmLoud(v); }
+// starts it, and keeps its sound beside it if it has to be. fail = it won't play at all
+function filmPlay(D, v, fail) {
+  filmHush(v);
+  v.apart = FILM_TOUCH && !!D.snd; filmMute(v);
+  const beside = () => {
+    if (v.tune) return;
+    let gone = 0;
+    v.tune = setInterval(() => {
+      const on = !v.paused && !v.ended && v.readyState > 1 && v.currentTime > 0 && filmLoud(v) && D.snd && v.currentTime < D.snd.duration - 0.05;
+      if (v.said && (!on || Math.abs(v.said.at() - v.currentTime) > 0.2 && v.said.live())) { v.said.stop(); v.said = null; }
+      if (on && !v.said) v.said = SFX.film(D.snd, v.currentTime, v.volume);
+      gone = v.paused || v.ended ? gone + 1 : 0;
+      if (gone > 60) filmHush(v);
+    }, 50);
+  };
+  if (v.apart) beside();
+  const p = v.play();
+  if (p && p.catch) p.catch(e => {
+    if (e && e.name === 'AbortError') return;                // stopped before it began: nobody refused it
+    if (v.muted) { fail(); return; }
+    v.apart = true; v.muted = true; beside(); v.play().catch(() => fail());
+  });
+}
+function filmHush(v) { clearInterval(v.tune); v.tune = 0; if (v.said) v.said.stop(); v.said = null; v.apart = false; }
 function filmOf(D) {
+  filmSound(D);
   if (D.el) return D.el;
   const v = D.el = h('video', { preload: 'auto', playsinline: true, 'aria-hidden': 'true' });
   // the published artifact and a local page have the copy beside them; the site asks the CDN first
@@ -10707,11 +10770,9 @@ function filmStep(W, D, dt) {
   if (W.T < D.FADE) return false;
   if (!W.on) {
     W.on = 1; W.seenT = W.T;
-    v.muted = !(G.sfx || G.music); v.volume = W.volume || 0.85;
+    v.volume = W.volume || 0.85;
     try { v.currentTime = 0; } catch (e) {}
-    // a browser that won't play it with sound still shows it
-    const p = v.play();
-    if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => { W.fail = 1; }); });
+    filmPlay(D, v, () => { W.fail = 1; });
   }
   // only real movement counts as moving: the seek below is smaller than this, so it can't look like progress
   if (v.currentTime > W.seen + 0.05) { if (W.seen >= 0 && W.shade) W.shade.classList.add('on'); W.seen = v.currentTime; W.seenT = W.T; W.nudged = 0; }
@@ -12476,15 +12537,14 @@ function bzHammer(F, e) {
   const v = REDUCED ? null : filmOf(BZ_BAN), H = { hit: false, stop() { if (H.gone) return; H.gone = 1; if (v) v.pause(); root.remove(); if (glass) glass.free(); } };
   const cv = h('canvas', { width: 1920, height: 1080 }), glass = v && v.readyState >= 1 && !v.error ? bzGlass(cv, [0, 0, 1, 0.5], [0, 0.5, 1, 0.5]) : null, root = h('div', { class: 'bzhammer', 'aria-hidden': 'true' }, cv, v), stamp = h('b', { text: 'BANNED' });
   document.body.append(root);
-  const land = () => { H.hit = true; H.at = performance.now(); root.append(h('i'), stamp); if (!glass || v.muted) { SFX.clang(); SFX.boom(); } };
+  const land = () => { H.hit = true; H.at = performance.now(); root.append(h('i'), stamp); if (!glass || v.muted && !(v.apart && BZ_BAN.snd)) { SFX.clang(); SFX.boom(); } };
   const fit = () => { const k = Math.max(innerWidth / 1920, innerHeight / 1080); Object.assign(cv.style, { width: 1920 * k + 'px', height: 1080 * k + 'px' }); };
   fit();
   if (!glass) { cv.remove(); land(); setTimeout(() => H.stop(), 1100); return H; }
   let seen = -1, seenT = performance.now();
-  v.muted = !G.sfx; v.volume = 0.9;
+  v.only = 1; v.volume = 0.9;                                // it's an effect: with those off it's silent
   try { v.currentTime = 0; } catch (err) {}
-  const p = v.play();
-  if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => { if (!H.hit) land(); H.stop(); }); });
+  filmPlay(BZ_BAN, v, () => { if (!H.hit) land(); H.stop(); });
   const tick = now => {
     if (H.gone) return;
     if (FIGHT !== F) { H.stop(); return; }
@@ -13176,7 +13236,7 @@ function applyHook(F, side, pick, name, role) {
   F.masks = F.arena.masks = [{ side, id: oldId }];
   F.wheelQ = [{ e: 'hookin', side, role, oldId, oldName, name, lvl: pick.lvl }].concat(wz);
   F.acc = 0;
-  if (!REDUCED) { bzDeathFilm(); if (role === 'victim') bzAfterLoad(F); }
+  if (!REDUCED) { bzDeathFilm(); bzAfterLoad(F); }
   czSoon(F);   // he wasn't in this fight when it started
   openTake(F);
 }
@@ -15393,9 +15453,9 @@ const bzFilmOn = () => !!(BZ_ON && BZ_ON.on) || !!(FIGHT && FIGHT.phase === 'int
 // which of the two a finished fight gets
 function bzAfterKind(F) {
   if (REDUCED || F.mode === 'ffa' || F.mode === 'watch') return '';
-  const w = F.S.winner, mine = w === F.mySide;
-  if (mine) return F.bzFilmed && F.S.F[F.mySide].def.id !== 'beezap' ? 'visit' : '';
-  return w >= 0 && F.S.F[w].def.id === 'beezap' ? 'rip' : '';
+  // the same one on both screens: whoever plays BeeZap wants to see them too
+  const w = F.S.winner;
+  return w < 0 ? '' : F.S.F[w].def.id === 'beezap' ? 'rip' : F.bzFilmed ? 'visit' : '';
 }
 // fetched during the fight, once the death film is here (it comes first, and on a slow line they'd hold each other up)
 function bzAfterLoad(F) {
@@ -15403,9 +15463,7 @@ function bzAfterLoad(F) {
   const go = n => setTimeout(() => {
     if (FIGHT !== F) return;
     if (!BZ_DEATH.here && n < 40) { go(n + 1); return; }
-    // only the one this screen could show
-    if (F.S.F[F.mySide].def.id !== 'beezap') filmOf(BZ_VISIT);
-    filmOf(BZ_RIP);
+    filmOf(BZ_VISIT); filmOf(BZ_RIP);
   }, 500);
   go(0);
 }
@@ -15450,7 +15508,7 @@ function bzGlass(cv, C, A) {
 function bzPlay(F, kind) {
   if (FIGHT !== F || !F.result || F.replaying || BZ_ON) return;
   const D = kind === 'rip' ? BZ_RIP : BZ_VISIT, v = filmOf(D);
-  const W = BZ_ON = { F, D, v, kind, t0: performance.now(), on: 0, seen: -1, seenT: 0, muted: 0, gone: 0, tried: 0, last: 0 };
+  const W = BZ_ON = { F, D, v, kind, t0: performance.now(), on: 0, seen: -1, seenT: 0, gone: 0, tried: 0, last: 0 };
   W.view = (kind === 'rip' ? bzRipView : bzVisitView)(W);
   if (!W.view) { BZ_ON = null; return; }
   const live = () => BZ_ON === W && !W.gone;
@@ -15470,18 +15528,17 @@ function bzPlay(F, kind) {
       if (v.readyState < 1 || v.seeking) return;
       if (v.currentTime > 0.01) { v.currentTime = 0; return; }
       W.on = 1; W.seenT = now;
-      v.volume = 0.85; v.muted = !(G.sfx || G.music);
+      v.volume = 0.85;
       MUSIC.stop();
       W.view.start();
       if (eachFrame) v.requestVideoFrameCallback(eachFrame);
-      const p = v.play();
-      if (p && p.catch) p.catch(() => { if (!live()) return; W.muted = 1; v.muted = true; v.play().catch(() => bzStop(W)); });
+      filmPlay(D, v, () => { if (live()) bzStop(W); });
       return;
     }
-    if (!W.muted) v.muted = !(G.sfx || G.music);
+    filmMute(v);
     if (v.paused && !v.ended && W.tried < 3 && now - W.seenT > 150) {      // a headset button or the phone paused it
       W.tried++; W.seenT = now;
-      v.play().catch(() => { if (!live()) return; W.muted = 1; v.muted = true; v.play().catch(() => {}); });
+      filmPlay(D, v, () => {});
     }
     if (v.currentTime !== W.seen) { W.seen = v.currentTime; W.seenT = now; if (!eachFrame && v.readyState > 1) paint(v.currentTime); }
     if (v.ended) W.view.end(); else if (v.error || now - W.seenT > 3000) bzStop(W);
@@ -15604,6 +15661,7 @@ const BZ_ENTER = { FILE: 'bounce-brawl-bee-enter.mp4', LEN: 7.5, WAIT: 5, OUT: 0
 // streamed, not fetched whole like the others: it's needed at once, so it has to start before all of it is here
 function bzEnterFilm() {
   const D = BZ_ENTER;
+  filmSound(D);
   if (D.el && !D.el.error && D.el.networkState !== 3) return D.el;
   const v = D.el = h('video', { preload: 'auto', playsinline: true, 'aria-hidden': 'true' });
   for (const src of ON_SITE ? [FILM_CDN + D.FILE, '/' + D.FILE] : [D.FILE, FILM_CDN + D.FILE]) v.append(h('source', { src, type: 'video/mp4' }));
@@ -15632,12 +15690,10 @@ function introFrame(F) {
     if (!REDUCED && !v.error && (v.readyState === 4 || idle || T > 2) && (!W.live || T < D.LEN - 1.5)) {
       W.on = 1; W.seenT = T;
       if (W.live && T > 0.4) try { v.currentTime = T; } catch (e) {}
-      v.volume = 0.85; v.muted = !(G.sfx || G.music);
-      const p = v.play();
-      if (p && p.catch) p.catch(() => { v.muted = W.muted = true; v.play().catch(() => { W.fail = 1; }); });
+      v.volume = 0.85; filmPlay(D, v, () => { W.fail = 1; });
     }
   } else {
-    if (!W.muted) v.muted = !(G.sfx || G.music);
+    filmMute(v);
     if (v.currentTime > W.seen + 0.02) { W.seen = v.currentTime; W.seenT = T; W.root.classList.add('on'); }
     if (v.paused && !v.ended && T - W.seenT > 0.3) v.play().catch(() => {});   // the phone or another tab paused it
   }
@@ -15716,9 +15772,34 @@ function openCoos(F, e) {
   const Z = F.cz = { key: bzGameKey(F, 400), who, host, my, role: my < 0 ? 'watch' : my === host ? 'host' : 'guest', solo: who[1 - host].k === 'ai', m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], me: new Set(), said: [], gone: [], moved: [], sent: -1e9, st: 'ask', t0: 0 };
   if (czDue(F)) czFetch();
   czPut(Z, CZM.can, F.mode !== 'boss' && czReady() ? 2 : 1); czSend(Z);
-  const cmd = '/send @a coosbay', run = 1 + cmd.length * 0.07 + 0.7;
+  const cmd = '/send @a coosbay', run = 1 + cmd.length * 0.07 + 0.7, typist = who[e.side];
   F.wheelQ.unshift(Object.assign({}, e, { e: 'coosgo' }));
+  if (typist.k !== 'ai') { czType(F, e, Z, typist, cmd); return; }
   bzConsole(F, e, 'coos', [[0.2, 'sys', 'RCON session opened by BeeZap from /127.0.0.1'], [0.55, 'warn', 'That command can only be used once.'], [1, 'cmd', cmd], [run, 'ok', '[SERVER] Sending 2 players to another server.', () => bzBlip(F, 200)]], run + 0.7);
+}
+// a real player types it, letter by letter on every screen, like the other commands. Nobody typed it in time: it doesn't happen, and the
+// quick game comes instead. That's also what happens, without asking, when either of the two can't go.
+// The letters travel behind the trip's own numbers: place 10 says typing, 1 sent, 2 let go, and the text follows
+function czType(F, e, Z, typist, cmd) {
+  const me = typist.k === 'me', cant = () => Z.m[CZM.can] === 1 && Z.role !== 'watch' || [0, 1].some(s => { const m = czHear(Z, s); return m && m[CZM.can] === 1; });
+  e.list = ['send'];
+  bzConsole(F, e, 'coos', [[0.2, 'sys', 'RCON session opened by BeeZap from /127.0.0.1'], [0.55, 'warn', 'One command left. It can only be used once.']], 1e9);
+  const W = F.wheel;
+  W.ask = { at: 1.2, on: false, who: typist, me, text: '', sel: 0, t: 0, pub: 0, dirty: false, shown: null, trip: {
+    say(text, st) { Z.m[10] = st; Z.m.length = 11; Z.m.push(...bzEnc(text)); Z.dirty = true; },
+    tick() { czSend(Z); if (cant()) this.done(2); },
+    hear() { czSend(Z); const m = czHear(Z, e.side); return [m && m.length > 11 ? bzDec(m.slice(11)) : '', cant() ? 2 : (m && m[10]) || 0]; },
+    done(st) {
+      if (!W.ask) return;
+      if (me) this.say(W.ask.text, st);
+      if (st === 2) czPut(Z, CZM.can, 1);
+      Z.sent = -1e9; czSend(Z);
+      W.ask = null; if (W.real) { W.real.remove(); W.real = null; }
+      W.ghost.remove(); W.hint.remove(); W.typed.className = ''; W.sug.classList.remove('on');
+      const T = W.T;
+      if (st === 1) { W.typing = { text: cmd, at: T, n: 0 }; bzSend(F, W); W.script.push([T + 0.2, 'ok', '[SERVER] Sending 2 players to another server.', () => bzBlip(F, 200)]); W.end = T + 0.9; }
+      else { W.typed.textContent = ''; W.script.push([T + 0.1, 'warn', '[SERVER] coosbay is not available. Starting a quick game.']); W.end = T + 1.2; }
+    } } };
 }
 const czMini = (F, e) => { const W = F.wheel; W.close(); F.wheelQ.unshift(Object.assign({}, e, { e: 'game' })); openTake(F); };
 function czName(F, s) { return String((s === F.mySide ? F.mode !== 'watch' && myNick() || F.me.name : F.foe.name) || 'Player').slice(0, 16); }
