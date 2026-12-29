@@ -37,7 +37,7 @@ from collections import deque
 
 KINDS = {'world': 16, 'br': 16, 'duel': 2}
 MAX_PEERS = 96
-MAX_PER_IP = 8
+MAX_PER_IP = 16          # eight friends on one network in a battle royale, and some more in town
 CODE = 'BCDFGHJKLMNPQRSTVWXZ'
 WORD = re.compile(r'^[\w#:.\-]{0,24}$')
 FRAME_MAX = 8192
