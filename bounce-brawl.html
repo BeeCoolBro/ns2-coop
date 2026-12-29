@@ -1236,6 +1236,8 @@ body.bzstage #bg { visibility: hidden; }
 .bzhalf > i { position: absolute; top: -10%; height: 120%; width: 48px; transform: rotate(-3.5deg); }
 .bzhalf.l > i { right: 50%; transform-origin: 100% 50%; background: linear-gradient(to left, #ffbe3c 5px, rgba(255,190,60,.35) 6px, transparent); }
 .bzhalf.r > i { left: 50%; transform-origin: 0 50%; background: linear-gradient(to right, #ffbe3c 5px, rgba(255,190,60,.35) 6px, transparent); }
+.btn2.bzskip.over { position: fixed; z-index: 102; }
+@media (max-width: 700px) { .bzsaid { bottom: 76px; } }
 .btn2.bzskip { position: absolute; right: 18px; bottom: 18px; z-index: 2; background: rgba(5,5,6,.82); border-color: rgba(255,255,255,.4); color: #fff; }
 body:has(.bzrip) .toast { z-index: 110; }   /* a message still shows over the film */
 /* BeeZap under half health: the border round the screen and what's torn out of the bars */
@@ -9479,6 +9481,8 @@ function onKey(e) {
   if (FIGHT) {
     if (FIGHT.phase === 'intro') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); bzIntroSkip(FIGHT); } return; }
     if (FIGHT.wheel && FIGHT.wheel.kind === 'death') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); bzDeathSkip(FIGHT); } return; }
+    if (FIGHT.wheel && FIGHT.wheel.kind === 'ckend') { if (!e.repeat && (k === 'Escape' || k === 'Enter' || k === ' ')) { e.preventDefault(); ckEndSkip(FIGHT); } return; }
+    if (BZ_ON && BZ_ON.kind === 'visit' && k === 'Escape') { if (!e.repeat) BZ_ON.view.leave(); return; }   // the results stay up
     // more taps of the key that skipped it: they don't walk out of a fight that's already won, or out of the bee's visit after it
     if (FIGHT.phase === 'ko' && !FIGHT.done || performance.now() - (FIGHT.bzSkipT || -1e9) < 2500) return;
     if (e.repeat && (FIGHT.done || k === 'Escape')) return;  // a key held down since a film doesn't press on (or leave the fight)
@@ -14069,10 +14073,14 @@ function openCkEnd(F, end) {
   F.ckEnded = 1;
   const cv = ckStage();
   MUSIC.stop();
-  F.wheel = { kind: 'ckend', e: { e: 'ckend' }, cv, T: 0, end, frame: end.k === 'win' ? ckWinFrame : ckLoseFrame, close() { cv.remove(); } };
+  F.wheel = { kind: 'ckend', e: { e: 'ckend' }, cv, T: 0, end, frame: end.k === 'win' ? ckWinFrame : ckLoseFrame, close() { cv.remove(); skip.remove(); } };
+  const W = F.wheel, skip = W.skip = h('button', { class: 'btn2 bzskip over', text: 'SKIP', onclick: () => ckEndSkip(F) });
+  setTimeout(() => { if (F.wheel === W) document.body.append(skip); }, F.bzSkipT ? 900 : 0);   // not at once under a finger that just skipped BeeZap's
 }
+function ckEndSkip(F) { const W = F.wheel; if (W && W.kind === 'ckend' && W.skip.isConnected) { F.bzSkipT = performance.now(); ckFinish(F, W); } }
 function ckFinish(F, W) {
   F.wheel = null;
+  W.skip.remove();
   if (FIGHT === F) MUSIC.play(fightSong());
   ckFadeOut(W.cv, 360);
 }
@@ -15457,12 +15465,21 @@ function bzVisitView(W) {
   const cv = h('canvas', { width: 1344, height: 1080 }), glass = bzGlass(cv, [0, 0, 1, 0.5], [0, 0.5, 1, 0.5]);
   if (!glass) return null;
   const lamp = h('div', { class: 'bzlamp', 'aria-hidden': 'true' }), cap = h('div', { class: 'bzsaid', role: 'status' }), root = h('div', { class: 'bzvisit' }, cv, W.v);
-  let said = -1;
+  let said = -1, away = 0;
+  const leave = () => {
+    if (away || !W.on) return;
+    away = 1; W.gone = 1; W.v.pause(); skip.remove();
+    for (const e of [root, cap, lamp]) e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => bzStop(W), 230);
+  };
+  // it comes a second in: whoever was still pressing SKIP on the film before this one doesn't lose this one too
+  const skip = h('button', { class: 'btn2 bzskip over', text: 'SKIP', onclick: leave });
   // he walks in from the right edge of the screen whatever its shape. On a narrow one he gets smaller, so he's never cut off
   const fit = () => { const k = Math.min(innerHeight / 1080, innerWidth / 1267); cv.style.width = 1344 * k + 'px'; cv.style.height = 1080 * k + 'px'; root.style.setProperty('--k', k); };
   addEventListener('resize', fit);
   return {
-    start() { fit(); document.body.append(lamp, root, cap); },
+    leave() { if (skip.isConnected) leave(); },
+    start() { fit(); document.body.append(lamp, root, cap); setTimeout(() => { if (BZ_ON === W && !away) document.body.append(skip); }, 1100); },
     frame(f) {
       glass.draw(W.v);
       lamp.style.opacity = clamp(Math.min((f - 36) / 22, (267 - f) / 21), 0, 1);
@@ -15470,7 +15487,7 @@ function bzVisitView(W) {
       if (i !== said) { said = i; cap.textContent = i < 0 ? '' : BZ_SAID[i][2]; cap.classList.toggle('on', i >= 0); }
     },
     end() { bzStop(W); },
-    close() { removeEventListener('resize', fit); lamp.remove(); root.remove(); cap.remove(); glass.free(); },
+    close() { removeEventListener('resize', fit); lamp.remove(); root.remove(); cap.remove(); skip.remove(); glass.free(); },
   };
 }
 
