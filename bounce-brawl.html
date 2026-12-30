@@ -10546,6 +10546,7 @@ function bzAskOpen(F, W) {
   a.on = true;
   BZ_WHAT.send[1] = F.all ? 'a Coos Bay battle royale, the winner wins it all' : 'take them to Coos Bay for a 1v1';
   const send = e.list.includes('send');
+  if (send && a.me) czWell();      // asked for by hand: whatever went wrong last time, it's tried again
   if (send && czDue(F)) czFetch();
   // this device can't run Coos Bay: the one typing isn't offered it, and one on one the other side says so, so it isn't offered there either
   const no = send && (F.mode === 'boss' || !czAble());
@@ -10558,6 +10559,8 @@ function bzAskOpen(F, W) {
   W.input.append(W.ghost, W.hint);
   if (a.me) {
     bzLog(F, W, 'ok', '[SERVER] You have the console. Type a command.');
+    a.noSend = send && !no ? '' : czWhy(F, !send) || '/send is off in this fight.';
+    if (send && no) bzLog(F, W, 'warn', a.noSend);
     if (a.words.includes(BZ_WORDS.send)) bzLog(F, W, 'sys', F.all ? '/send @a coosbay can be used once. It works half of the time.' : '/send @a coosbay can be used once.');
     W.sug.classList.add('live');
     const inp = W.real = h('input', { class: 'real', type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Type a command', value: '/' });
@@ -10638,7 +10641,7 @@ function bzAskRun(F, W) {
   if (text.indexOf(' ') < 0 && a.words.indexOf(text) < 0 && a.rows.length && a.rows[a.sel].fill) text = a.rows[a.sel].fill;
   const sp = text.indexOf(' '), word = sp < 0 ? text : text.slice(0, sp), cmd = BZ_WORD_ID.find(c => BZ_WORDS[c] === word);
   if (!cmd || a.words.indexOf(word) < 0) {
-    bzLog(F, W, 'big0', 'Unknown or incomplete command: ' + text);
+    bzLog(F, W, 'big0', cmd === 'send' && a.noSend || 'Unknown or incomplete command: ' + text);
     SFX.drop(); bzJolt(W.input, BZ_WOB, 300);
     return;
   }
@@ -10696,7 +10699,7 @@ function bzAskTick(F, W, dt) {
     W.hint.append(h('span', { class: 'keys', text: 'TAB FILLS IN · ENTER RUNS · ' }), String(left));
     if (!F.all && F.peer && a.words.includes(BZ_WORDS.send)) {
       const m = bzNetMoves(F.peer, bzGameKey(F, 400));
-      if (m && m[0] === 1) { a.words = a.words.filter(w => w !== BZ_WORDS.send); a.shown = null; bzLog(F, W, 'warn', "/send is off: the other player's device can't run coosbay."); }
+      if (m && m[0] === 1) { a.words = a.words.filter(w => w !== BZ_WORDS.send); a.shown = null; bzLog(F, W, 'warn', a.noSend = "/send is off: the other player's device can't run Coos Bay."); }
     }
     if ((a.pub -= dt) <= 0 && a.dirty) { a.pub = 0.1; a.dirty = false; NET.set({ gm: { k: W.key, m: bzEnc(a.text) } }); }
     if (a.t >= BZ_ASK) {
@@ -15785,17 +15788,30 @@ function bzIntroDone(F) {
 // skin there, anybody else is grey, with the picture of their ball for a face.
 // One screen decides (the host: side 0, or the only player). What each has to say goes out in the field the minigames use (gm), as small
 // numbers in fixed places, see CZM. If it can't be played (a phone, a slow connection, the town is closed) the fight's own minigame runs instead.
-const CZ = { st: 0, n: 0, all: 0, t0: 0 }, CZ_URL = '/coos-drive?brawl=1', CZ_LOAD = 60, CZ_LONG = 200, CZ_BAD = 'bb.nocoos';
+const CZ = { st: 0, n: 0, all: 0, t0: 0 }, CZ_URL = '/coos-drive?brawl=1', CZ_LOAD = 100, CZ_LONG = 200, CZ_BAD = 'bb.nocoos.at';
 const CZM = { can: 0, load: 1, c: 2, v: 6, out: 7, hp: 8, foe: 9 };       // can 1 no 2 yes; load 0 to 63, 63 is ready; c the room's four letters; v the host's word; out 1 gave up 2 broke
 const CZV = { go: 1, mini: 2, bee: 3, foe: 4, draw: 5 };
-// a computer with a real graphics card, on the site itself, that didn't fail at this today
-function czAble() {
-  if (CZ.able === undefined) {
-    let ok = ON_SITE && !matchMedia('(pointer: coarse)').matches && innerWidth >= 700 && (navigator.deviceMemory || 8) >= 4 && !(navigator.connection && navigator.connection.saveData);
+// a computer with a real graphics card, on the site itself. What it says no to is looked at again now and then: a graphics card that is busy, or a small window, isn't for good
+function czAble(quiet) {
+  if (!CZ.gl && !(performance.now() - CZ.look < 4000)) {
+    let ok = ON_SITE && !matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory || 8) >= 4 && !(navigator.connection && navigator.connection.saveData);
     if (ok) try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); ok = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { ok = false; }
-    CZ.able = ok;
+    CZ.gl = ok; CZ.look = performance.now();
   }
-  return CZ.able && lsGet(CZ_BAD) !== String(today());
+  return CZ.able !== false && !!CZ.gl && innerWidth >= 700 && (quiet || !czSore());
+}
+// it didn't open here a moment ago, so it isn't tried by itself for a few minutes. Typing /send always tries again (bzAskOpen)
+const czSore = () => { const t = Date.now() - (+lsGet(CZ_BAD) || 0); return t >= 0 && t < 600000; };
+function czBad() { try { localStorage.setItem(CZ_BAD, String(Date.now())); } catch (x) { /* storage blocked */ } }
+function czWell() { try { localStorage.removeItem(CZ_BAD); } catch (x) { /* storage blocked */ } }
+// why /send can't be typed in this fight, '' if it can. used: somebody has already gone
+function czWhy(F, used) {
+  if (F.mode === 'boss') return "/send doesn't work in a boss fight.";
+  if (used) return '/send can only be used once a fight.';
+  if (!ON_SITE) return '/send only works on the BeeSide site.';
+  if (matchMedia('(pointer: coarse)').matches) return "/send needs a computer. Coos Bay can't run on a phone or tablet.";
+  if (innerWidth < 700) return '/send needs a wider window.';
+  return czAble(true) ? '' : "/send is off: this computer can't run Coos Bay right now.";
 }
 // the town's files, brought in quietly while the fight goes on, so the browser has them when they're needed
 async function czFetch() {
@@ -15925,8 +15941,8 @@ function coosFrame(F, dt) {
         if (host) { W.asked = 1; W.post({ t: Z.solo ? 'solo' : 'host' }); } else if (code.length === 4) { W.asked = 1; W.post({ t: 'join', c: code }); }
       }
       if (host && W.on) set(CZV.go);
-      else if (host && (W.broke || at(g0, CZM.out) || late > CZ_LOAD || quiet(1 - Z.host) || Z.moved[1 - Z.host])) { if (!W.ready && (W.broke || late > CZ_LOAD)) try { localStorage.setItem(CZ_BAD, String(today())); } catch (x) { /* storage blocked */ } set(CZV.mini); }
-      else if (guest && late > CZ_LOAD && !W.ready) { try { localStorage.setItem(CZ_BAD, String(today())); } catch (x) { /* storage blocked */ } czPut(Z, CZM.out, 2); }
+      else if (host && (W.broke || at(g0, CZM.out) || late > CZ_LOAD || quiet(1 - Z.host) || Z.moved[1 - Z.host])) { if (!W.ready && (W.broke || late > CZ_LOAD)) czBad(); set(CZV.mini); }
+      else if (guest && late > CZ_LOAD && !W.ready) { czBad(); czPut(Z, CZM.out, 2); }
       else if (!host && late > CZ_LOAD + 30 && !W.v) W.v = CZV.mini;
       if (Z.role === 'watch' ? W.v === CZV.go : W.on) { Z.st = 'live'; Z.t0 = now; if (W.fr) { W.cover.classList.add('off'); W.quit.textContent = 'GIVE UP'; W.quit.hidden = false; W.fr.focus(); bzJolt(W.fr, BZ_TP, 500); SFX.reveal(2); } }
     } else if (Z.st === 'live') {
@@ -16120,7 +16136,7 @@ function coosAllFrame(F, dt) {
   } else if (W.v >= CZWON) { Z.st = 'done'; W.doneAt = W.T; W.quit.hidden = true; czaSettle(F, W); }
   czSend(Z);
 }
-function czaBad() { try { localStorage.setItem(CZ_BAD, String(today())); } catch (x) { /* storage blocked */ } }
+const czaBad = czBad;
 // the way back: a moment to see who is left standing, then the word, then the fight ends the same way
 function czaDone(F, W) {
   const q = W.T - W.doneAt, wait = W.fr || W.held ? 2 : 0.2;
